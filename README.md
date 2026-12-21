@@ -71,7 +71,7 @@ The chat dock handles both queries **and** the view. Structure: one state source
 The UI ships in **English** (default) and **German**. The language is switched with the
 toggle in the topbar (top right); the choice is persisted in localStorage (`ogui-lang`)
 and can be preset per URL with `?lang=de` or `?lang=en`. In the code, all user-facing
-strings are English literals; `src/ui/i18n.rs` maps them to German via a lookup table,
+strings are English literals; `src/i18n.rs` maps them to German via a lookup table,
 and unknown keys fall back to the English text.
 
 ## Default theme: "overgraph.io"
@@ -123,7 +123,7 @@ Logo: rounded square `#0f281e` with a "G" in matcha `#c1e1c1` (32×32, rx 6).
   One sidecar serves **all** databases under its `--root` at the same time: every request names
   its database in the `X-OG-Db: projekt/db` header (deeper paths allowed), and the engines stay
   open in a small LRU. A database is never created by a read, and a listing opens nothing —
-  see the reference implementation in `../Sources/Github Repos/overgraph/`
+  see the upstream repository [bhensley5/overgraph](https://github.com/bhensley5/overgraph)
   (upstream: MIT / Apache-2.0).
 - Graph rendering 2D/3D as well as table and editor components as WASM UI.
 - Verification with `scripts/verify.sh`: Clippy (wasm32 + host), tests, `trunk build --release`
@@ -134,11 +134,11 @@ Logo: rounded square `#0f281e` with a "G" in matcha `#c1e1c1` (32×32, rx 6).
 
 ```bash
 # Terminal 1 — sidecar (engine + HTTP on 127.0.0.1:8091); demo data see below
-cd '/home/max/Future/Overgraph UI/Overgraph UI'
-cargo run --target x86_64-unknown-linux-gnu --bin overgraphd -- --root /tmp/og-root --port 8091
+cd overgraph-ui
+cargo run --target x86_64-unknown-linux-gnu --bin overgraphd -- --root ./sidecar-root --port 8091
 
 # Terminal 2 — UI (trunk dev server on 8090; 8080 is sometimes taken. --no-sri: without the Chrome integrity warning)
-cd '/home/max/Future/Overgraph UI/Overgraph UI'
+cd overgraph-ui
 trunk serve --port 8090 --no-sri
 ```
 
@@ -150,8 +150,8 @@ only serves to have a real graph in the UI): copy it into the sidecar root, then
 once). `default` here is only the folder level, not an application default:
 
 ```bash
-mkdir -p /tmp/og-root/default
-cp -r "/home/max/Future/Mathua AI Tutor/Sources/Github Repos/mathua-ai-tutor/tutor/graph/db" /tmp/og-root/default/mathua
+mkdir -p ./sidecar-root/default
+cp -r /path/to/mathua-ai-tutor/tutor/graph/db ./sidecar-root/default/mathua
 ```
 
 Tests/build (host target explicitly, the default is wasm32):
@@ -168,7 +168,7 @@ trunk build
 For tentatively displaying a real graph in the UI, a ready-made knowledge graph is available
 (source: `tutor/graph/README.md` in the fork **mathua-ai-tutor**):
 
-- **Path:** `/home/max/Future/Mathua AI Tutor/Sources/Github Repos/mathua-ai-tutor/`
+- **Path:** `/path/to/mathua-ai-tutor/` (clone of the fork)
   - Graph DB (Overgraph binary format: `manifest.current`, `segments/`, `wal_1.wal`): `tutor/graph/db/`
   - Node source data: `data/concepts/*.json`, `data/lessons/lessons.json`, `data/lessons/kp/<concept_id>.json`
   - Schema (node/edge types): `tutor/graph/edge-types.json`
@@ -224,6 +224,6 @@ MATCH (a:concept)-[e:PREREQUISITE]->(b:concept) RETURN a, e, b LIMIT 100
 
 ## Repository layout
 
-This folder (`Overgraph UI/`) is the root of the actual repository.
-The surrounding workspace contains documentation (`../README.md`, `../AGENT.md`) and
-cloned reference repositories (`../Sources/Github Repos/`).
+This folder is the root of the repository. Build output (`target/`, `dist/`) and local
+test data (a sidecar root such as `test-sidecar/`, local database folders) are excluded via
+`.gitignore` and are never committed.
