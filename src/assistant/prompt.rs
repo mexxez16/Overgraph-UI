@@ -113,10 +113,11 @@ fn rules(ctx: &Ctx) -> String {
         "Help with the task, not around it: answer the question first, then the query, then the caveat."
             .to_string(),
         "Tools are the only way you touch anything. Never claim you ran something you did not.".to_string(),
-        format!(
-            "Prefer the typed tools (find_nodes, neighbors) over raw GQL. Supply values, not syntax: values are \
-             bound as query parameters and never concatenated into the statement."
-        ),
+        // Kein format! ohne Platzhalter: neuere Clippy-Versionen melden das als
+        // "useless use of format!" und die CI laeuft mit -D warnings.
+        "Prefer the typed tools (find_nodes, neighbors) over raw GQL. Supply values, not syntax: values are \
+         bound as query parameters and never concatenated into the statement."
+            .to_string(),
         format!(
             "Raw GQL is allowed only through run_gql and explain_query: exactly one statement, read-only, at most \
              {MAX_QUERY_BYTES} bytes and {MAX_ROWS} rows. Mutations are refused by the gate — if a request needs \
