@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Hinweis: .cargo/config.toml pinnt build.target = wasm32-unknown-unknown (für trunk).
+# Host-Schritte (test/clippy nativ) müssen daher den Host-Triple explizit übergeben.
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Clippy host (all targets, warnings denied)
+        run: cargo clippy --all-targets --target x86_64-unknown-linux-gnu -- -D warnings
+      - name: Clippy wasm
+        run: cargo clippy --target wasm32-unknown-unknown -- -D warnings
+      - name: Tests (host target)
+        run: cargo test --target x86_64-unknown-linux-gnu
+      - name: WASM check
+        run: cargo check --target wasm32-unknown-unknown

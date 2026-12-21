@@ -1,0 +1,14 @@
+# Local test data and build output — never part of the repository
+/target
+/dist
+
+# Test sidecar: a local root with throw-away databases for the smoke test and the browser UI.
+# Never commit it — it holds graph data, not source.
+/test-sidecar/
+/.overgraphd-port
+*.overgraphd-port
+
+# Local graph databases (test data, e.g. a mathua copy under the sidecar root)
+/overgraph-db/
+mathua*
+*.wal
