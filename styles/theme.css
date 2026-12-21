@@ -1315,6 +1315,17 @@ body.zen .topbar {
 }
 
 /* Breadcrumb im Ordner-Browser: jede Ebene ein Klick */
+/* Versionsanzeige in der Topbar (CARGO_PKG_VERSION) */
+.app-version {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  opacity: 0.65;
+  vertical-align: middle;
+  margin-left: 0.45rem;
+  letter-spacing: 0.02em;
+}
+
 .db-crumbs {
   display: flex;
   flex-wrap: wrap;

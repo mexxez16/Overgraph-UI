@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- License files: dual MIT / Apache-2.0 for Overgraph UI (copyright Kenichi-Maximilian
+  Pestemer), with an explicit note that the OverGraph engine is a separate project
+  used as a Git dependency; License section in the README.
+- `CONTRIBUTING.md` (setup, build, test, pull-request rules) and `SECURITY.md`
+  (reporting, sidecar threat model).
+- Issue templates (bug report, feature request), pull-request template and
+  Dependabot for cargo and GitHub Actions.
+- Version display in the topbar (`v` + `CARGO_PKG_VERSION`).
+
 ## [0.0.1] - 2026-12-21
 
 Initial public version.
