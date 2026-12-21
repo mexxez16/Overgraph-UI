@@ -1,0 +1,2728 @@
+/* Overgraph UI — Standard-Theme "overgraph.io" (Neo-Brutalismus auf warmem Papier).
+   Tokens aus dem CSS von https://overgraph.io (siehe README.md, Abschnitt Standard-Theme). */
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Mono";
+  src: url("../fonts/space-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Fonts */
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-mono: "Space Mono", "IBM Plex Mono", monospace;
+
+  /* Surfaces & ink */
+  --color-bg-page: #ede9e1;
+  --color-surface-base: #faf8f4;
+  --color-surface-elevated: #f5f2ec;
+  --color-surface-dark: #0f281e;
+  --color-surface-dark-elevated: #1a3a2a;
+  --color-ink-primary: #0f281e;
+  --color-ink-secondary: #3e2723;
+  --color-ink-inverse: #ffffff;
+  /* Text on the pastel accent surfaces. Those keep their colour in both themes, so their
+     text must stay dark — the theme ink turned white in dark mode (measured 1.05–1.27:1). */
+  --color-ink-on-accent: #0f281e;
+
+  /* One inset for all cards of a page — canvas and editor must line up (F-gap) */
+  --panel-pad: 1rem;
+
+  /* Pastel accents with shadow tones */
+  --color-accent-guava: salmon;
+  --color-shadow-guava: #a54e44;
+  --color-accent-matcha: #c1e1c1;
+  --color-shadow-matcha: #5f8a66;
+  --color-accent-sky: #87ceeb;
+  --color-shadow-sky: #4c6f86;
+  --color-accent-yuzu: #fdfd96;
+  --color-shadow-yuzu: #9e9340;
+
+  /* Status & Interaktion */
+  --color-state-success: #8bcf9b;
+  --color-interactive: #2f6f54;
+
+  /* Placeholder text: no UA default, it was grey-on-dark in the dark theme */
+  --color-ink-muted: #6b6b6b;
+
+  /* Stil */
+  --border-strong: 2px solid var(--color-ink-primary);
+  --shadow-brutal: 4px 4px 0 var(--color-ink-primary);
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+:root {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  /* Page → panel → elevated: each step one level lighter, so cards read as cards on a
+     genuinely dark ground (before, page and panels were nearly the same #0f281e/#1a3a2a). */
+  --color-bg-page: #08130d;
+  --color-surface-base: #112a1c;
+  --color-surface-elevated: #17372a;
+  --color-ink-primary: #f6f3ec;
+  --color-ink-secondary: #c3ddc8;
+  --color-ink-muted: #b6c9bb;
+  /* native widgets (inputs, select popups, scrollbars) follow the theme */
+  color-scheme: dark;
+  --border-strong: 2px solid var(--color-ink-primary);
+  --shadow-brutal: 4px 4px 0 #000000;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Form controls do NOT inherit the page font (user-agent: "font: 400 13.3333px Arial").
+   Without this, every <button> without an explicit rem font-size — editor tabs, result
+   tabs, the sidebar navigation — ignored both Zoom and Text size and stayed at 13.33px. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Syntax highlighting: the .tok-* colours are built from the "shadow" palette, which is
+   darker than the dark editor surface (measured 2.57:1 for keywords). The dark theme gets
+   its own, lighter set. */
+[data-theme="dark"] .tok-kw { color: #7fd4a8; }
+[data-theme="dark"] .tok-label,
+[data-theme="dark"] .tok-param { color: #f0a49a; }
+[data-theme="dark"] .tok-rel,
+[data-theme="dark"] .tok-num { color: #9ecbe8; }
+[data-theme="dark"] .tok-str { color: #e8e08a; }
+
+/* Placeholders: explicit colour instead of the UA default */
+::placeholder {
+  color: var(--color-ink-muted);
+  opacity: 1;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden; /* App-Shell: Topbar fix, Spalten scrollen selbst (P2/P3) */
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-page);
+  color: var(--color-ink-primary);
+  font-family: var(--font-mono);
+  /* Text size (Settings → Display / Appearance → Typography): only the letters; the root size
+     above (from the UI zoom) scales the whole interface. */
+  font-size: calc(1rem * var(--text-scale, 1));
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  /* 0.7rem instead of 1rem: the two topbar panels add ~10px of inner padding — measured
+     net effect: the header is ~10px SHORTER than before (canvas top edge 192 -> 182px in the
+     smoke). The layout checks are relative (canvas fills the free space) and stay green. */
+  padding: 0.7rem 1rem;
+  border-bottom: var(--border-strong);
+  background: var(--color-surface-base);
+}
+
+/* Thematic clusters in the header (UX): database connection (left, frequently used)
+   and app actions (right, less frequent). Panels in surface-elevated with the brutal
+   border so the grouping is visible at a glance. */
+.topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--color-surface-elevated);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  /* right/bottom padding > top/left: the .btn brutal shadows (4px 4px 0) stay inside the
+     panel and keep a ~3px visual gap to the panel border */
+  padding: 0.2rem 0.7rem 0.5rem 0.5rem;
+  box-shadow: var(--shadow-brutal);
+}
+
+.topbar-actions {
+  margin-left: auto;
+}
+
+/* Connection status as a pill attached to the Connect button (cause/effect readable) */
+.status-pill {
+  padding: 0.1rem 0.7rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.status-pill.status-ok {
+  background: var(--color-accent-matcha);
+  border-color: var(--color-ink-primary);
+  color: var(--color-ink-primary);
+  font-weight: 700;
+}
+
+.status-pill.status-pending {
+  background: var(--color-accent-yuzu);
+  border-color: var(--color-ink-primary);
+  color: var(--color-ink-primary);
+}
+
+.status-pill.status-err {
+  background: var(--color-accent-guava);
+  border-color: var(--color-ink-primary);
+  color: var(--color-ink-primary);
+  font-weight: 700;
+}
+
+/* Connect (sky — the primary action of the DB panel) and Disconnect (guava — severs
+   the connection, danger-adjacent) swap on the same #db-connect button */
+.btn-connect {
+  background: var(--color-accent-sky);
+  box-shadow: 4px 4px 0 var(--color-shadow-sky);
+}
+
+.btn-disconnect {
+  background: var(--color-accent-guava);
+  box-shadow: 4px 4px 0 var(--color-shadow-guava);
+}
+
+/* Panels stand off the page background in the dark theme too */
+[data-theme="dark"] .topbar-group {
+  background: var(--color-surface-elevated);
+}
+
+/* Round 13: components set display:flex/grid — the hidden attribute of the UA stylesheets
+   loses against that, so e.g. the credential rows in the settings stayed visible
+   despite set_hidden(true). */
+[hidden] {
+  display: none !important;
+}
+
+.card {
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+  padding: 1rem;
+  margin: 1rem;
+  max-width: 32rem;
+}
+
+.btn {
+  font-family: var(--font-mono);
+  background: var(--color-accent-matcha);
+  color: var(--color-ink-primary);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 4px 4px 0 var(--color-shadow-matcha);
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+.btn:hover {
+  color: var(--color-interactive);
+  border-color: var(--color-interactive);
+}
+
+/* Topbar / Stats (Step 3) */
+.stats-bar {
+  padding: 0.5rem 1rem;
+  border-bottom: var(--border-strong);
+  background: var(--color-surface-elevated);
+  font-size: 0.875rem;
+}
+
+.db-tabs {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* Short guide above the database tree — collapsed by default */
+.dbs-guide {
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.35rem 0.5rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+}
+
+.dbs-guide summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.dbs-guide p {
+  margin: 0.35rem 0 0;
+}
+
+.dbs-guide code {
+  font-family: var(--font-mono);
+}
+
+/* F8: a tab shows the host only and never grows over the URL field next to it */
+.db-tab {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+}
+
+
+.db-url {
+  font-family: var(--font-mono);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.5rem;
+  background: var(--color-surface-base);
+  color: var(--color-ink-primary);
+}
+
+.conn-status {
+  font-size: 0.875rem;
+  color: var(--color-ink-secondary);
+}
+
+/* Query-Panel (Step 4) */
+.query-panel {
+  padding: var(--panel-pad);
+  /* max-width removed (round 4): in the app shell layout the panel fills the main column,
+     otherwise 60rem caps the canvas width (DevTools: 960px cap) */
+}
+
+.editor-tabs,
+.result-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: var(--border-strong);
+}
+
+.tab {
+  font-family: var(--font-mono);
+  background: var(--color-surface-elevated);
+  border: var(--border-strong);
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+  color: var(--color-ink-primary);
+}
+
+.tab.active {
+  background: var(--color-surface-base);
+  font-weight: bold;
+}
+
+.editor-wrap {
+  position: relative;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-base);
+  box-shadow: var(--shadow-brutal);
+  height: 10rem;
+}
+
+.editor-wrap .editor,
+.editor-wrap .editor-hl {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  padding: 0.6rem;
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow: auto;
+}
+
+.editor-wrap .editor {
+  background: transparent;
+  color: transparent;
+  caret-color: var(--color-ink-primary);
+  border: none;
+  outline: none;
+  resize: none;
+}
+
+.editor-wrap .editor-hl {
+  pointer-events: none;
+  color: var(--color-ink-primary);
+}
+
+.tok-kw { color: var(--color-interactive); font-weight: bold; }
+.tok-label { color: var(--color-shadow-guava); }
+.tok-rel { color: var(--color-shadow-sky); }
+.tok-str { color: var(--color-shadow-yuzu); }
+.tok-num { color: var(--color-shadow-sky); }
+.tok-param { color: var(--color-shadow-guava); }
+
+.editor-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+
+.btn-primary {
+  background: var(--color-accent-guava);
+  box-shadow: 4px 4px 0 var(--color-shadow-guava);
+}
+
+.results {
+  margin-top: 0.5rem;
+  overflow: auto;
+  max-height: 20rem;
+}
+
+.result-table {
+  border-collapse: collapse;
+  border: var(--border-strong);
+  background: var(--color-surface-base);
+}
+
+.result-table th,
+.result-table td {
+  border: 1px solid var(--color-ink-primary);
+  padding: 0.25rem 0.6rem;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.result-table th {
+  background: var(--color-accent-matcha);
+}
+
+.error {
+  color: var(--color-shadow-guava);
+  border: var(--border-strong);
+  padding: 0.5rem;
+  background: var(--color-surface-base);
+}
+
+.hint {
+  margin-top: 0.25rem;
+  color: var(--color-ink-secondary);
+  font-size: 0.875rem;
+}
+
+.palette {
+  position: fixed;
+  top: 4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32rem;
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+  padding: 0.5rem;
+  z-index: 10;
+}
+
+.palette-item {
+  padding: 0.3rem 0.5rem;
+  cursor: pointer;
+}
+
+.palette-item:hover {
+  background: var(--color-accent-sky);
+}
+
+.param-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.builder,
+.library {
+  margin-top: 0.5rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem;
+  background: var(--color-surface-elevated);
+}
+
+.lib-item {
+  cursor: pointer;
+  padding: 0.15rem 0;
+  font-size: 0.875rem;
+}
+
+.lib-item:hover {
+  color: var(--color-interactive);
+}
+
+/* Graph results (Step 5) */
+.graph-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.graph-canvas {
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-brutal);
+  background: var(--color-surface-base);
+  /* width/height/cursor come from the later rule (.graph-canvas, round 4) — this spot
+     carried an overridden `height: 60vh` until round 27 (Watchlist class H) */
+}
+
+/* --- Graph-Style-Editor (Step 5.2) --- */
+.style-editor h3 {
+  margin: 0.6rem 0 0.3rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
+}
+.style-row {
+  display: grid;
+  grid-template-columns: minmax(5.625rem, 1fr) 3.5rem minmax(5.625rem, 1fr) 2.75rem 6.875rem 1.75rem;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.2rem 0.3rem;
+  border-bottom: 1px solid var(--color-surface-dark);
+}
+/* F7: the physics rows use their own three-column grid — 160 px for the slider instead of the
+   56 px of the node rows, plus the value column. */
+.style-row-physics {
+  grid-template-columns: minmax(5.625rem, 1fr) 10rem 3.25rem;
+  gap: 0.5rem;
+}
+
+.style-row-physics input[type='range'] {
+  min-width: 0;
+}
+
+.style-name {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.style-row input[type='color'] {
+  width: 2.75rem;
+  height: 1.625rem;
+  padding: 0;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-base);
+  cursor: pointer;
+}
+.style-row input[type='range'] {
+  width: 100%;
+  accent-color: var(--color-interactive);
+}
+.style-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+}
+.style-check {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.style-add {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.35rem 0 0.2rem;
+  align-items: center;
+}
+.style-del {
+  padding: 0 0.4rem;
+  line-height: 1.4;
+}
+.swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  border: var(--border-strong);
+  border-radius: 3px;
+  vertical-align: -0.1em;
+  margin: 0 0.2em 0 0.6em;
+}
+
+/* --- Edit-Dialog (Step 6) --- */
+.edit-dialog {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 40, 30, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  /* Above .graph-area.graph-fullscreen (200) and the resize handles (65/66): before, the
+     dialog was painted UNDER them — invisible in fullscreen, overlapped by the handle. */
+  z-index: 300;
+}
+.edit-dialog[hidden] {
+  display: none;
+}
+.edit-card {
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+  /* Compact like the node popup: the dialog is a working card next to the graph, not a page.
+     The old 35rem/1.2rem block pushed its own buttons off screen on shorter windows. */
+  padding: 0.6rem 0.7rem;
+  width: min(30rem, 94vw);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  font-size: 0.8rem;
+}
+
+.edit-card h3 {
+  margin: 0 0 0.2rem;
+  font-size: 0.95rem;
+}
+
+.edit-card h4 {
+  margin: 0.45rem 0 0.2rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+}
+
+.edit-card .conn-status {
+  margin: 0 0 0.35rem;
+  font-size: 0.75rem;
+}
+
+/* Property rows: key | value | remove — three columns instead of three ragged blocks */
+.edit-card .edit-prop {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 1fr) minmax(6rem, 1.4fr) auto;
+  gap: 0.3rem;
+  margin: 0.15rem 0;
+}
+
+.edit-card .edit-prop .db-url {
+  margin-top: 0;
+  font-size: 0.78rem;
+  padding: 0.16rem 0.4rem;
+}
+
+.edit-card .btn {
+  padding: 0.22rem 0.55rem;
+  font-size: 0.78rem;
+  box-shadow: 2px 2px 0 var(--color-shadow-matcha);
+}
+
+.edit-card #edit-prop-add {
+  margin: 0.2rem 0 0.4rem;
+}
+
+.edit-card .editor-actions {
+  margin-top: 0.4rem;
+  display: flex;
+  gap: 0.35rem;
+}
+.edit-card h3,
+.edit-card h4 {
+  font-family: 'Space Grotesk', sans-serif;
+  margin: 0.2rem 0 0.5rem;
+}
+.edit-card label {
+  display: block;
+  font-size: 0.8rem;
+  margin-bottom: 0.4rem;
+}
+.edit-card .db-url {
+  width: 100%;
+  margin-top: 0.2rem;
+}
+
+/* --- Analyse-Panel (Step 7) --- */
+.analysis-editor h3 {
+  margin: 0.6rem 0 0.3rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
+}
+.analysis-editor .db-url {
+  min-width: 0;
+}
+.analysis-results {
+  max-height: 16.25rem;
+  overflow: auto;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+  padding: 0.4rem 0.6rem;
+  margin: 0.3rem 0 0.6rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+}
+.analysis-results ol {
+  margin: 0.2rem 0 0.2rem 1.2rem;
+  padding: 0;
+}
+.analysis-results .error {
+  color: var(--color-state-danger, #a54e44);
+}
+.analysis-results .hint {
+  color: var(--color-ink-secondary);
+}
+
+/* --- Assistant dock (step 8; UX round 2, item 1: right column in #app-body, no longer fixed) --- */
+.assistant-dock {
+  position: relative;
+  flex: none;
+  width: 23.75rem;
+  background: var(--color-surface-base);
+  border-left: var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  z-index: 50;
+}
+.assistant-dock[hidden] {
+  display: none;
+}
+.assistant-resize {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+}
+.assistant-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.5rem 0.6rem;
+  border-bottom: var(--border-strong);
+  align-items: center;
+}
+.assistant-head .db-url {
+  flex: 1 1 45%;
+  min-width: 0;
+}
+.assistant-messages {
+  flex: 1;
+  min-height: 0; /* otherwise the message list pushes the input row out of the viewport (P2) */
+  overflow-y: auto;
+  padding: 0.5rem 0.6rem;
+}
+.assistant-msg {
+  margin-bottom: 0.6rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.5rem;
+  background: var(--color-surface-elevated);
+}
+.msg-user {
+  background: var(--color-accent-matcha);
+}
+.msg-role {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--color-ink-secondary);
+  text-transform: uppercase;
+}
+.msg-body {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.msg-body pre {
+  background: var(--color-surface-dark);
+  color: var(--color-ink-inverse);
+  padding: 0.4rem;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+.msg-body code {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  background: var(--color-surface-dark);
+  color: var(--color-ink-inverse);
+  padding: 0 0.25em;
+  border-radius: 3px;
+}
+.msg-body pre code {
+  background: none;
+  padding: 0;
+}
+.msg-gql {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+}
+.assistant-input-row {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  border-top: var(--border-strong);
+}
+.assistant-input-row .db-url {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Schema-Browser + Import/Export (Step 9) */
+.schema-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+/* Round 15: schema fills the screen height (previously max-height 24rem -> the page scrolled
+   instead of the table). #page-schema becomes a flex column with a fixed height. */
+#page-schema {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+#page-schema[hidden] {
+  display: none;
+}
+
+.schema-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Round 15: do not clip the filter field in the schema toolbar */
+#schema-filter {
+  min-width: 16rem;
+}
+
+.schema-section {
+  margin-bottom: 0.75rem;
+}
+
+.schema-section h3 {
+  margin: 0.25rem 0;
+}
+
+/* ---- Step 10: Sidebar, Splits, Appearance (alles rem-basiert — Guard-Test appearance::) ---- */
+
+#app-body {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 13rem;
+  flex: none;
+  border-right: var(--border-strong);
+  background: var(--color-surface-base);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  overflow-y: auto; /* eigener vertikaler Scroll (P3) */
+}
+
+body.sidebar-collapsed .sidebar {
+  width: 2.75rem;
+  overflow: hidden;
+}
+
+body.sidebar-collapsed .sidebar-nav,
+body.sidebar-collapsed .appearance,
+body.sidebar-collapsed .sidebar-head strong {
+  display: none;
+}
+
+#main-col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.sidebar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-display);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sidebar-item {
+  font-family: var(--font-mono);
+  text-align: left;
+  background: var(--color-surface-elevated);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  color: var(--color-ink-primary);
+}
+
+.sidebar-item:hover {
+  background: var(--color-accent-matcha);
+}
+
+.appearance {
+  margin-top: auto;
+  border-top: var(--border-strong);
+  padding-top: 0.5rem;
+}
+
+.appearance-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.4rem;
+  font-size: 0.875rem;
+}
+
+/* One row per setting: label on the left, control on the right — previously the zoom row
+   floated between two stacked labels and looked unordered (F-sidebar). */
+.appearance-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.appearance-row > span {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.appearance-body .db-url {
+  min-width: 0;
+  max-width: 9rem;
+}
+
+.zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Splits: Divider + Grid auf .query-panel */
+#split-divider {
+  background: var(--color-accent-matcha);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: row-resize;
+}
+
+.query-panel.split-h,
+.query-panel.split-v {
+  max-width: none;
+  height: calc(100vh - 11rem);
+  display: grid;
+  overflow: hidden;
+}
+
+.query-panel.split-h {
+  grid-template-rows: minmax(0, var(--frac, 45%)) 0.4rem minmax(0, 1fr);
+}
+
+.query-panel.split-v {
+  grid-template-columns: minmax(0, var(--frac, 50%)) 0.4rem minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.query-panel.split-v #split-divider {
+  cursor: col-resize;
+}
+
+#editor-area,
+#result-area {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+/* The results live outside .query-panel (sibling in #query-panel-host), so they need the
+   same inset themselves — before, the result table started 1rem left of graph and editor. */
+#result-area {
+  padding: 0 var(--panel-pad);
+}
+
+/* Zen/Fullscreen: Sidebar + Topbar ausblenden */
+body.zen .sidebar,
+body.zen .topbar {
+  display: none;
+}
+
+/* Hoher Kontrast */
+[data-contrast="high"] {
+  --color-ink-primary: #000000;
+  --color-ink-secondary: #1a1a1a;
+  --border-strong: 2px solid #000000;
+}
+
+/* F3: high contrast for surfaces too (dark: black text on dark green would be unreadable) */
+[data-contrast="high"] {
+  --color-bg-page: #ffffff;
+  --color-surface-base: #ffffff;
+  --color-surface-elevated: #f0f0f0;
+  --color-ink-primary: #000000;
+  --color-ink-secondary: #1a1a1a;
+  --border-strong: 2px solid #000000;
+}
+
+[data-theme="dark"][data-contrast="high"] {
+  --color-bg-page: #000000;
+  --color-surface-base: #0a0a0a;
+  --color-surface-elevated: #161616;
+  --color-surface-dark: #000000;
+  --color-ink-primary: #ffffff;
+  --color-ink-inverse: #000000;
+  --border-strong: 2px solid #ffffff;
+}
+
+/* ===== UX-Runde 2: Pages, Sidebar-Sektionen, DB-Tree, Library, Slash-Picker, Settings, Themes ===== */
+
+
+
+.page {
+  padding: 0.75rem;
+}
+
+.page[hidden] {
+  display: none;
+}
+
+.page-card {
+  max-width: 70rem;
+}
+
+.page-card h3 {
+  margin: 0.9rem 0 0.3rem;
+  font-family: var(--font-display);
+}
+
+/* Sidebar-Sektionen (UX2) */
+.sidebar-section {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-secondary);
+  margin-top: 0.4rem;
+  border-bottom: 1px solid var(--color-ink-secondary);
+}
+
+.sidebar-item.active {
+  background: var(--color-accent-yuzu);
+  box-shadow: var(--shadow-brutal);
+}
+
+.sidebar-dbs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.db-project {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--color-ink-secondary);
+  margin-top: 0.25rem;
+}
+
+.db-item {
+  font-family: var(--font-mono);
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.15rem 0.4rem;
+  cursor: pointer;
+  color: var(--color-ink-primary);
+  font-size: 0.8rem;
+}
+
+.db-item:hover {
+  background: var(--color-accent-matcha);
+}
+
+.db-item.active {
+  background: var(--color-accent-sky);
+}
+
+.db-item.big {
+  display: block;
+  width: 100%;
+  border: var(--border-strong);
+  background: var(--color-surface-elevated);
+  padding: 0.4rem 0.6rem;
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+}
+
+/* The current database keeps its accent — .db-item.big sets a surface background and
+   comes later in the file, so it used to win over .db-item.active (dark ink on dark
+   surface: 1.2:1 in the dark theme). */
+.db-item.big.active {
+  background: var(--color-accent-sky);
+}
+
+.db-project-big {
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin-top: 0.8rem;
+}
+
+/* Datenbanken-Seite */
+.dbs-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+}
+
+/* Search fields take the free row width instead of clipping their placeholder */
+#dbs-search,
+#lib-page-search {
+  flex: 1 1 14rem;
+  min-width: 11rem;
+}
+
+.dbs-tree {
+  margin-top: 0.5rem;
+}
+
+/* Gruppen im Datenbank-Baum: eine Gruppe ist ein Ordner, eine Datenbank ein Graph.
+   Die Einrückung macht die Verzweigung lesbar, die Linie zeigt die Zugehörigkeit. */
+.db-group {
+  margin: 0.25rem 0 0.15rem 0;
+}
+
+.db-group > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.15rem 0.2rem;
+  border-radius: var(--radius-sm);
+  list-style: none;
+}
+
+.db-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.db-group > summary::before {
+  content: "▸";
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.db-group[open] > summary::before {
+  content: "▾";
+}
+
+.db-group > summary:hover {
+  background: var(--color-surface-elevated);
+}
+
+.db-group-body {
+  margin-left: 0.9rem;
+  padding-left: 0.6rem;
+  border-left: 2px solid var(--color-ink-secondary);
+}
+
+.db-group-add {
+  margin-left: auto;
+  padding: 0 0.35rem;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+.btn-tiny {
+  font-size: 0.75rem;
+  padding: 0.05rem 0.4rem;
+}
+
+.dbs-section {
+  margin-top: 1.1rem;
+  padding-top: 0.8rem;
+  border-top: var(--border-strong);
+}
+
+.dbs-section > h3 {
+  margin: 0 0 0.4rem 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.dbs-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0.35rem 0;
+}
+
+.dbs-label {
+  min-width: 5.5rem;
+  font-size: 0.8rem;
+  color: var(--color-ink-secondary);
+}
+
+/* Gruppenzeile: Name, Anzahl, Aktionen. Die Aktionen sitzen innen rechts und werden vom
+   Klick auf die Zusammenfassung nicht geschluckt (preventDefault im Handler). */
+.db-group-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  /* A long group name must not push the two actions out of the tree; the row wraps instead. */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.db-group-count {
+  margin-left: 0.35rem;
+}
+
+.db-group-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.db-group-actions .btn {
+  white-space: nowrap;
+}
+
+/* Dialog zum Anlegen / Übernehmen */
+.db-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 320;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-ink-primary) 35%, transparent);
+}
+
+.db-dialog[hidden] {
+  display: none;
+}
+
+.db-dialog-card {
+  width: min(38rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-brutal);
+  padding: 1rem 1.1rem;
+}
+
+.db-dialog-card h3 {
+  margin: 0 0 0.2rem 0;
+}
+
+.db-dialog-actions {
+  margin-top: 0.9rem;
+  justify-content: flex-end;
+}
+
+.db-browser {
+  margin-top: 0.4rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 0.4rem;
+  max-height: 15rem;
+  overflow: auto;
+  background: var(--color-surface-elevated);
+}
+
+.db-browser-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.db-browser-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.15rem 0.3rem;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.db-browser-row:hover {
+  background: var(--color-surface-base);
+}
+
+.db-browser-row.is-db {
+  font-weight: 700;
+}
+
+.db-browser-icon {
+  width: 1rem;
+  opacity: 0.8;
+}
+
+/* Breadcrumb im Ordner-Browser: jede Ebene ein Klick */
+.db-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.db-crumb {
+  background: transparent;
+  border: none;
+  padding: 0.05rem 0.2rem;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.db-crumb:hover {
+  background: var(--color-surface-base);
+  color: var(--color-ink-primary);
+}
+
+/* Kontextmenü im Baum (Rechtsklick) */
+.db-menu {
+  position: fixed;
+  z-index: 340;
+  min-width: 12rem;
+  display: flex;
+  flex-direction: column;
+  padding: 0.2rem;
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+}
+
+.db-menu[hidden] {
+  display: none;
+}
+
+.db-menu-item {
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.5rem;
+  font: inherit;
+  color: var(--color-ink-primary);
+  cursor: pointer;
+}
+
+.db-menu-item:hover {
+  background: var(--color-surface-elevated);
+}
+
+/* Query Library (Punkt 10) */
+.lib-toolbar {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0.4rem 0;
+}
+
+.lib-list-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.lib-card {
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  padding: 0.5rem 0.7rem;
+}
+
+.lib-card.active {
+  background: var(--color-accent-yuzu);
+}
+
+.lib-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.lib-gql {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: var(--color-surface-dark);
+  color: var(--color-ink-inverse);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.5rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  margin: 0.4rem 0;
+}
+
+.lib-editor {
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+  background: var(--color-surface-elevated);
+}
+
+.lib-editor .editor {
+  min-height: 6rem;
+  width: 100%;
+  position: static; /* NOT .editor-wrap .editor — otherwise absolute over the whole viewport (header bug) */
+}
+
+/* "/"-Picker im Editor (Punkt 10) */
+.editor-wrap {
+  position: relative;
+}
+
+.slash-picker {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 100%;
+  max-height: 16rem;
+  overflow-y: auto;
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+  z-index: 60;
+}
+
+.slash-picker[hidden] {
+  display: none;
+}
+
+.slash-item {
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  border-bottom: 1px solid var(--color-surface-elevated);
+}
+
+.slash-item.active,
+.slash-item:hover {
+  background: var(--color-accent-yuzu);
+}
+
+/* Editor-Tabs: DB-Select rechts (Punkt 5.5) */
+.editor-tabs {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.editor-db-row {
+  margin-left: auto;
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--color-ink-secondary);
+}
+
+.editor-db-row select {
+  max-width: 16rem;
+}
+
+/* Settings-Seite (Punkt 3) */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem;
+}
+
+.settings-group {
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 0.75rem;
+  background: var(--color-surface-elevated);
+}
+
+.settings-group h3 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+}
+
+/* Two columns per row: one label column, one control column. Before, the row was
+   flex + space-between with a fixed 11rem control, so a wrapping label ("Max. rounds
+   (1-10)") pushed the control out of line. */
+.settings-group .row {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) minmax(8rem, 1.2fr);
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.3rem 0;
+  font-size: 0.85rem;
+}
+
+.settings-group .row span:first-child {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Stored Assistant profiles: a small table (was a bare list of IDs) */
+.profiles-block {
+  margin-top: 0.5rem;
+}
+
+.profile-table {
+  width: 100%;
+  font-size: 0.78rem;
+  margin-top: 0.2rem;
+}
+
+.profile-table th,
+.profile-table td {
+  text-align: left;
+  padding: 0.15rem 0.35rem;
+  border-bottom: 1px solid var(--color-ink-secondary);
+  vertical-align: middle;
+}
+
+/* The Assistant group carries the most fields — it gets two grid columns */
+.settings-group-wide {
+  grid-column: span 2;
+}
+
+@media (max-width: 56rem) {
+  .settings-group-wide {
+    grid-column: span 1;
+  }
+}
+
+.settings-group .row input[type="text"],
+.settings-group .row input[type="number"],
+.settings-group .row input[type="password"],
+.settings-group .row select {
+  width: 100%;
+  min-width: 0;
+  /* Round 13: same look as .db-url — previously the browser default (grey boxes) */
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--color-ink-primary);
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.28rem 0.45rem;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.settings-group .row select {
+  padding-right: 1.6rem;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 1rem) 55%, calc(100% - 0.65rem) 55%;
+  background-size: 0.35rem 0.35rem, 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+}
+
+.settings-group .row input:focus,
+.settings-group .row select:focus {
+  outline: 2px solid var(--color-interactive);
+  outline-offset: 1px;
+}
+
+.settings-group .row input[type="checkbox"],
+.settings-group .row input[type="range"] {
+  accent-color: var(--color-interactive);
+}
+
+.settings-group .row input[readonly] {
+  opacity: 0.85;
+  cursor: text;
+}
+
+/* Appearance/Themes (Punkt 8) */
+.theme-card .lib-card-head {
+  align-items: center;
+}
+
+.theme-swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--color-ink-primary);
+  border-radius: 3px;
+  margin-left: 0.2rem;
+  vertical-align: middle;
+}
+
+.theme-predef.active {
+  background: var(--color-accent-yuzu);
+  box-shadow: var(--shadow-brutal);
+}
+
+#th-editor .row code {
+  font-size: 0.7rem;
+  color: var(--color-ink-secondary);
+}
+
+/* Assistant-Dock: Kopfzeile kompakter (Punkt 2) */
+.assistant-head strong {
+  flex: 1 1 100%;
+  font-family: var(--font-display);
+}
+
+.assistant-head select,
+.assistant-head input {
+  flex: 1 1 45%;
+  min-width: 0;
+}
+
+/* ===== UX-Runde 2, Chunk C: Query-Area-Restrukturierung (Punkte 5.1–5.4, 6.1) ===== */
+
+.query-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* Graph canvas on top, height-adjustable (item 5.1) */
+.graph-area {
+  display: flex;
+  flex-direction: column;
+  /* Height follows the content (canvas + toolbar) — the canvas has its own height (round 20) */
+  min-height: 8rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-base);
+  overflow: hidden;
+}
+
+.graph-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  /* --graph-h = height of the drawing area (default 22rem, adjustable via the drag handle).
+     Obergrenze ist --graph-max-h: der freie Platz bis zur Fensterunterkante, scroll-invariant
+     berechnet in query_view.rs (apply_graph_height_limit) bei Start, Resize, Toolbar-/
+     Vollbildwechsel und beim Ziehen. Vorher stand hier ein statisches `calc(100vh - 26rem)`:
+     das deckelte die Canvas bei 813 px Fenster auf 397 px, auch wenn oben viel weniger Platz
+     was used up (round 25). The toolbar is not counted — it sits below the canvas in the
+     scrollenden #main-col und bleibt per Scroll erreichbar. */
+  height: var(--graph-h, 22rem);
+  max-height: var(--graph-max-h, 100vh);
+  min-height: 8rem;
+}
+
+.graph-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+/* Label overlay of the 3D view (F4): WebGL cannot draw text without a texture atlas, so the
+   labels live on a transparent 2D canvas exactly on top of the GL canvas. Never interactive. */
+.graph3d-labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Info-Popup bei Klick auf Node/Edge (Punkt 5.1) */
+/* Round 14: popup actions + action column in the results table */
+.popup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--color-ink-secondary);
+  /* Round 15: with a small graph area the popup scrolls itself — the action bar
+     stays at the bottom so "Triplet"/"Edit" remain reachable. */
+  position: sticky;
+  bottom: 0;
+  background: var(--color-surface-base);
+}
+
+.popup-actions .btn {
+  padding: 0.18rem 0.5rem;
+  font-size: 0.75rem;
+  box-shadow: 2px 2px 0 var(--color-shadow-matcha);
+}
+
+.row-actions {
+  white-space: nowrap;
+}
+
+.row-actions .btn {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.72rem;
+  box-shadow: none;
+  margin-right: 0.2rem;
+}
+
+/* Query Library als Editor-Tab (Runde 14) */
+.lib-tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.lib-tab-bar .db-url {
+  flex: 1;
+  min-width: 8rem;
+}
+
+#pane-library {
+  max-height: 22rem;
+  overflow: auto;
+  padding: 0.35rem;
+}
+
+#lib-tab-list .lib-card {
+  margin: 0.35rem 0;
+}
+
+.node-popup {
+  /* fixed, not absolute: the popup lives inside .graph-canvas-wrap, which clips
+     (overflow: hidden). Menus and tall popups were cut off at the canvas edge. */
+  position: fixed;
+  z-index: 70;
+  min-width: 12rem;
+  max-width: 20rem;
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+  padding: 0.5rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.node-popup[hidden] {
+  display: none;
+}
+
+.node-popup h4 {
+  margin: 0 1.4rem 0.3rem 0;
+  font-family: var(--font-display);
+}
+
+/* Round 15: only the close button is absolute — previously the rule hit EVERY
+   button in the popup, stacking "Triplet" and "Edit" on top of each other. */
+#node-popup-close {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.3rem;
+  padding: 0 0.35rem;
+}
+
+.node-popup .result-table {
+  font-size: 0.75rem;
+}
+
+/* Toolbar below the canvas (item 5.2) */
+.graph-toolbar {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0.3rem 0.5rem;
+  border-top: var(--border-strong);
+  background: var(--color-surface-elevated);
+}
+
+/* Round 20: more compact buttons in the graph toolbar — with many buttons the bar
+   otherwise wraps to 5 rows and eats the canvas height */
+.graph-toolbar .btn {
+  font-size: 0.8rem;
+  padding: 0.22rem 0.5rem;
+}
+
+/* Editor height drag. The graph height handle is called #graph-resize-b since round 4b and is
+   styled via .graph-resize* — the old #graph-resize rules were dead CSS
+   (Watchlist-Klasse H, Runde 28). */
+#editor-resize {
+  /* same inset as .query-panel — otherwise the editor card starts 16 px further left than the
+     graph card (F-gap) */
+  margin: 0 var(--panel-pad);
+  height: 0.4rem;
+  cursor: row-resize;
+  background: var(--color-accent-matcha);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  flex: none;
+}
+
+#editor-resize:hover {
+  background: var(--color-accent-yuzu);
+}
+
+/* Editor area below the toolbar, height-adjustable + collapsible (items 6, 6.1).
+   Column layout: the handle sits BELOW the area, and the active pane has to grow with the
+   area — before, .editor-wrap was a fixed 10rem block, so a dragged editor stayed empty. */
+#editor-area {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0 var(--panel-pad);
+  height: var(--editor-h, auto);
+  max-height: 40rem;
+  overflow: auto;
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-base);
+  padding: 0.4rem;
+}
+
+#editor-area > .pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#editor-area > .pane > .editor-wrap {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 10rem;
+}
+
+/* The drag handle closes the editor area from below (it used to sit above it) and spans
+   exactly the width of #editor-area, so it shares its inset. */
+#editor-resize {
+  margin: 0.15rem var(--panel-pad) 0;
+}
+
+/* The collapse switch: the drag handle alone was too fiddly, so the editor gets a
+   visible expand/collapse button in its tab strip. */
+.tab-toggle {
+  margin-left: auto;
+  background: var(--color-accent-sky);
+  color: var(--color-ink-on-accent);
+  font-weight: 700;
+}
+
+.tab-toggle[aria-expanded="true"] {
+  background: var(--color-surface-elevated);
+  color: var(--color-ink-primary);
+}
+
+#editor-area.editor-collapsed {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+#editor-area.editor-collapsed > .pane,
+#editor-area.editor-collapsed .editor-actions {
+  display: none;
+}
+
+/* Results: header with tabs + toggle, body closed by default (item 5.4) */
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.result-tabs {
+  display: flex;
+  gap: 0.35rem;
+  flex: 1;
+}
+
+#results-body[hidden] {
+  display: none;
+}
+
+#results-auswahl h4 {
+  margin: 0.6rem 0 0.2rem;
+  font-family: var(--font-display);
+}
+
+/* ===== UX-Runde 3: Canvas-Resize-Handles am Rand, Vollbild, Status-Farben ===== */
+
+/* Graph area: width controllable via CSS var (px), bounds = .query-panel (item 5) */
+.graph-area {
+  width: var(--graph-w, 100%);
+  height: auto;
+  flex: none;
+}
+
+/* Resize-Handles direkt am Canvas-Rand: unten, rechts, Ecke (Punkt 5) */
+.graph-resize {
+  position: absolute;
+  z-index: 65;
+  background: var(--color-accent-matcha);
+  border: var(--border-strong);
+  border-radius: 4px;
+}
+
+.graph-resize:hover {
+  background: var(--color-accent-yuzu);
+}
+
+.graph-resize-b {
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0;
+  height: 0.45rem;
+  cursor: row-resize;
+}
+
+.graph-resize-r {
+  top: 0.5rem;
+  bottom: 0.5rem;
+  right: 0;
+  width: 0.45rem;
+  cursor: col-resize;
+}
+
+.graph-resize-c {
+  right: 0;
+  bottom: 0;
+  width: 1rem;
+  height: 1rem;
+  cursor: nwse-resize;
+  border-radius: 4px 0 0 0;
+}
+
+/* Graph-Vollbild (Punkt 5) — Toolbar per Schalter ausblendbar */
+.graph-area.graph-fullscreen {
+  position: fixed;
+  inset: 0.5rem;
+  width: auto;
+  height: auto;
+  z-index: 200;
+  box-shadow: var(--shadow-brutal);
+}
+
+.graph-area.toolbar-hidden .graph-toolbar {
+  display: none;
+}
+
+/* Show the toolbar again (round 25): sits IN the canvas, not in the toolbar — otherwise it
+   der Schalter bei ausgeblendeter Toolbar unerreichbar. Nur sichtbar, wenn sie aus ist. */
+.graph-toolbar-show {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  z-index: 66;
+  display: none;
+  font-size: 0.75rem;
+  padding: 0.18rem 0.5rem;
+  box-shadow: 2px 2px 0 var(--color-shadow-matcha);
+}
+
+.graph-area.toolbar-hidden .graph-toolbar-show {
+  display: inline-block;
+}
+
+/* Feedback colors for the settings status (item 4) */
+.conn-status.ok {
+  color: var(--color-state-success);
+  font-weight: 700;
+}
+
+.conn-status.err {
+  color: var(--color-state-danger, #a54e44);
+  font-weight: 700;
+}
+
+/* query-panel-host is a plain container; .query-panel (id+class on a div) carries the layout */
+.query-panel-host {
+  display: block;
+}
+
+/* #root is the flex child of body — without this rule #app-body collapses to content height (P2) */
+#root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ===== Runde 4 Fixes ===== */
+
+/* the hidden attribute must win — otherwise the 3D canvas (display:block) covers the toolbar */
+.graph-canvas[hidden] {
+  display: none;
+}
+
+.graph-canvas-wrap {
+  overflow: hidden; /* the canvas never extends beyond the wrap */
+}
+
+/* Sidebar: width via drag (handle on the right), persisted in Settings.sidebar_width */
+.sidebar {
+  width: var(--sb-w, 13rem);
+  position: relative;
+}
+
+#sidebar-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0.45rem;
+  cursor: col-resize;
+  background: var(--color-accent-matcha);
+  z-index: 40;
+}
+
+#sidebar-resize:hover {
+  background: var(--color-accent-yuzu);
+}
+
+/* Popup passt sich dem Tabellen-Inhalt an (Runde 4) */
+.node-popup {
+  width: max-content;
+  max-width: 28rem;
+  overflow-x: auto;
+}
+
+.node-popup .result-table {
+  width: 100%;
+  table-layout: auto;
+}
+
+.node-popup .result-table td {
+  word-break: break-all;
+}
+
+/* Aktiver Toolbar-Toggle (z. B. Nur Kanten) */
+.btn.active {
+  background: var(--color-accent-yuzu);
+  box-shadow: var(--shadow-brutal);
+}
+
+/* ===== Runde 5: 2D/3D-Toolbar-Trennung ===== */
+
+/* 3D toggle at the far left, set off in color (Sky instead of Matcha) */
+#dim-toggle {
+  background: var(--color-accent-sky);
+  box-shadow: 4px 4px 0 var(--color-shadow-sky);
+  font-weight: 700;
+}
+
+.graph-area.mode-3d #dim-toggle {
+  background: var(--color-accent-guava);
+  box-shadow: 4px 4px 0 var(--color-shadow-guava);
+}
+
+/* Toolbar classes: graph-toolbar-2d / graph-toolbar-3d — clear separation of the buttons */
+#graph-toolbar.graph-toolbar-2d .tb-3d-only {
+  display: none;
+}
+
+#graph-toolbar.graph-toolbar-3d .tb-2d-only {
+  display: none;
+}
+
+/* 3D-Toolbar: an eigenes, themenunabhängiges Farbset.
+   Die Leiste bleibt in BEIDEN Themes ein dunkles Instrumentenbrett — deshalb dürfen hier
+   keine Theme-Tokens (--color-ink-primary/-inverse, --color-surface-*) stehen: im hellen
+   Theme wurde daraus dunkle Tinte auf dunklen Chips (gemessen 1.25:1), und die Badges
+   trugen weiße Schrift auf hellem Grund (1.12:1). */
+#graph-toolbar.graph-toolbar-3d {
+  --tb3d-bg: #0f281e;
+  --tb3d-surface: #1e4534;
+  --tb3d-ink: #ffffff;
+  --tb3d-ink-dim: #d5ead9;
+  background: var(--tb3d-bg);
+  color: var(--tb3d-ink);
+  border-color: var(--tb3d-ink);
+}
+
+#graph-toolbar.graph-toolbar-3d .tb-group {
+  background: var(--tb3d-surface);
+  border-color: var(--tb3d-ink);
+  box-shadow: 2px 2px 0 var(--tb3d-ink);
+}
+
+#graph-toolbar.graph-toolbar-3d .btn {
+  background: var(--tb3d-surface);
+  color: var(--tb3d-ink);
+  border-color: var(--tb3d-ink);
+  box-shadow: 4px 4px 0 #000000;
+}
+
+/* Toggled buttons (Edges only, Labels on, …) keep the yuzu accent — with dark ink on it */
+#graph-toolbar.graph-toolbar-3d .btn.active,
+#graph-toolbar.graph-toolbar-3d #fs-toggle,
+#graph-toolbar.graph-toolbar-3d #dim-toggle {
+  background: var(--color-accent-yuzu);
+  color: var(--color-ink-on-accent);
+  border-color: var(--color-ink-on-accent);
+  box-shadow: 4px 4px 0 var(--color-shadow-yuzu);
+}
+
+/* Labels, chips and the status line: dim ink instead of a dying opacity */
+#graph-toolbar.graph-toolbar-3d .tb-groups-label,
+#graph-toolbar.graph-toolbar-3d .tb-group::before,
+#graph-toolbar.graph-toolbar-3d .conn-status,
+#graph-toolbar.graph-toolbar-3d .tb-groups-label,
+#graph-toolbar.graph-toolbar-3d .chain-hint {
+  color: var(--tb3d-ink-dim);
+  opacity: 1;
+}
+
+#graph-toolbar.graph-toolbar-3d .tb-group-chip {
+  background: transparent;
+  color: var(--tb3d-ink-dim);
+  border-color: var(--tb3d-ink-dim);
+  opacity: 1;
+}
+
+#graph-toolbar.graph-toolbar-3d .tb-group-chip.active {
+  background: var(--color-accent-matcha);
+  color: var(--color-ink-on-accent);
+  border-color: var(--color-ink-on-accent);
+  box-shadow: 2px 2px 0 var(--color-shadow-matcha);
+}
+
+#graph-toolbar.graph-toolbar-3d .tb-groups {
+  border-bottom-color: var(--tb3d-ink);
+}
+
+/* Badges sit on the bar: own surface, so the ink stays readable in both themes */
+#graph-toolbar.graph-toolbar-3d .badge {
+  background: var(--tb3d-surface);
+  color: var(--tb3d-ink);
+  border-color: var(--tb3d-ink);
+}
+
+/* ===== Runde 17: Minimap, Legende, Suche ===== */
+.graph-minimap {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  /* rem, not px: the minimap is part of the layout and has to follow the UI zoom */
+  width: 11.25rem;
+  height: 7.5rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-base);
+  box-shadow: var(--shadow-brutal);
+  cursor: crosshair;
+  opacity: 0.92;
+}
+
+.graph-minimap[hidden] {
+  display: none;
+}
+
+.graph-legend {
+  position: absolute;
+  right: 0.5rem;
+  top: 0.5rem;
+  max-width: 15rem;
+  max-height: 60%;
+  overflow: auto;
+  padding: 0.4rem 0.5rem;
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-brutal);
+  font-size: 0.72rem;
+  z-index: 65;
+}
+
+.graph-legend[hidden] {
+  display: none;
+}
+
+.graph-legend h4 {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-display);
+}
+
+.legend-row {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.legend-row em {
+  margin-left: auto;
+  color: var(--color-ink-secondary);
+  font-style: normal;
+}
+
+/* Search hit list (round 31, A13) */
+.search-hits {
+  position: absolute;
+  right: 0.5rem;
+  top: 3.2rem;
+  width: 18rem;
+  max-height: 45%;
+  overflow: auto;
+  padding: 0.4rem;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-ink-secondary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+  z-index: 6;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.search-hits[hidden] {
+  display: none;
+}
+
+.hits-head {
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+  color: var(--color-ink-secondary);
+}
+
+.hits-empty {
+  color: var(--color-ink-secondary);
+}
+
+.hit {
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  width: 100%;
+  padding: 0.2rem 0.3rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hit:hover {
+  background: var(--color-surface-base);
+}
+
+.hit-key {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hit em {
+  margin-left: auto;
+  color: var(--color-ink-secondary);
+  font-style: normal;
+}
+
+/* Legend: counters in the header and master toggles (round 31, N9) */
+.legend-sum {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--color-ink-secondary);
+}
+
+.legend-actions {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0 0 0.4rem;
+}
+
+.legend-all {
+  flex: 1;
+  padding: 0.15rem 0.35rem;
+  font-size: 0.72rem;
+  border: 1px solid var(--color-ink-secondary);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+  color: var(--color-ink-primary);
+  cursor: pointer;
+}
+
+.legend-all:hover {
+  border-color: var(--color-interactive);
+  color: var(--color-interactive);
+}
+
+#graph-search {
+  min-width: 12rem;
+}
+
+/* Round 18: badges in the graph toolbar */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  color: var(--color-ink-primary);
+  background: var(--color-surface-elevated);
+  border: 2px solid var(--color-ink-primary);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.badge:empty {
+  display: none;
+}
+
+/* Chain mode (round 34): hop list below the drawing area */
+.chain-list {
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+  box-shadow: var(--shadow-brutal);
+  margin: 0.35rem 0.4rem 0 0.4rem;
+  padding: 0.3rem 0.45rem;
+  font-size: 0.72rem;
+  max-height: 6.5rem;
+  overflow-y: auto;
+}
+
+.chain-list[hidden] {
+  display: none;
+}
+
+.chain-head {
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.chain-hint {
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+.chain-hops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chain-hops li {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.chain-hop {
+  padding: 0.05rem 0.3rem;
+  font-size: 0.7rem;
+}
+
+.chain-edge {
+  font-family: var(--font-mono);
+  opacity: 0.8;
+}
+
+.chain-step {
+  padding: 0.02rem 0.28rem;
+  font-size: 0.68rem;
+  margin: 0 0.08rem;
+}
+
+/* Context menu on a node (round 35) */
+.node-menu {
+  min-width: 13rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  z-index: 80;
+}
+
+.node-menu[hidden] {
+  display: none;
+}
+
+.node-menu .menu-head {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+  border-bottom: 2px solid var(--color-ink);
+  padding-bottom: 0.15rem;
+}
+
+.node-menu .menu-hint {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.68rem;
+  opacity: 0.75;
+}
+
+.node-menu .menu-item {
+  text-align: left;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.35rem;
+}
+
+/* Toolbar-Gruppen (Runde 36): Chips schalten Elementgruppen aus */
+.tb-groups {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 2px dashed var(--color-ink);
+  flex-basis: 100%;
+}
+
+.tb-groups-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  opacity: 0.85;
+  margin-right: 0.15rem;
+}
+
+.tb-group-chip {
+  font-size: 0.68rem;
+  padding: 0.04rem 0.35rem;
+  /* 0.45 was too faint to read as a clickable switch (WCAG: ~4.2:1 at best) */
+  opacity: 0.8;
+}
+
+.tb-group-chip.active {
+  opacity: 1;
+  background: var(--color-accent-matcha);
+  box-shadow: 2px 2px 0 var(--color-shadow-matcha);
+}
+
+/* F5: one panel per group — same optics as the .topbar-group in the header.
+   The wrapper carries the border/background, the buttons inside keep their look, so the
+   toolbar reads as "View | Show | Chain | Analysis | Edit" instead of one long row. */
+.tb-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.35rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+
+.tb-group::before {
+  content: attr(data-label);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+  margin-right: 0.1rem;
+}
+
+/* Mode switch and Fullscreen form one unit and belong to no group (F6) */
+.tb-core {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  /* sits in the group row, pushed to its right end (F-tb-core) */
+  margin-left: auto;
+  padding-left: 0.5rem;
+}
+
+#fs-toggle {
+  background: var(--color-accent-yuzu);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  font-weight: 700;
+}
+
+/* The status line spans the full width below the groups */
+.tb-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  flex-basis: 100%;
+}
+
+/* Hiding a group hides the whole panel; the per-element rule stays as a fallback for
+   elements that live outside a wrapper (chips, core, status). */
+#graph-toolbar.tb-off-ansicht .tb-group[data-group="ansicht"],
+#graph-toolbar.tb-off-zeigen .tb-group[data-group="zeigen"],
+#graph-toolbar.tb-off-kette .tb-group[data-group="kette"],
+#graph-toolbar.tb-off-analyse .tb-group[data-group="analyse"],
+#graph-toolbar.tb-off-bearbeiten .tb-group[data-group="bearbeiten"],
+#graph-toolbar.tb-off-ansicht [data-tb="ansicht"],
+#graph-toolbar.tb-off-zeigen [data-tb="zeigen"],
+#graph-toolbar.tb-off-kette [data-tb="kette"],
+#graph-toolbar.tb-off-analyse [data-tb="analyse"],
+#graph-toolbar.tb-off-bearbeiten [data-tb="bearbeiten"] {
+  display: none;
+}
+
+/* --- Assistant-Dock: Zustands-Render, Freigabekarten, Protokoll (Runde 37) --- */
+.assistant-head-top {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem 0;
+}
+.assistant-head-top strong {
+  flex: 1;
+  font-family: var(--font-display);
+}
+.assistant-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  width: 100%;
+}
+.assistant-row .db-url {
+  flex: 1 1 45%;
+  min-width: 0;
+}
+.assistant-db-row {
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--color-ink-secondary);
+}
+.assistant-db-row code {
+  font-size: 0.7rem;
+}
+.assistant-hint {
+  font-size: 0.72rem;
+  color: var(--color-ink-secondary);
+  line-height: 1.4;
+}
+/* Header density (round 38): Default = one row per field with description,
+   Minimal = everything side by side, smaller controls, no explanatory sentences. */
+.assistant-head-tools .db-url {
+  flex: 1 1 auto;
+}
+.head-toggle {
+  flex: 0 0 auto;
+  font-size: 0.66rem;
+  padding: 0.1rem 0.35rem;
+}
+.assistant-head-minimal {
+  gap: 0.25rem;
+  padding: 0.35rem;
+}
+.assistant-head-minimal .assistant-row {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  width: auto;
+  gap: 0.2rem;
+  margin: 0;
+  vertical-align: middle;
+}
+.assistant-head-minimal .db-url {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 11rem;
+  font-size: 0.68rem;
+  padding: 0.1rem 0.25rem;
+}
+.assistant-head-minimal .assistant-row .btn {
+  font-size: 0.64rem;
+  padding: 0.1rem 0.3rem;
+}
+.assistant-head-minimal .assistant-db-row {
+  font-size: 0.66rem;
+  gap: 0.15rem;
+}
+.assistant-head-minimal #assistant-mode-hint {
+  display: none; /* keine beschreibenden Texte */
+}
+
+/* Third density (three-way switch): the header keeps only its control row — one line, and the
+   way back is the switch itself. */
+.assistant-head-hidden {
+  padding: 0.25rem 0.4rem;
+}
+
+.assistant-head-hidden .assistant-head-tools {
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+}
+
+.assistant-head-hidden .assistant-head-tools .db-url {
+  flex: 1 1 auto;
+  max-width: 12rem;
+  font-size: 0.68rem;
+  padding: 0.1rem 0.25rem;
+}
+.assistant-head-minimal .assistant-audit {
+  flex: 1 1 100%;
+  border-top: none;
+  padding: 0.1rem 0.15rem 0 0;
+  max-height: 6rem;
+}
+.msg-tool {
+  background: var(--color-surface-elevated);
+  border-style: dashed;
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+.msg-tool .msg-body {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  white-space: pre-wrap;
+}
+.assistant-pending:empty {
+  display: none;
+}
+.assistant-approval {
+  margin: 0 0.6rem 0.5rem;
+  padding: 0.5rem;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-yuzu, #fdfd96);
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+.approval-head {
+  font-size: 0.78rem;
+  margin-bottom: 0.35rem;
+}
+.approval-risk {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: var(--color-ink-secondary);
+}
+.approval-args {
+  margin: 0 0 0.4rem;
+  padding: 0.3rem;
+  max-height: 8rem;
+  overflow: auto;
+  background: var(--color-surface-base);
+  border: 1px solid var(--color-ink);
+  border-radius: 4px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.assistant-audit {
+  border-top: var(--border-strong);
+  padding: 0.3rem 0.6rem;
+  font-size: 0.7rem;
+  max-height: 8rem;
+  overflow: auto;
+}
+.assistant-audit summary {
+  cursor: pointer;
+  color: var(--color-ink-secondary);
+}
+.audit-list {
+  margin: 0.3rem 0;
+  padding-left: 1.1rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+}
+.audit-list li {
+  margin-bottom: 0.15rem;
+  overflow-wrap: anywhere;
+}
+.audit-decision {
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.audit-out {
+  color: var(--color-ink-secondary);
+}
+
+/* ===== Text on pastel accent surfaces (theme independent) =====
+   The accent colours (matcha, yuzu, guava, sky) do NOT change with the theme, so the text on
+   them must not either. Before, these surfaces inherited --color-ink-primary, which flips to
+   near-white in the dark theme — measured 1.05:1 on active sidebar items and tabs, 1.27:1 on
+   buttons and the connection pill. Every selector below carries an accent background. */
+:is(.btn,
+    .btn-primary,
+    .btn-connect,
+    .btn-disconnect,
+    .btn.active,
+    #dim-toggle,
+    #fs-toggle,
+    .sidebar-item.active,
+    .sidebar-item:hover,
+    .db-item.active,
+    .db-item:hover,
+    .db-tab.active,
+    .lib-card.active,
+    .slash-item.active,
+    .theme-predef.active,
+    .tb-group-chip.active,
+    .status-pill.status-ok,
+    .status-pill.status-pending,
+    .status-pill.status-err,
+    .result-table th,
+    .palette-item:hover,
+    .msg-user,
+    .assistant-approval) {
+  color: var(--color-ink-on-accent);
+}
