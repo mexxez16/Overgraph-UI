@@ -13,6 +13,8 @@ graph database.
 
 ## Features
 
+![Overgraph UI: Query view with graph canvas, toolbar and assistant dock](Images/Overgraph%20UI%201.png)
+
 - **Query execution** (modeled on Memgraph Lab):
   - GQL/Cypher editor with syntax highlighting, reusable parameters and
     "Run query" / "Share query".
