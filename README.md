@@ -224,6 +224,19 @@ RETURN a.key AS from, b.key AS to, b.label AS label LIMIT 3
 MATCH (a:concept)-[e:PREREQUISITE]->(b:concept) RETURN a, e, b LIMIT 100
 ```
 
+## License
+
+Overgraph UI — the application in this repository — is Copyright (c) 2026
+Kenichi-Maximilian Pestemer and dual-licensed under **MIT OR Apache-2.0**, the
+same license model as OverGraph itself. See [LICENSE](LICENSE),
+[LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+
+OverGraph, the database engine, is a **separate project by its own authors**
+([bhensley5/overgraph](https://github.com/bhensley5/overgraph)). It is used here
+as a Git dependency under its own MIT / Apache-2.0 dual license; no engine source
+code is part of this repository. The documents in `docs/` that are copied from
+upstream remain OverGraph material and are attributed in `docs/README.md`.
+
 ## Repository layout
 
 This folder is the root of the repository. Build output (`target/`, `dist/`) and local

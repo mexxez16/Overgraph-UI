@@ -1,0 +1,15 @@
+Overgraph UI — a graphical user interface and sidecar for the OverGraph
+embedded graph database. This repository contains the UI application only.
+
+Copyright (c) 2026 Kenichi-Maximilian Pestemer
+
+Dual-licensed under either of the following, at your option — the same
+license model as OverGraph itself:
+
+1. MIT License        — see LICENSE-MIT
+2. Apache License 2.0 — see LICENSE-APACHE
+
+OverGraph (the database engine) is a separate project by its own authors:
+https://github.com/bhensley5/overgraph
+It is used here as a Git dependency under its own MIT / Apache-2.0 dual
+license. No OverGraph engine source code is part of this repository.

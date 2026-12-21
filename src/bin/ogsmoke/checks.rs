@@ -1090,7 +1090,10 @@ fn import_in_db(h: &mut Harness, connect: &str) {
     // without `t` the Sidecar rejects the file with "val: missing t".
     // `key` is the elementKey (required, it makes the import idempotent), property values are
     // tagged — the format of the Overgraph export.
-    let datei = r#"{"nodes":[{"id":1,"key":"ogui-import-1","labels":["Importiert"],"props":{"name":{"t":"s","v":"A"}}},{"id":2,"key":"ogui-import-2","labels":["Importiert"],"props":{"name":{"t":"s","v":"B"}}}],"edges":[{"id":1,"from":1,"to":2,"label":"kennt"}]}"#;
+    // Unique elementKeys per run: the import is idempotent by elementKey, so fixed keys
+    // would add nothing on the second run and the node count could not prove insertion.
+    let datei = r#"{"nodes":[{"id":1,"key":"ogui-import-__PID__-1","labels":["Importiert"],"props":{"name":{"t":"s","v":"A"}}},{"id":2,"key":"ogui-import-__PID__-2","labels":["Importiert"],"props":{"name":{"t":"s","v":"B"}}}],"edges":[{"id":1,"from":1,"to":2,"label":"kennt"}]}"#
+        .replace("__PID__", &std::process::id().to_string());
     let js = r#"(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const schluessel = 'default/ogui-smoke';
@@ -1135,7 +1138,7 @@ fn import_in_db(h: &mut Harness, connect: &str) {
         status: document.getElementById('dbs-status').textContent.trim(),
       };
     })()"#
-        .replace("__TEXT__", &serde_json::to_string(datei).unwrap_or_else(|_| "\"\"".to_string()))
+        .replace("__TEXT__", &serde_json::to_string(&datei).unwrap_or_else(|_| "\"\"".to_string()))
         .replace("__BASE__", connect);
     let r = h.eval(&js);
     let v = n(&r, "vorher");
