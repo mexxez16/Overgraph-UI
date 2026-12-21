@@ -320,6 +320,7 @@ dependencies = [
 [[package]]
 name = "overgraph"
 version = "0.18.2"
+source = "git+https://github.com/bhensley5/overgraph?tag=v0.18.2#57a31ff50cc7bea836f651ed3a3847127761d59a"
 dependencies = [
  "arc-swap",
  "crc32fast",
