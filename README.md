@@ -1,5 +1,7 @@
 # Overgraph UI
 
+![Overgraph UI — Title image](Images/Overgraph%20UI%20Title%20Image%201.webp)
+
 Graphical user interface for **OverGraph** — the "absurdly fast" embedded graph database
 ([overgraph.io](https://overgraph.io) ·
 [github.com/bhensley5/overgraph](https://github.com/bhensley5/overgraph)).
