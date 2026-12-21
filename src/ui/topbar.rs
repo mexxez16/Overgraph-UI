@@ -44,7 +44,7 @@ pub fn render_shell(root: &web_sys::Element) {
     };
     root.set_inner_html(&format!(
         r#"<header class="topbar">
-             <h1>Overgraph UI</h1>
+             <h1>Overgraph UI <span class="app-version">v{version}</span></h1>
              <div class="topbar-group topbar-db">
                <div id="db-tabs" class="db-tabs"></div>
                <button id="db-connect" class="btn btn-connect">{connect}</button>
@@ -80,6 +80,7 @@ pub fn render_shell(root: &web_sys::Element) {
              </div>
              <aside id="assistant-dock" class="assistant-dock" hidden></aside>
            </div>"#,
+        version = env!("CARGO_PKG_VERSION"),
         connect = t("Connect"),
         not_connected = t("not connected"),
         open_dbs = t("Open Databases page"),
