@@ -42,13 +42,6 @@
   overflow-y: auto;
 }
 
-.db-project {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  color: var(--color-ink-secondary);
-  margin-top: 0.25rem;
-}
-
 .db-item {
   font-family: var(--font-mono);
   text-align: left;
@@ -84,12 +77,6 @@
    surface: 1.2:1 in the dark theme). */
 .db-item.big.active {
   background: var(--color-accent-sky);
-}
-
-.db-project-big {
-  font-family: var(--font-display);
-  font-weight: 700;
-  margin-top: 0.8rem;
 }
 
 /* Datenbanken-Seite */

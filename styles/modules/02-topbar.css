@@ -57,11 +57,6 @@
   box-shadow: 4px 4px 0 var(--color-shadow-guava);
 }
 
-/* Panels stand off the page background in the dark theme too */
-[data-theme="dark"] .topbar-group {
-  background: var(--color-surface-elevated);
-}
-
 /* Round 13: components set display:flex/grid — the hidden attribute of the UA stylesheets
    loses against that, so e.g. the credential rows in the settings stayed visible
    despite set_hidden(true). */

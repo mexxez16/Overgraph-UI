@@ -172,13 +172,3 @@ body.zen .topbar {
   --border-strong: 2px solid #000000;
 }
 
-[data-theme="dark"][data-contrast="high"] {
-  --color-bg-page: #000000;
-  --color-surface-base: #0a0a0a;
-  --color-surface-elevated: #161616;
-  --color-surface-dark: #000000;
-  --color-ink-primary: #ffffff;
-  --color-ink-inverse: #000000;
-  --border-strong: 2px solid #ffffff;
-}
-

@@ -82,6 +82,28 @@
   --shadow-brutal: 4px 4px 0 #000000;
 }
 
+/* High contrast (dark theme) — consolidated with the theme blocks (phase 1, step 2).
+   Specificity (0,2,0) beats every competing token block, so this move is cascade-neutral. */
+[data-theme="dark"][data-contrast="high"] {
+  --color-bg-page: #000000;
+  --color-surface-base: #0a0a0a;
+  --color-surface-elevated: #161616;
+  --color-surface-dark: #000000;
+  --color-ink-primary: #ffffff;
+  --color-ink-inverse: #000000;
+  --border-strong: 2px solid #ffffff;
+}
+
+/* Syntax highlighting: the .tok-* colours are built from the "shadow" palette, which is
+   darker than the dark editor surface (measured 2.57:1 for keywords). The dark theme gets
+   its own, lighter set. */
+[data-theme="dark"] .tok-kw { color: #7fd4a8; }
+[data-theme="dark"] .tok-label,
+[data-theme="dark"] .tok-param { color: #f0a49a; }
+[data-theme="dark"] .tok-rel,
+[data-theme="dark"] .tok-num { color: #9ecbe8; }
+[data-theme="dark"] .tok-str { color: #e8e08a; }
+
 * {
   box-sizing: border-box;
 }
@@ -95,16 +117,6 @@ select,
 textarea {
   font: inherit;
 }
-
-/* Syntax highlighting: the .tok-* colours are built from the "shadow" palette, which is
-   darker than the dark editor surface (measured 2.57:1 for keywords). The dark theme gets
-   its own, lighter set. */
-[data-theme="dark"] .tok-kw { color: #7fd4a8; }
-[data-theme="dark"] .tok-label,
-[data-theme="dark"] .tok-param { color: #f0a49a; }
-[data-theme="dark"] .tok-rel,
-[data-theme="dark"] .tok-num { color: #9ecbe8; }
-[data-theme="dark"] .tok-str { color: #e8e08a; }
 
 /* ===== Theme "Space" (dark-space): navy ground, pastel accents (space mockup) ===== */
 [data-theme="dark-space"] {
