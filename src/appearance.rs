@@ -37,6 +37,25 @@ pub fn is_valid_theme(id: &str) -> bool {
     id == "custom" || is_predefined_theme(id)
 }
 
+/// Icon keys that can be switched off in Settings (phase 2, increment 2.3).
+/// "analysis" = sidebar chart icon, "analyse" = toolbar microscope icon.
+pub const ICON_KEYS: &[&str] = &[
+    "query", "schema", "analysis", "io", "library", "dbs", "settings", "appearance",
+    "theme", "assistant", "connect", "disconnect", "view", "show", "chain", "analyse", "edit",
+];
+
+/// Sanitized comma-separated list of disabled icon keys: unknown/empty entries dropped,
+/// duplicates removed (first wins). Empty result = all icons visible.
+pub fn sanitize_icons_off(raw: &str) -> String {
+    let mut seen: Vec<&str> = Vec::new();
+    for k in raw.split(',').map(|k| k.trim()).filter(|k| !k.is_empty()) {
+        if ICON_KEYS.contains(&k) && !seen.contains(&k) {
+            seen.push(k);
+        }
+    }
+    seen.join(",")
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Settings {
     pub theme: String,      // predefined (PREDEFINED_THEMES) | "custom"
@@ -87,6 +106,12 @@ pub struct Settings {
     pub assistant_profiles: String,
     /// Assistant: store API keys in this browser (off = session only).
     pub assistant_remember_keys: bool,
+    /// Icons switched off in Settings (phase 2, increment 2.3): comma-separated keys from
+    /// ICON_KEYS; empty = all icons visible.
+    pub icons_off: String,
+    /// Icon style (phase 2, increment 2.4): "glyphs" (Rust-defined SVG masks, default)
+    /// or "emoji" (opt-in colorful set). Applied as data-icon-style + injected CSS.
+    pub icon_style: String,
 }
 
 impl Default for Settings {
@@ -126,6 +151,8 @@ impl Default for Settings {
             text_scale: 1.0,
             assistant_profiles: String::new(),
             assistant_remember_keys: false,
+            icons_off: String::new(),
+            icon_style: "glyphs".into(),
         }
     }
 }
@@ -137,6 +164,10 @@ impl Settings {
         // everything else must be predefined (single source: PREDEFINED_THEMES).
         if !is_valid_theme(&self.theme) {
             self.theme = "light".into();
+        }
+        self.icons_off = sanitize_icons_off(&self.icons_off);
+        if self.icon_style != "emoji" {
+            self.icon_style = "glyphs".into();
         }
         if self.contrast != "high" {
             self.contrast = "normal".into();
@@ -214,7 +245,7 @@ impl Settings {
 
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"theme\":\"{}\",\"zoom\":{},\"contrast\":\"{}\",\"sidebar_open\":{},\"sidebar_width\":{},\"split\":\"{}\",\"frac\":{},\"page\":\"{}\",\"assistant_open\":{},\"dock_width\":{},\"physics_default\":{},\"export_format\":\"{}\",\"db_url\":\"{}\",\"assistant_provider\":\"{}\",\"assistant_model\":\"{}\",\"assistant_thinking\":\"{}\",\"assistant_mode\":\"{}\",\"assistant_approval\":\"{}\",\"assistant_base_url\":\"{}\",\"assistant_api_key\":\"{}\",\"assistant_head\":\"{}\",\"assistant_max_rounds\":{},\"expand_limit\":{},\"expand_frontier\":{},\"expand_hops\":{},\"layout_kind\":{},\"physics_repulsion\":{},\"physics_spring_len\":{},\"physics_spring_k\":{},\"physics_damping\":{},\"labels_default\":{},\"text_scale\":{},\"assistant_profiles\":\"{}\",\"assistant_remember_keys\":{}}}",
+            "{{\"theme\":\"{}\",\"zoom\":{},\"contrast\":\"{}\",\"sidebar_open\":{},\"sidebar_width\":{},\"split\":\"{}\",\"frac\":{},\"page\":\"{}\",\"assistant_open\":{},\"dock_width\":{},\"physics_default\":{},\"export_format\":\"{}\",\"db_url\":\"{}\",\"assistant_provider\":\"{}\",\"assistant_model\":\"{}\",\"assistant_thinking\":\"{}\",\"assistant_mode\":\"{}\",\"assistant_approval\":\"{}\",\"assistant_base_url\":\"{}\",\"assistant_api_key\":\"{}\",\"assistant_head\":\"{}\",\"assistant_max_rounds\":{},\"expand_limit\":{},\"expand_frontier\":{},\"expand_hops\":{},\"layout_kind\":{},\"physics_repulsion\":{},\"physics_spring_len\":{},\"physics_spring_k\":{},\"physics_damping\":{},\"labels_default\":{},\"text_scale\":{},\"assistant_profiles\":\"{}\",\"assistant_remember_keys\":{},\"icons_off\":\"{}\",\"icon_style\":\"{}\"}}",
             json::escape(&self.theme),
             fmt_num(self.zoom),
             json::escape(&self.contrast),
@@ -248,7 +279,9 @@ impl Settings {
             self.labels_default,
             fmt_num(self.text_scale),
             json::escape(&self.assistant_profiles),
-            self.assistant_remember_keys
+            self.assistant_remember_keys,
+            json::escape(&self.icons_off),
+            json::escape(&self.icon_style)
         )
     }
 
@@ -311,6 +344,8 @@ impl Settings {
             text_scale: get_num("text_scale", 1.0)?,
             assistant_profiles: get_str("assistant_profiles", "")?,
             assistant_remember_keys: get_bool("assistant_remember_keys", false)?,
+            icons_off: get_str("icons_off", "")?,
+            icon_style: get_str("icon_style", "glyphs")?,
         }
         .sanitize())
     }
@@ -416,6 +451,21 @@ pub mod web {
         html.style()
             .set_property("--text-scale", &format!("{:.2}", s.text_scale.clamp(MIN_TEXT_SCALE, MAX_TEXT_SCALE)))
             .ok();
+        // Icons (phase 2, increment 2.3): one class per disabled icon on <html>;
+        // 17-icons.css suppresses the ::before content per class (content: none).
+        let off: Vec<&str> = s.icons_off.split(',').collect();
+        for key in ICON_KEYS {
+            let cls = format!("icon-off-{key}");
+            if off.contains(key) {
+                let _ = html.class_list().add_1(&cls);
+            } else {
+                let _ = html.class_list().remove_1(&cls);
+            }
+        }
+        // Icon style (phase 2, increment 2.4): mode attribute + Rust-injected icon CSS
+        // (icons.rs generates the mode stylesheet; 17-icons.css off-rules out-specify it).
+        let _ = html.set_attribute("data-icon-style", &s.icon_style);
+        crate::icons::apply_icon_style(&s.icon_style);
     }
 }
 
@@ -549,7 +599,7 @@ mod tests {
         let s = Settings { theme: "dark".into(), zoom: 1.5, contrast: "high".into(), sidebar_open: false, sidebar_width: 300.0, split: "v".into(), frac: 60.0, page: "schema".into(), assistant_open: true, dock_width: 500.0, physics_default: true, export_format: "gexf".into(), db_url: "http://127.0.0.1:8199".into(), assistant_provider: "mistral-api".into(), assistant_model: "m".into(), assistant_thinking: "high".into(), assistant_mode: "smart-approve".into(), assistant_approval: "smart-approve".into(), assistant_base_url: "https://api.example".into(), assistant_api_key: "sk-test".into(), assistant_head: "minimal".into(), assistant_max_rounds: 7, expand_limit: 200, expand_frontier: 12,
             expand_hops: 1, layout_kind: 0, physics_repulsion: 4000.0, physics_spring_len: 60.0,
             physics_spring_k: 0.08, physics_damping: 0.92, labels_default: true, text_scale: 1.0,
-            assistant_profiles: String::new(), assistant_remember_keys: false };
+            assistant_profiles: String::new(), assistant_remember_keys: false, icons_off: "query,edit".into(), icon_style: "emoji".into() };
         let back = Settings::from_json(&s.to_json()).unwrap();
         assert_eq!(back.assistant_api_key, ""); // Round 8: key is not persisted
         assert_eq!(back.assistant_mode, "smart-approve", "Freigabemodus ueberlebt den Roundtrip");

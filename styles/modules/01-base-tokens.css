@@ -61,10 +61,31 @@
   --radius-sm: 10px;
   --radius-md: 12px;
   --radius-lg: 16px;
-}
-
-:root {
+  /* color-scheme consolidated from the second :root block (phase 1, step 3) */
   color-scheme: light;
+
+  /* Icons (phase 2, increment 2.2): Emoji gemäß Mockup-Orientierung, als CSS-Escapes
+     (ASCII-Quelltext, Kommentare zeigen die Glyphe). \FE0F (VS16) erzwingt Emoji-
+     Darstellung bei Zeichen mit standardmäßiger Text-Präsentation (⚙ ✏ ▶ ⚛ 🗄 👁).
+     Increment 2.1 (Textglyphen) wurde im Review verworfen: zu klein, zu dünne Linien,
+     semantisch unklar. Pro-Icon-Toggles in Settings folgen in Increment 2.3. */
+  --icon-query: "\1F50D";        /* 🔍 */
+  --icon-schema: "\269B\FE0F";   /* ⚛️ */
+  --icon-analysis: "\1F4C8";     /* 📈 */
+  --icon-io: "\1F4E4";           /* 📤 */
+  --icon-library: "\1F4D6";      /* 📖 */
+  --icon-dbs: "\1F5C4\FE0F";     /* 🗄️ */
+  --icon-settings: "\2699\FE0F"; /* ⚙️ */
+  --icon-appearance: "\1F3A8";   /* 🎨 */
+  --icon-theme: "\1F319";        /* 🌙 */
+  --icon-assistant: "\1F4AC";    /* 💬 */
+  --icon-connect: "\25B6\FE0F";  /* ▶️ */
+  --icon-disconnect: "\1F50C";   /* 🔌 */
+  --icon-view: "\1F441\FE0F";    /* 👁 */
+  --icon-show: "\1F440";         /* 👀 */
+  --icon-chain: "\1F517";        /* 🔗 */
+  --icon-analyse: "\1F52C";      /* 🔬 */
+  --icon-edit: "\270F\FE0F";     /* ✏️ */
 }
 
 [data-theme="dark"] {

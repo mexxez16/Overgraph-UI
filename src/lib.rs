@@ -4,6 +4,7 @@ pub mod appearance;
 pub mod assistant;
 pub mod db;
 pub mod i18n;
+pub mod icons;
 pub mod io;
 pub mod query;
 pub mod view;

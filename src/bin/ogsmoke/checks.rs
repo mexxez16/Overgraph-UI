@@ -226,6 +226,8 @@ pub fn run(h: &mut Harness, connect: &str) {
     thema_ueber_url(h);
     kontrast_und_editor(h);
     space_theme(h);
+    icon_toggles(h);
+    icon_style_mode(h);
     zoom_und_layout(h);
     overlay_und_edit(h);
     assistant(h);
@@ -3757,6 +3759,85 @@ fn space_theme(h: &mut Harness) {
     waehlen(h, "dark");
     let zurueck = h.text("(() => document.documentElement.dataset.theme || '')()");
     h.check(zurueck == "dark", "space theme check returns to the dark theme", &zurueck);
+}
+
+/// Increment 2.3: die Icon-Toggles in Settings schalten das ::before-Icon aus und
+/// wieder an. Der Checkbox-Change bubbelt zur Gruppe, der Handler baut icons_off neu,
+/// speichert und wendet an; gemessen wird der berechnete ::before-Inhalt.
+fn icon_toggles(h: &mut Harness) {
+    let setzen = |h: &mut Harness, an: bool| {
+        h.eval(&format!(
+            "(() => {{ const cb = document.getElementById('icon-query'); if (!cb) return 'missing'; cb.checked = {an}; cb.dispatchEvent(new Event('change', {{bubbles: true}})); return 'ok'; }})()"
+        ));
+        h.frames(2);
+    };
+    let inhalt = |h: &mut Harness| {
+        h.text("(() => { const el = document.querySelector('.sidebar-item[data-page=\"query\"]'); return el ? String(getComputedStyle(el, '::before').content) : 'missing'; })()")
+    };
+    setzen(h, false);
+    let aus = inhalt(h);
+    h.check(
+        aus == "none",
+        "icon toggle off removes the ::before icon (content: none)",
+        &format!("content = {aus}"),
+    );
+    setzen(h, true);
+    let an = inhalt(h);
+    h.check(
+        an != "none" && an != "missing" && !an.is_empty(),
+        "icon toggle on restores the ::before icon",
+        &format!("content = {an}"),
+    );
+    // Persistenz: icons_off muss in den Settings gelandet sein (und nach dem Re-Aktivieren leer).
+    let gespeichert = h.text("(() => { try { const s = JSON.parse(localStorage.getItem('ogui-settings') || '{}'); return String(s.icons_off === undefined ? 'missing' : s.icons_off); } catch (e) { return 'error'; } })()");
+    h.check(
+        gespeichert.is_empty(),
+        "icon toggle persists icons_off in ogui-settings (empty after re-enabling)",
+        &gespeichert,
+    );
+}
+
+/// Increment 2.4: der Appearance-Schalter wechselt zwischen Glyphen-Modus (Default,
+/// SVG-Maske aus der Rust-Injektion) und Emoji-Modus (Opt-in). Gemessen werden
+/// mask-image bzw. content des Sidebar-Query-Icons und die Persistenz.
+fn icon_style_mode(h: &mut Harness) {
+    let maske = |h: &mut Harness| {
+        h.text("(() => { const el = document.querySelector('.sidebar-item[data-page=\"query\"]'); if (!el) return 'missing'; const cs = getComputedStyle(el, '::before'); return String(cs.maskImage || cs.webkitMaskImage || 'none'); })()")
+    };
+    let inhalt = |h: &mut Harness| {
+        h.text("(() => { const el = document.querySelector('.sidebar-item[data-page=\"query\"]'); return el ? String(getComputedStyle(el, '::before').content) : 'missing'; })()")
+    };
+    let klicken = |h: &mut Harness, mode: &str| {
+        h.eval(&format!(
+            "(() => {{ const b = document.querySelector('[data-icon-style=\"{mode}\"]'); if (!b) return 'missing'; b.click(); return 'ok'; }})()"
+        ));
+        h.frames(2);
+    };
+    // Default: Glyphen-Modus — SVG-Maske, kein Emoji-Content.
+    let m0 = maske(h);
+    h.check(
+        m0.contains("data:image/svg+xml"),
+        "default icon mode is SVG glyphs (mask-image data-uri from the Rust injection)",
+        &m0.chars().take(90).collect::<String>(),
+    );
+    // Wechsel auf Emoji über den Appearance-Schalter.
+    klicken(h, "emoji");
+    let i1 = inhalt(h);
+    h.check(
+        i1.contains('🔍'),
+        "appearance switch to emoji mode renders the emoji icon",
+        &i1,
+    );
+    let gespeichert = h.text("(() => { try { const s = JSON.parse(localStorage.getItem('ogui-settings') || '{}'); return String(s.icon_style || 'missing'); } catch (e) { return 'error'; } })()");
+    h.check(gespeichert == "emoji", "icon style persists in ogui-settings", &gespeichert);
+    // Zurück auf Glyphen (Default für alle folgenden Checks).
+    klicken(h, "glyphs");
+    let m2 = maske(h);
+    h.check(
+        m2.contains("data:image/svg+xml"),
+        "appearance switch back to glyph mode restores the SVG mask",
+        &m2.chars().take(90).collect::<String>(),
+    );
 }
 
 /// Kontrast in beiden Themes, Canvas-Hintergrund im dunklen Theme, Editor-Drag und

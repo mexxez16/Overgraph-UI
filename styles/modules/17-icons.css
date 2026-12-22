@@ -1,0 +1,51 @@
+/* ===== Phase 2: Icon-Größen (modusunabhängig) + pro-Icon-Aus-Schalter =====
+   Increment 2.1/2.2 (Aktivierungs-Regeln für Textglyphen/Emoji) sind in Increment 2.4
+   nach Rust gewandert: icons.rs injiziert das Modus-Stylesheet (<style id="ogui-icon-style">)
+   mit BEWUSST niedriger Spezifität, damit die Aus-Regeln unten immer gewinnen.
+   Glyphen-Modus (Default): SVG-Masken via --glyph-* (ebenfalls aus icons.rs injiziert).
+   Emoji-Modus (Opt-in, Appearance): content: var(--icon-*) aus 01-base-tokens.css.
+   Panel-Labels (.tb-group) tragen bewusst kein Icon (Maske und Text können nicht
+   dasselbe Pseudo-Element teilen) — die Groups-Chips tragen die Toolbar-Icons. */
+
+/* --- Größen (gelten in beiden Modi; als letztes Modul gewinnen sie per Reihenfolge) --- */
+.sidebar-item {
+  min-height: 1.75rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.topbar .btn {
+  min-height: 1.75rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.tb-group-chip,
+#dim-toggle,
+#fs-toggle,
+#toolbar-show {
+  font-size: 0.8rem;
+  padding: 0.22rem 0.5rem;
+  min-height: 1.6rem;
+}
+
+/* --- Increment 2.3: pro-Icon-Toggles aus Settings ---
+   apply() (appearance.rs) setzt icon-off-<key>-Klassen aufs <html>; diese Regeln
+   unterdrücken den ::before-Inhalt. Spezifität (html + Klasse + Attribut-Selektor)
+   schlägt die injizierten Aktivierungs-Regeln aus icons.rs, content: none entfernt
+   die Pseudo-Box komplett — in beiden Modi (Maske wie Emoji). */
+html.icon-off-query .sidebar-item[data-page="query"]::before       { content: none; }
+html.icon-off-schema .sidebar-item[data-page="schema"]::before     { content: none; }
+html.icon-off-analysis .sidebar-item[data-page="analyse"]::before  { content: none; }
+html.icon-off-io .sidebar-item[data-page="io"]::before             { content: none; }
+html.icon-off-library .sidebar-item[data-page="library"]::before   { content: none; }
+html.icon-off-dbs .sidebar-item[data-page="dbs"]::before           { content: none; }
+html.icon-off-settings .sidebar-item[data-page="settings"]::before { content: none; }
+html.icon-off-appearance .sidebar-item[data-page="appearance"]::before { content: none; }
+html.icon-off-theme #theme-toggle::before                          { content: none; }
+html.icon-off-assistant #assistant-toggle::before                  { content: none; }
+html.icon-off-connect #db-connect.btn-connect::before              { content: none; }
+html.icon-off-disconnect #db-connect.btn-disconnect::before        { content: none; }
+html.icon-off-view .tb-group-chip[data-tb-group="ansicht"]::before  { content: none; }
+html.icon-off-show .tb-group-chip[data-tb-group="zeigen"]::before   { content: none; }
+html.icon-off-chain .tb-group-chip[data-tb-group="kette"]::before   { content: none; }
+html.icon-off-analyse .tb-group-chip[data-tb-group="analyse"]::before { content: none; }
+html.icon-off-edit .tb-group-chip[data-tb-group="bearbeiten"]::before { content: none; }

@@ -120,6 +120,16 @@ pub fn render_appearance() {
         tr("Custom")
     ));
 
+    // Icon style (phase 2, increment 2.4): Glyphen (Rust-SVG, Default) vs Icons (Emoji, Opt-in).
+    let mut icon_style_btns = String::new();
+    for (id, label) in [("glyphs", tr("Glyphs (SVG)")), ("emoji", tr("Icons (Emoji)"))] {
+        let on = if s.icon_style == id { " active" } else { "" };
+        icon_style_btns.push_str(&format!(
+            "<button class=\"btn icon-style{on}\" data-icon-style=\"{id}\">{}</button>",
+            esc(&label)
+        ));
+    }
+
     let mut list_html = String::new();
     if themes_list.is_empty() {
         list_html.push_str(&format!("<p class=\"hint\">{}</p>", tr("No custom themes yet — create one below or upload JSON.")));
@@ -171,6 +181,9 @@ pub fn render_appearance() {
              {active_theme} <strong id="theme-current">{cur}</strong></p>
              <h3>{predefined}</h3>
              <div class="dbs-toolbar">{predefined_html}</div>
+             <h3>{icon_style_title}</h3>
+             <div class="dbs-toolbar">{icon_style_btns}</div>
+             <p class="hint">{icon_style_hint}</p>
              <h3>{own_themes}</h3>
              <div id="theme-list">{list_html}</div>
              <h3>{typography}</h3>
@@ -199,6 +212,9 @@ pub fn render_appearance() {
         active_theme = tr("Active Theme:"),
         predefined = tr("Predefined"),
         predefined_html = predefined,
+        icon_style_title = tr("Icon style"),
+        icon_style_btns = icon_style_btns,
+        icon_style_hint = tr("Glyphs are monochrome SVG icons defined in Rust (default). Icons (Emoji) are the colorful emoji set. The choice applies immediately and is stored with the other settings."),
         own_themes = tr("Own Themes"),
         list_html = list_html,
         typography = tr("Typography"),
@@ -285,6 +301,24 @@ fn wire_typography() {
 
 fn wire_appearance() {
     wire_typography();
+    // Icon style (phase 2, increment 2.4): Glyphen (SVG, default) vs Icons (Emoji, opt-in).
+    if let Ok(items) = document().query_selector_all(".icon-style") {
+        for i in 0..items.length() {
+            let Some(it) = items.item(i) else { continue };
+            let it = it.unchecked_into::<web_sys::HtmlElement>();
+            let mode = it.get_attribute("data-icon-style").unwrap_or_default();
+            let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+                let mut s = appearance::web::load();
+                s.icon_style = mode.clone();
+                appearance::web::save(&s);
+                appearance::web::apply(&s);
+                render_appearance();
+                status(&format!("{} \"{}\" {}", tr("Icon style"), mode, tr("active")));
+            }) as Box<dyn FnMut(_)>);
+            it.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
+            cb.forget();
+        }
+    }
     // Predefined
     if let Ok(items) = document().query_selector_all(".theme-predef") {
         for i in 0..items.length() {

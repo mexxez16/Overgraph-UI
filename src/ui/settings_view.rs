@@ -2,6 +2,31 @@
 //! Field set = appearance::Settings (SSOT) — only rendered/wired here.
 
 use crate::appearance::{self, Settings};
+
+/// Label source string per icon key (translated via tr at render time).
+/// (phase 2, increment 2.3)
+fn icon_label(key: &str) -> &'static str {
+    match key {
+        "query" => "Query",
+        "schema" => "Schema",
+        "analysis" => "Analysis",
+        "io" => "Import / Export",
+        "library" => "Query Library",
+        "dbs" => "Manage DB",
+        "settings" => "Settings",
+        "appearance" => "Appearance",
+        "theme" => "Toggle theme",
+        "assistant" => "Assistant",
+        "connect" => "Connect",
+        "disconnect" => "Disconnect",
+        "view" => "View",
+        "show" => "Show",
+        "chain" => "Chain",
+        "analyse" => "Analysis (Toolbar)",
+        "edit" => "Edit",
+        _ => "Icon",
+    }
+}
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
 
@@ -183,6 +208,19 @@ pub fn render_settings() {
         o.push_str(&format!("<option value=\"custom\"{}>{}</option>", sel(&s.theme, "custom"), tr("Custom")));
         o
     };
+    // Icons (phase 2, increment 2.3): one checkbox per icon key; checked = icon visible.
+    let icons_rows = {
+        let off: Vec<&str> = s.icons_off.split(',').collect();
+        let mut o = String::new();
+        for key in appearance::ICON_KEYS {
+            let checked = if off.contains(key) { "" } else { " checked" };
+            o.push_str(&format!(
+                "<label class=\"row\"><span>{}</span><input id=\"icon-{key}\" type=\"checkbox\" data-icon-key=\"{key}\"{checked}></label>",
+                esc(&tr(icon_label(key)))
+            ));
+        }
+        o
+    };
     page.set_inner_html(&format!(
         r#"<div class="card page-card">
              <h2>{title_settings}</h2>
@@ -260,6 +298,11 @@ pub fn render_settings() {
                  <label class="row"><span>{zoom_ui}</span><input id="set-zoom" type="number" min="0.5" max="2.0" step="0.1" value="{zoom}"></label>
                  <label class="row"><span>{text_size}</span><input id="set-text-scale" type="number" min="0.85" max="1.35" step="0.05" value="{text_scale}"></label>
                  <span class="hint">{text_size_hint}</span>
+               </div>
+               <div class="settings-group" id="icons-group">
+                 <h3>{icons_title}</h3>
+                 <span class="hint">{icons_hint}</span>
+                 {icons_rows}
                </div>
                <div class="settings-group">
                  <h3>Layout</h3>
@@ -353,6 +396,9 @@ pub fn render_settings() {
         e2 = sel(&s.export_format, "gexf"),
         e3 = sel(&s.export_format, "graphml"),
         theme_opts = theme_opts,
+        icons_title = tr("Icons"),
+        icons_hint = tr("Switch individual icons on or off — the change applies immediately."),
+        icons_rows = icons_rows,
         c0 = sel(&s.contrast, "normal"),
         c1 = sel(&s.contrast, "high"),
         zoom = s.zoom,
@@ -576,6 +622,30 @@ fn wire_settings() {
             crate::ui::appearance_view::apply_custom_theme();
         }) as Box<dyn FnMut(_)>);
         sel_el.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref()).ok();
+        cb.forget();
+    }
+    // Icons (phase 2, increment 2.3): change bubbles from the checkboxes to the group;
+    // rebuild icons_off from all boxes, persist and apply live.
+    if let Some(group) = document().get_element_by_id("icons-group") {
+        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+            let mut off: Vec<&str> = Vec::new();
+            for key in appearance::ICON_KEYS {
+                if let Some(el) = document().get_element_by_id(&format!("icon-{key}")) {
+                    let checked = js_sys::Reflect::get(&el, &wasm_bindgen::JsValue::from_str("checked"))
+                        .ok()
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(false);
+                    if !checked {
+                        off.push(*key);
+                    }
+                }
+            }
+            let mut s = appearance::web::load();
+            s.icons_off = off.join(",");
+            appearance::web::save(&s);
+            appearance::web::apply(&s);
+        }) as Box<dyn FnMut(_)>);
+        group.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
     }
 }

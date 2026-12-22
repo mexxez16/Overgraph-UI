@@ -155,14 +155,9 @@ body.zen .topbar {
   display: none;
 }
 
-/* Hoher Kontrast */
-[data-contrast="high"] {
-  --color-ink-primary: #000000;
-  --color-ink-secondary: #1a1a1a;
-  --border-strong: 2px solid #000000;
-}
-
-/* F3: high contrast for surfaces too (dark: black text on dark green would be unreadable) */
+/* Hoher Kontrast — zwei Blöcke konsolidiert (phase 1, step 3). Die doppelten Deklarationen
+   hatten identische Werte. F3: high contrast for surfaces too (dark: black text on dark
+   green would be unreadable). */
 [data-contrast="high"] {
   --color-bg-page: #ffffff;
   --color-surface-base: #ffffff;

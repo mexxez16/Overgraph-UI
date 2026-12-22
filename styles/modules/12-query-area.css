@@ -16,6 +16,10 @@
   border-radius: var(--radius-md);
   background: var(--color-surface-base);
   overflow: hidden;
+  /* width/height/flex consolidated from the second .graph-area block (phase 1, step 3) */
+  width: var(--graph-w, 100%);
+  height: auto;
+  flex: none;
 }
 
 .graph-canvas-wrap {
@@ -169,9 +173,10 @@
    styled via .graph-resize* — the old #graph-resize rules were dead CSS
    (Watchlist-Klasse H, Runde 28). */
 #editor-resize {
-  /* same inset as .query-panel — otherwise the editor card starts 16 px further left than the
-     graph card (F-gap) */
-  margin: 0 var(--panel-pad);
+  /* Same inset as .query-panel (F-gap); the handle closes the editor area from below and
+     spans exactly #editor-area's width. Margin consolidated from the second block
+     (phase 1, step 3) — the later block's value won the cascade and is kept. */
+  margin: 0.15rem var(--panel-pad) 0;
   height: 0.4rem;
   cursor: row-resize;
   background: var(--color-accent-matcha);
@@ -212,12 +217,6 @@
   flex: 1 1 auto;
   height: auto;
   min-height: 10rem;
-}
-
-/* The drag handle closes the editor area from below (it used to sit above it) and spans
-   exactly the width of #editor-area, so it shares its inset. */
-#editor-resize {
-  margin: 0.15rem var(--panel-pad) 0;
 }
 
 /* The collapse switch: the drag handle alone was too fiddly, so the editor gets a
@@ -268,13 +267,6 @@
 }
 
 /* ===== UX-Runde 3: Canvas-Resize-Handles am Rand, Vollbild, Status-Farben ===== */
-
-/* Graph area: width controllable via CSS var (px), bounds = .query-panel (item 5) */
-.graph-area {
-  width: var(--graph-w, 100%);
-  height: auto;
-  flex: none;
-}
 
 /* Resize-Handles direkt am Canvas-Rand: unten, rechts, Ecke (Punkt 5) */
 .graph-resize {

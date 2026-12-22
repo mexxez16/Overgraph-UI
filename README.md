@@ -1,5 +1,6 @@
 # Overgraph UI
-
+RUST WASM // Knowledge Graph UI // v0.0.1
+                             
 ![Overgraph UI — Title image](Images/Overgraph%20UI%20Title%20Image%201.webp)
 
 Graphical user interface for **OverGraph** — the "absurdly fast" embedded graph database
