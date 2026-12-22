@@ -2,7 +2,7 @@
 //! Persisted in localStorage (WASM); corrupt/unreadable Settings -> Defaults, never a crash.
 //!
 //! Pure logic (parse/sanitize/clamp) runs on both targets and is host-testable;
-//! the guard test ensures that styles/theme.css uses no px fonts (rem mandatory).
+//! the guard test ensures that the CSS modules in styles/ use no px fonts (rem mandatory).
 
 use crate::query::json::{self, Json};
 
@@ -22,9 +22,24 @@ pub const DOCK_DEFAULT_W: f64 = 380.0;
 /// Default address of the Sidecar (Watchlist class E: previously only existed as an HTML attribute).
 pub const DEFAULT_DB_URL: &str = "http://127.0.0.1:8091";
 
+/// Predefined themes in ONE place: (id, label). Adding a theme = one entry here plus one
+/// CSS block `[data-theme="<id>"]` in styles/modules/01-base-tokens.css. "custom" (user JSON themes) is
+/// deliberately NOT in this list — it needs injected CSS, see the `themes` module below.
+pub const PREDEFINED_THEMES: &[(&str, &str)] = &[("light", "Light"), ("dark", "Dark"), ("dark-space", "Space")];
+
+/// True when `id` is a predefined theme (not "custom").
+pub fn is_predefined_theme(id: &str) -> bool {
+    PREDEFINED_THEMES.iter().any(|(tid, _)| *tid == id)
+}
+
+/// True for every selectable theme id (predefined or "custom").
+pub fn is_valid_theme(id: &str) -> bool {
+    id == "custom" || is_predefined_theme(id)
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Settings {
-    pub theme: String,      // "light" | "dark" | "custom"
+    pub theme: String,      // predefined (PREDEFINED_THEMES) | "custom"
     pub zoom: f64,          // MIN_ZOOM..=MAX_ZOOM
     pub contrast: String,   // "normal" | "high"
     pub sidebar_open: bool,
@@ -118,8 +133,9 @@ impl Default for Settings {
 impl Settings {
     /// Clamping + whitelist — no matter what is in localStorage, the result is valid.
     pub fn sanitize(mut self) -> Self {
-        // UX2: "custom" is a valid Theme (custom Themes see ui::appearance_view)
-        if self.theme != "dark" && self.theme != "light" && self.theme != "custom" {
+        // "custom" is a valid theme (user JSON themes, see ui::appearance_view);
+        // everything else must be predefined (single source: PREDEFINED_THEMES).
+        if !is_valid_theme(&self.theme) {
             self.theme = "light".into();
         }
         if self.contrast != "high" {
@@ -619,22 +635,38 @@ mod tests {
         assert_eq!(root_font_size_px(0.9), 14.4);
     }
 
-    /// Guard (Plan 10-b): theme.css must not contain px fonts — everything is rem-based.
+    /// Guard (Plan 10-b): no px fonts anywhere in styles/ — everything is rem-based.
+    /// Scans every CSS module (styles/*.css + styles/modules/*.css); the modules are the
+    /// consecutive chunks of the former single styles/theme.css (phase 1, increment 1.1).
     #[test]
     fn guard_no_px_fonts_in_theme_css() {
-        let css = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/styles/theme.css"))
-            .expect("theme.css lesbar");
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/styles");
+        let mut files: Vec<std::path::PathBuf> = Vec::new();
+        for dir in [root.to_string(), format!("{root}/modules")] {
+            if let Ok(entries) = std::fs::read_dir(&dir) {
+                for entry in entries.flatten() {
+                    let path = entry.path();
+                    if path.extension().map(|e| e == "css").unwrap_or(false) {
+                        files.push(path);
+                    }
+                }
+            }
+        }
+        files.sort();
         let mut offenders = Vec::new();
-        for (i, line) in css.lines().enumerate() {
-            // F5: strip comments first, detect the declaration as a substring (also single-line `.x { font-size: 1px; }`)
-            let no_comment = match line.find("/*") {
-                Some(c) => &line[..c],
-                None => line,
-            };
-            let t = no_comment.trim();
-            let is_font = t.contains("font-size:") || t.contains("font:");
-            if is_font && t.contains("px") {
-                offenders.push(format!("theme.css:{}: {t}", i + 1));
+        for file in &files {
+            let css = std::fs::read_to_string(file).expect("CSS-Modul lesbar");
+            for (i, line) in css.lines().enumerate() {
+                // F5: strip comments first, detect the declaration as a substring (also single-line `.x { font-size: 1px; }`)
+                let no_comment = match line.find("/*") {
+                    Some(c) => &line[..c],
+                    None => line,
+                };
+                let t = no_comment.trim();
+                let is_font = t.contains("font-size:") || t.contains("font:");
+                if is_font && t.contains("px") {
+                    offenders.push(format!("{}:{}: {t}", file.display(), i + 1));
+                }
             }
         }
         assert!(offenders.is_empty(), "px-Fonts verboten (rem-Pflicht): {}", offenders.join(" | "));

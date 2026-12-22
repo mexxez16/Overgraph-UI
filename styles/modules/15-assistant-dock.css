@@ -1,0 +1,173 @@
+/* --- Assistant-Dock: Zustands-Render, Freigabekarten, Protokoll (Runde 37) --- */
+.assistant-head-top {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem 0;
+}
+.assistant-head-top strong {
+  flex: 1;
+  font-family: var(--font-display);
+}
+.assistant-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  width: 100%;
+}
+.assistant-row .db-url {
+  flex: 1 1 45%;
+  min-width: 0;
+}
+.assistant-db-row {
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--color-ink-secondary);
+}
+.assistant-db-row code {
+  font-size: 0.7rem;
+}
+.assistant-hint {
+  font-size: 0.72rem;
+  color: var(--color-ink-secondary);
+  line-height: 1.4;
+}
+/* Header density (round 38): Default = one row per field with description,
+   Minimal = everything side by side, smaller controls, no explanatory sentences. */
+.assistant-head-tools .db-url {
+  flex: 1 1 auto;
+}
+.head-toggle {
+  flex: 0 0 auto;
+  font-size: 0.66rem;
+  padding: 0.1rem 0.35rem;
+}
+.assistant-head-minimal {
+  gap: 0.25rem;
+  padding: 0.35rem;
+}
+.assistant-head-minimal .assistant-row {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  width: auto;
+  gap: 0.2rem;
+  margin: 0;
+  vertical-align: middle;
+}
+.assistant-head-minimal .db-url {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 11rem;
+  font-size: 0.68rem;
+  padding: 0.1rem 0.25rem;
+}
+.assistant-head-minimal .assistant-row .btn {
+  font-size: 0.64rem;
+  padding: 0.1rem 0.3rem;
+}
+.assistant-head-minimal .assistant-db-row {
+  font-size: 0.66rem;
+  gap: 0.15rem;
+}
+.assistant-head-minimal #assistant-mode-hint {
+  display: none; /* keine beschreibenden Texte */
+}
+
+/* Third density (three-way switch): the header keeps only its control row — one line, and the
+   way back is the switch itself. */
+.assistant-head-hidden {
+  padding: 0.25rem 0.4rem;
+}
+
+.assistant-head-hidden .assistant-head-tools {
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+}
+
+.assistant-head-hidden .assistant-head-tools .db-url {
+  flex: 1 1 auto;
+  max-width: 12rem;
+  font-size: 0.68rem;
+  padding: 0.1rem 0.25rem;
+}
+.assistant-head-minimal .assistant-audit {
+  flex: 1 1 100%;
+  border-top: none;
+  padding: 0.1rem 0.15rem 0 0;
+  max-height: 6rem;
+}
+.msg-tool {
+  background: var(--color-surface-elevated);
+  border-style: dashed;
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+.msg-tool .msg-body {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  white-space: pre-wrap;
+}
+.assistant-pending:empty {
+  display: none;
+}
+.assistant-approval {
+  margin: 0 0.6rem 0.5rem;
+  padding: 0.5rem;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-yuzu, #fdfd96);
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+.approval-head {
+  font-size: 0.78rem;
+  margin-bottom: 0.35rem;
+}
+.approval-risk {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: var(--color-ink-secondary);
+}
+.approval-args {
+  margin: 0 0 0.4rem;
+  padding: 0.3rem;
+  max-height: 8rem;
+  overflow: auto;
+  background: var(--color-surface-base);
+  border: 1px solid var(--color-ink);
+  border-radius: 4px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.assistant-audit {
+  border-top: var(--border-strong);
+  padding: 0.3rem 0.6rem;
+  font-size: 0.7rem;
+  max-height: 8rem;
+  overflow: auto;
+}
+.assistant-audit summary {
+  cursor: pointer;
+  color: var(--color-ink-secondary);
+}
+.audit-list {
+  margin: 0.3rem 0;
+  padding-left: 1.1rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+}
+.audit-list li {
+  margin-bottom: 0.15rem;
+  overflow-wrap: anywhere;
+}
+.audit-decision {
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.audit-out {
+  color: var(--color-ink-secondary);
+}
+

@@ -1,0 +1,41 @@
+/* Schema-Browser + Import/Export (Step 9) */
+.schema-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+/* Round 15: schema fills the screen height (previously max-height 24rem -> the page scrolled
+   instead of the table). #page-schema becomes a flex column with a fixed height. */
+#page-schema {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+#page-schema[hidden] {
+  display: none;
+}
+
+.schema-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Round 15: do not clip the filter field in the schema toolbar */
+#schema-filter {
+  min-width: 16rem;
+}
+
+.schema-section {
+  margin-bottom: 0.75rem;
+}
+
+.schema-section h3 {
+  margin: 0.25rem 0;
+}
+

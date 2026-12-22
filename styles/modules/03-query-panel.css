@@ -1,0 +1,171 @@
+/* Query-Panel (Step 4) */
+.query-panel {
+  padding: var(--panel-pad);
+  /* max-width removed (round 4): in the app shell layout the panel fills the main column,
+     otherwise 60rem caps the canvas width (DevTools: 960px cap) */
+}
+
+.editor-tabs,
+.result-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: var(--border-strong);
+}
+
+.tab {
+  font-family: var(--font-mono);
+  background: var(--color-surface-elevated);
+  border: var(--border-strong);
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+  color: var(--color-ink-primary);
+}
+
+.tab.active {
+  background: var(--color-surface-base);
+  font-weight: bold;
+}
+
+.editor-wrap {
+  position: relative;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-base);
+  box-shadow: var(--shadow-brutal);
+  height: 10rem;
+}
+
+.editor-wrap .editor,
+.editor-wrap .editor-hl {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  padding: 0.6rem;
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow: auto;
+}
+
+.editor-wrap .editor {
+  background: transparent;
+  color: transparent;
+  caret-color: var(--color-ink-primary);
+  border: none;
+  outline: none;
+  resize: none;
+}
+
+.editor-wrap .editor-hl {
+  pointer-events: none;
+  color: var(--color-ink-primary);
+}
+
+.tok-kw { color: var(--color-interactive); font-weight: bold; }
+.tok-label { color: var(--color-shadow-guava); }
+.tok-rel { color: var(--color-shadow-sky); }
+.tok-str { color: var(--color-shadow-yuzu); }
+.tok-num { color: var(--color-shadow-sky); }
+.tok-param { color: var(--color-shadow-guava); }
+
+.editor-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+
+.btn-primary {
+  background: var(--color-accent-guava);
+  box-shadow: 4px 4px 0 var(--color-shadow-guava);
+}
+
+.results {
+  margin-top: 0.5rem;
+  overflow: auto;
+  max-height: 20rem;
+}
+
+.result-table {
+  border-collapse: collapse;
+  border: var(--border-strong);
+  background: var(--color-surface-base);
+}
+
+.result-table th,
+.result-table td {
+  border: 1px solid var(--color-ink-primary);
+  padding: 0.25rem 0.6rem;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.result-table th {
+  background: var(--color-accent-matcha);
+}
+
+.error {
+  color: var(--color-shadow-guava);
+  border: var(--border-strong);
+  padding: 0.5rem;
+  background: var(--color-surface-base);
+}
+
+.hint {
+  margin-top: 0.25rem;
+  color: var(--color-ink-secondary);
+  font-size: 0.875rem;
+}
+
+.palette {
+  position: fixed;
+  top: 4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32rem;
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+  padding: 0.5rem;
+  z-index: 10;
+}
+
+.palette-item {
+  padding: 0.3rem 0.5rem;
+  cursor: pointer;
+}
+
+.palette-item:hover {
+  background: var(--color-accent-sky);
+}
+
+.param-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.builder,
+.library {
+  margin-top: 0.5rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem;
+  background: var(--color-surface-elevated);
+}
+
+.lib-item {
+  cursor: pointer;
+  padding: 0.15rem 0;
+  font-size: 0.875rem;
+}
+
+.lib-item:hover {
+  color: var(--color-interactive);
+}
+

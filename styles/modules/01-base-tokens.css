@@ -1,0 +1,202 @@
+/* Overgraph UI — Standard-Theme "overgraph.io" (Neo-Brutalismus auf warmem Papier).
+   Tokens aus dem CSS von https://overgraph.io (siehe README.md, Abschnitt Standard-Theme). */
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Mono";
+  src: url("../fonts/space-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Fonts */
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-mono: "Space Mono", "IBM Plex Mono", monospace;
+
+  /* Surfaces & ink */
+  --color-bg-page: #ede9e1;
+  --color-surface-base: #faf8f4;
+  --color-surface-elevated: #f5f2ec;
+  --color-surface-dark: #0f281e;
+  --color-surface-dark-elevated: #1a3a2a;
+  --color-ink-primary: #0f281e;
+  --color-ink-secondary: #3e2723;
+  --color-ink-inverse: #ffffff;
+  /* Text on the pastel accent surfaces. Those keep their colour in both themes, so their
+     text must stay dark — the theme ink turned white in dark mode (measured 1.05–1.27:1). */
+  --color-ink-on-accent: #0f281e;
+
+  /* One inset for all cards of a page — canvas and editor must line up (F-gap) */
+  --panel-pad: 1rem;
+
+  /* Pastel accents with shadow tones */
+  --color-accent-guava: salmon;
+  --color-shadow-guava: #a54e44;
+  --color-accent-matcha: #c1e1c1;
+  --color-shadow-matcha: #5f8a66;
+  --color-accent-sky: #87ceeb;
+  --color-shadow-sky: #4c6f86;
+  --color-accent-yuzu: #fdfd96;
+  --color-shadow-yuzu: #9e9340;
+
+  /* Status & Interaktion */
+  --color-state-success: #8bcf9b;
+  --color-interactive: #2f6f54;
+
+  /* Placeholder text: no UA default, it was grey-on-dark in the dark theme */
+  --color-ink-muted: #6b6b6b;
+
+  /* Stil */
+  --border-strong: 2px solid var(--color-ink-primary);
+  --shadow-brutal: 4px 4px 0 var(--color-ink-primary);
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+:root {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  /* Page → panel → elevated: each step one level lighter, so cards read as cards on a
+     genuinely dark ground (before, page and panels were nearly the same #0f281e/#1a3a2a). */
+  --color-bg-page: #08130d;
+  --color-surface-base: #112a1c;
+  --color-surface-elevated: #17372a;
+  --color-ink-primary: #f6f3ec;
+  --color-ink-secondary: #c3ddc8;
+  --color-ink-muted: #b6c9bb;
+  /* native widgets (inputs, select popups, scrollbars) follow the theme */
+  color-scheme: dark;
+  --border-strong: 2px solid var(--color-ink-primary);
+  --shadow-brutal: 4px 4px 0 #000000;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Form controls do NOT inherit the page font (user-agent: "font: 400 13.3333px Arial").
+   Without this, every <button> without an explicit rem font-size — editor tabs, result
+   tabs, the sidebar navigation — ignored both Zoom and Text size and stayed at 13.33px. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Syntax highlighting: the .tok-* colours are built from the "shadow" palette, which is
+   darker than the dark editor surface (measured 2.57:1 for keywords). The dark theme gets
+   its own, lighter set. */
+[data-theme="dark"] .tok-kw { color: #7fd4a8; }
+[data-theme="dark"] .tok-label,
+[data-theme="dark"] .tok-param { color: #f0a49a; }
+[data-theme="dark"] .tok-rel,
+[data-theme="dark"] .tok-num { color: #9ecbe8; }
+[data-theme="dark"] .tok-str { color: #e8e08a; }
+
+/* ===== Theme "Space" (dark-space): navy ground, pastel accents (space mockup) ===== */
+[data-theme="dark-space"] {
+  /* Page → panel → elevated: each step one level lighter, as in the dark theme. */
+  --color-bg-page: #0d1b2a;
+  --color-surface-base: #16283c;
+  --color-surface-elevated: #1d3550;
+  --color-surface-dark: #0d1b2a;
+  --color-surface-dark-elevated: #16283c;
+  --color-ink-primary: #e8eef4;
+  --color-ink-secondary: #b8c7d9;
+  --color-ink-muted: #8fa3b8;
+  /* Accent surfaces stay pastel, so their text stays dark (navy instead of green-black). */
+  --color-ink-on-accent: #0d1b2a;
+  --color-accent-guava: #f08a80;
+  --color-shadow-guava: #b85c54;
+  --color-accent-matcha: #a8e6cf;
+  --color-shadow-matcha: #5fa88c;
+  --color-accent-sky: #7ec8e3;
+  --color-shadow-sky: #4a8aa5;
+  --color-accent-yuzu: #f7e8a4;
+  --color-shadow-yuzu: #b3a15e;
+  --color-state-success: #a8e6cf;
+  --color-interactive: #7ec8e3;
+  /* native widgets (inputs, select popups, scrollbars) follow the theme */
+  color-scheme: dark;
+  --border-strong: 2px solid var(--color-ink-primary);
+  --shadow-brutal: 4px 4px 0 #000000;
+}
+
+/* Syntax highlighting on the navy editor surface (same light set as the dark theme). */
+[data-theme="dark-space"] .tok-kw { color: #7fd4a8; }
+[data-theme="dark-space"] .tok-label,
+[data-theme="dark-space"] .tok-param { color: #f0a49a; }
+[data-theme="dark-space"] .tok-rel,
+[data-theme="dark-space"] .tok-num { color: #9ecbe8; }
+[data-theme="dark-space"] .tok-str { color: #e8e08a; }
+
+/* High contrast must not fall back to the light high-contrast block (white page):
+   same black/white scheme as the dark theme's high contrast. */
+[data-theme="dark-space"][data-contrast="high"] {
+  --color-bg-page: #000000;
+  --color-surface-base: #0a0a0a;
+  --color-surface-elevated: #161616;
+  --color-surface-dark: #000000;
+  --color-ink-primary: #ffffff;
+  --color-ink-inverse: #000000;
+  --border-strong: 2px solid #ffffff;
+}
+
+/* Placeholders: explicit colour instead of the UA default */
+::placeholder {
+  color: var(--color-ink-muted);
+  opacity: 1;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden; /* App-Shell: Topbar fix, Spalten scrollen selbst (P2/P3) */
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-page);
+  color: var(--color-ink-primary);
+  font-family: var(--font-mono);
+  /* Text size (Settings → Display / Appearance → Typography): only the letters; the root size
+     above (from the UI zoom) scales the whole interface. */
+  font-size: calc(1rem * var(--text-scale, 1));
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  /* 0.7rem instead of 1rem: the two topbar panels add ~10px of inner padding — measured
+     net effect: the header is ~10px SHORTER than before (canvas top edge 192 -> 182px in the
+     smoke). The layout checks are relative (canvas fills the free space) and stay green. */
+  padding: 0.7rem 1rem;
+  border-bottom: var(--border-strong);
+  background: var(--color-surface-base);
+}
+

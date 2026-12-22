@@ -81,16 +81,21 @@ pub fn set(sheet: StyleSheet) {
     GEN.with(|g| g.set(g.get() + 1));
 }
 
-/// True when the page runs the dark theme. `appearance::apply` writes `data-theme` on
-/// `<html>`, and that is the single source the canvas can read (it paints its own colours
-/// instead of inheriting CSS).
-pub fn dark() -> bool {
+/// Active theme id as written on <html data-theme> ("" when unreadable). Single DOM read
+/// shared by all canvas colour decisions.
+fn theme_id() -> String {
     web_sys::window()
         .and_then(|w| w.document())
         .and_then(|d| d.document_element())
         .and_then(|h| h.get_attribute("data-theme"))
-        .map(|t| t == "dark")
-        .unwrap_or(false)
+        .unwrap_or_default()
+}
+
+/// True when the page runs a dark theme ("dark" or "dark-space"). `appearance::apply` writes
+/// `data-theme` on `<html>`, and that is the single source the canvas can read (it paints its
+/// own colours instead of inheriting CSS).
+pub fn dark() -> bool {
+    matches!(theme_id().as_str(), "dark" | "dark-space")
 }
 
 /// UI zoom factor (root font size / 16). The canvas draws in CSS pixels and inherits no CSS,
@@ -105,10 +110,14 @@ pub fn ui_scale() -> f64 {
     fs.trim().trim_end_matches("px").parse::<f64>().ok().map(|v| (v / 16.0).clamp(0.5, 3.0)).unwrap_or(1.0)
 }
 
-/// Canvas background. Light theme: surface-base; dark theme: a green-black that stays
-/// darker than the panels, so the drawing area no longer glares in the dark theme.
+/// Canvas background. Light theme: surface-base; dark themes: a ground that stays darker
+/// than the panels — green-black for "dark", navy for "dark-space" (matches the theme page).
 pub fn canvas_bg() -> &'static str {
-    if dark() { "#0b1f16" } else { "#faf8f4" }
+    match theme_id().as_str() {
+        "dark-space" => "#0d1b2a",
+        "dark" => "#0b1f16",
+        _ => "#faf8f4",
+    }
 }
 
 /// Ink on the canvas (labels, halos, rings): dark in the light theme, soft white in the dark one.
@@ -118,7 +127,11 @@ pub fn canvas_ink() -> &'static str {
 
 /// Same two colours as 0..1 floats — the WebGL renderer needs tuples, not hex strings.
 pub fn canvas_bg_rgb() -> (f32, f32, f32) {
-    if dark() { (0.043, 0.122, 0.086) } else { (0.98, 0.97, 0.94) }
+    match theme_id().as_str() {
+        "dark-space" => (0.051, 0.106, 0.165),
+        "dark" => (0.043, 0.122, 0.086),
+        _ => (0.98, 0.97, 0.94),
+    }
 }
 
 pub fn canvas_ink_rgb() -> (f32, f32, f32) {

@@ -1,0 +1,150 @@
+/* ===== Runde 4 Fixes ===== */
+
+/* the hidden attribute must win — otherwise the 3D canvas (display:block) covers the toolbar */
+.graph-canvas[hidden] {
+  display: none;
+}
+
+.graph-canvas-wrap {
+  overflow: hidden; /* the canvas never extends beyond the wrap */
+}
+
+/* Sidebar: width via drag (handle on the right), persisted in Settings.sidebar_width */
+.sidebar {
+  width: var(--sb-w, 13rem);
+  position: relative;
+}
+
+#sidebar-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0.45rem;
+  cursor: col-resize;
+  background: var(--color-accent-matcha);
+  z-index: 40;
+}
+
+#sidebar-resize:hover {
+  background: var(--color-accent-yuzu);
+}
+
+/* Popup passt sich dem Tabellen-Inhalt an (Runde 4) */
+.node-popup {
+  width: max-content;
+  max-width: 28rem;
+  overflow-x: auto;
+}
+
+.node-popup .result-table {
+  width: 100%;
+  table-layout: auto;
+}
+
+.node-popup .result-table td {
+  word-break: break-all;
+}
+
+/* Aktiver Toolbar-Toggle (z. B. Nur Kanten) */
+.btn.active {
+  background: var(--color-accent-yuzu);
+  box-shadow: var(--shadow-brutal);
+}
+
+/* ===== Runde 5: 2D/3D-Toolbar-Trennung ===== */
+
+/* 3D toggle at the far left, set off in color (Sky instead of Matcha) */
+#dim-toggle {
+  background: var(--color-accent-sky);
+  box-shadow: 4px 4px 0 var(--color-shadow-sky);
+  font-weight: 700;
+}
+
+.graph-area.mode-3d #dim-toggle {
+  background: var(--color-accent-guava);
+  box-shadow: 4px 4px 0 var(--color-shadow-guava);
+}
+
+/* Toolbar classes: graph-toolbar-2d / graph-toolbar-3d — clear separation of the buttons */
+#graph-toolbar.graph-toolbar-2d .tb-3d-only {
+  display: none;
+}
+
+#graph-toolbar.graph-toolbar-3d .tb-2d-only {
+  display: none;
+}
+
+/* 3D-Toolbar: an eigenes, themenunabhängiges Farbset.
+   Die Leiste bleibt in BEIDEN Themes ein dunkles Instrumentenbrett — deshalb dürfen hier
+   keine Theme-Tokens (--color-ink-primary/-inverse, --color-surface-*) stehen: im hellen
+   Theme wurde daraus dunkle Tinte auf dunklen Chips (gemessen 1.25:1), und die Badges
+   trugen weiße Schrift auf hellem Grund (1.12:1). */
+#graph-toolbar.graph-toolbar-3d {
+  --tb3d-bg: #0f281e;
+  --tb3d-surface: #1e4534;
+  --tb3d-ink: #ffffff;
+  --tb3d-ink-dim: #d5ead9;
+  background: var(--tb3d-bg);
+  color: var(--tb3d-ink);
+  border-color: var(--tb3d-ink);
+}
+
+#graph-toolbar.graph-toolbar-3d .tb-group {
+  background: var(--tb3d-surface);
+  border-color: var(--tb3d-ink);
+  box-shadow: 2px 2px 0 var(--tb3d-ink);
+}
+
+#graph-toolbar.graph-toolbar-3d .btn {
+  background: var(--tb3d-surface);
+  color: var(--tb3d-ink);
+  border-color: var(--tb3d-ink);
+  box-shadow: 4px 4px 0 #000000;
+}
+
+/* Toggled buttons (Edges only, Labels on, …) keep the yuzu accent — with dark ink on it */
+#graph-toolbar.graph-toolbar-3d .btn.active,
+#graph-toolbar.graph-toolbar-3d #fs-toggle,
+#graph-toolbar.graph-toolbar-3d #dim-toggle {
+  background: var(--color-accent-yuzu);
+  color: var(--color-ink-on-accent);
+  border-color: var(--color-ink-on-accent);
+  box-shadow: 4px 4px 0 var(--color-shadow-yuzu);
+}
+
+/* Labels, chips and the status line: dim ink instead of a dying opacity */
+#graph-toolbar.graph-toolbar-3d .tb-groups-label,
+#graph-toolbar.graph-toolbar-3d .tb-group::before,
+#graph-toolbar.graph-toolbar-3d .conn-status,
+#graph-toolbar.graph-toolbar-3d .tb-groups-label,
+#graph-toolbar.graph-toolbar-3d .chain-hint {
+  color: var(--tb3d-ink-dim);
+  opacity: 1;
+}
+
+#graph-toolbar.graph-toolbar-3d .tb-group-chip {
+  background: transparent;
+  color: var(--tb3d-ink-dim);
+  border-color: var(--tb3d-ink-dim);
+  opacity: 1;
+}
+
+#graph-toolbar.graph-toolbar-3d .tb-group-chip.active {
+  background: var(--color-accent-matcha);
+  color: var(--color-ink-on-accent);
+  border-color: var(--color-ink-on-accent);
+  box-shadow: 2px 2px 0 var(--color-shadow-matcha);
+}
+
+#graph-toolbar.graph-toolbar-3d .tb-groups {
+  border-bottom-color: var(--tb3d-ink);
+}
+
+/* Badges sit on the bar: own surface, so the ink stays readable in both themes */
+#graph-toolbar.graph-toolbar-3d .badge {
+  background: var(--tb3d-surface);
+  color: var(--tb3d-ink);
+  border-color: var(--tb3d-ink);
+}
+

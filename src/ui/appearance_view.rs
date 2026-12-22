@@ -107,7 +107,7 @@ pub fn render_appearance() {
     let active = active_theme_name();
 
     let mut predefined = String::new();
-    for (id, label) in [("light", "Light"), ("dark", "Dark")] {
+    for &(id, label) in appearance::PREDEFINED_THEMES {
         let on = if s.theme == id { " active" } else { "" };
         predefined.push_str(&format!(
             "<button class=\"btn theme-predef{on}\" data-theme=\"{id}\">{label}</button>"

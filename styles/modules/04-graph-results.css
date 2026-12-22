@@ -1,0 +1,93 @@
+/* Graph results (Step 5) */
+.graph-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.graph-canvas {
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-brutal);
+  background: var(--color-surface-base);
+  /* width/height/cursor come from the later rule (.graph-canvas, round 4) — this spot
+     carried an overridden `height: 60vh` until round 27 (Watchlist class H) */
+}
+
+/* --- Graph-Style-Editor (Step 5.2) --- */
+.style-editor h3 {
+  margin: 0.6rem 0 0.3rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
+}
+.style-row {
+  display: grid;
+  grid-template-columns: minmax(5.625rem, 1fr) 3.5rem minmax(5.625rem, 1fr) 2.75rem 6.875rem 1.75rem;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.2rem 0.3rem;
+  border-bottom: 1px solid var(--color-surface-dark);
+}
+/* F7: the physics rows use their own three-column grid — 160 px for the slider instead of the
+   56 px of the node rows, plus the value column. */
+.style-row-physics {
+  grid-template-columns: minmax(5.625rem, 1fr) 10rem 3.25rem;
+  gap: 0.5rem;
+}
+
+.style-row-physics input[type='range'] {
+  min-width: 0;
+}
+
+.style-name {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.style-row input[type='color'] {
+  width: 2.75rem;
+  height: 1.625rem;
+  padding: 0;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-base);
+  cursor: pointer;
+}
+.style-row input[type='range'] {
+  width: 100%;
+  accent-color: var(--color-interactive);
+}
+.style-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+}
+.style-check {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.style-add {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.35rem 0 0.2rem;
+  align-items: center;
+}
+.style-del {
+  padding: 0 0.4rem;
+  line-height: 1.4;
+}
+.swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  border: var(--border-strong);
+  border-radius: 3px;
+  vertical-align: -0.1em;
+  margin: 0 0.2em 0 0.6em;
+}
+

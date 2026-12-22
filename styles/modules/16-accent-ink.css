@@ -1,0 +1,30 @@
+/* ===== Text on pastel accent surfaces (theme independent) =====
+   The accent colours (matcha, yuzu, guava, sky) do NOT change with the theme, so the text on
+   them must not either. Before, these surfaces inherited --color-ink-primary, which flips to
+   near-white in the dark theme — measured 1.05:1 on active sidebar items and tabs, 1.27:1 on
+   buttons and the connection pill. Every selector below carries an accent background. */
+:is(.btn,
+    .btn-primary,
+    .btn-connect,
+    .btn-disconnect,
+    .btn.active,
+    #dim-toggle,
+    #fs-toggle,
+    .sidebar-item.active,
+    .sidebar-item:hover,
+    .db-item.active,
+    .db-item:hover,
+    .db-tab.active,
+    .lib-card.active,
+    .slash-item.active,
+    .theme-predef.active,
+    .tb-group-chip.active,
+    .status-pill.status-ok,
+    .status-pill.status-pending,
+    .status-pill.status-err,
+    .result-table th,
+    .palette-item:hover,
+    .msg-user,
+    .assistant-approval) {
+  color: var(--color-ink-on-accent);
+}

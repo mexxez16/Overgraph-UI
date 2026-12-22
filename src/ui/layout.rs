@@ -143,7 +143,7 @@ pub fn apply_theme_early() {
     let search = web_sys::window().unwrap().location().search().unwrap_or_default();
     if let Ok(params) = web_sys::UrlSearchParams::new_with_str(&search) {
         if let Some(t) = params.get("theme") {
-            if t == "dark" || t == "light" {
+            if appearance::is_predefined_theme(&t) {
                 s.theme = t;
             }
         }
@@ -160,7 +160,7 @@ pub fn init() {
     let get = |k: &str| params.as_ref().and_then(|p| p.get(k));
     // URL params take precedence over the persisted Settings (deep links/screenshots)
     if let Some(t) = get("theme") {
-        if t == "dark" || t == "light" {
+        if appearance::is_predefined_theme(&t) {
             s.theme = t;
         }
     }

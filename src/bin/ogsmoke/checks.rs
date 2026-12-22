@@ -225,6 +225,7 @@ pub fn run(h: &mut Harness, connect: &str) {
     batch7(h);
     thema_ueber_url(h);
     kontrast_und_editor(h);
+    space_theme(h);
     zoom_und_layout(h);
     overlay_und_edit(h);
     assistant(h);
@@ -3732,6 +3733,30 @@ fn graph_in_den_vordergrund(h: &mut Harness) {
         let _ = klick(h, "toolbar-show");
         h.frames(2);
     }
+}
+
+/// Das vordefinierte Theme "Space" (dark-space): über das Settings-Select live wählbar,
+/// schlechtester Textkontrast >= 4.5 (WCAG), danach zurück nach dark — die folgenden
+/// Checks setzen den ?theme=dark-Zustand voraus.
+fn space_theme(h: &mut Harness) {
+    let waehlen = |h: &mut Harness, id: &str| {
+        h.eval(&format!(
+            "(() => {{ const s = document.getElementById('set-theme'); if (!s) return false; s.value = {id:?}; s.dispatchEvent(new Event('change', {{bubbles: true}})); return true; }})()"
+        ));
+        h.frames(2);
+    };
+    waehlen(h, "dark-space");
+    let thema = h.text("(() => document.documentElement.dataset.theme || '')()");
+    let sel = ".btn, .status-pill, .sidebar-item, .db-tab, .card, .stats-bar, .conn-status";
+    let messung = h.eval(&min_kontrast_js(sel));
+    h.check(
+        thema == "dark-space" && n(&messung, "ratio") >= 4.5,
+        "space theme (dark-space): selectable, worst text contrast >= 4.5",
+        &format!("{thema}: {} - {}", n(&messung, "ratio"), messung["text"].as_str().unwrap_or("")),
+    );
+    waehlen(h, "dark");
+    let zurueck = h.text("(() => document.documentElement.dataset.theme || '')()");
+    h.check(zurueck == "dark", "space theme check returns to the dark theme", &zurueck);
 }
 
 /// Kontrast in beiden Themes, Canvas-Hintergrund im dunklen Theme, Editor-Drag und

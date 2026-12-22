@@ -1,0 +1,371 @@
+/* ===== UX-Runde 2, Chunk C: Query-Area-Restrukturierung (Punkte 5.1–5.4, 6.1) ===== */
+
+.query-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* Graph canvas on top, height-adjustable (item 5.1) */
+.graph-area {
+  display: flex;
+  flex-direction: column;
+  /* Height follows the content (canvas + toolbar) — the canvas has its own height (round 20) */
+  min-height: 8rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-base);
+  overflow: hidden;
+}
+
+.graph-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  /* --graph-h = height of the drawing area (default 22rem, adjustable via the drag handle).
+     Obergrenze ist --graph-max-h: der freie Platz bis zur Fensterunterkante, scroll-invariant
+     berechnet in query_view.rs (apply_graph_height_limit) bei Start, Resize, Toolbar-/
+     Vollbildwechsel und beim Ziehen. Vorher stand hier ein statisches `calc(100vh - 26rem)`:
+     das deckelte die Canvas bei 813 px Fenster auf 397 px, auch wenn oben viel weniger Platz
+     was used up (round 25). The toolbar is not counted — it sits below the canvas in the
+     scrollenden #main-col und bleibt per Scroll erreichbar. */
+  height: var(--graph-h, 22rem);
+  max-height: var(--graph-max-h, 100vh);
+  min-height: 8rem;
+}
+
+.graph-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+/* Label overlay of the 3D view (F4): WebGL cannot draw text without a texture atlas, so the
+   labels live on a transparent 2D canvas exactly on top of the GL canvas. Never interactive. */
+.graph3d-labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Info-Popup bei Klick auf Node/Edge (Punkt 5.1) */
+/* Round 14: popup actions + action column in the results table */
+.popup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--color-ink-secondary);
+  /* Round 15: with a small graph area the popup scrolls itself — the action bar
+     stays at the bottom so "Triplet"/"Edit" remain reachable. */
+  position: sticky;
+  bottom: 0;
+  background: var(--color-surface-base);
+}
+
+.popup-actions .btn {
+  padding: 0.18rem 0.5rem;
+  font-size: 0.75rem;
+  box-shadow: 2px 2px 0 var(--color-shadow-matcha);
+}
+
+.row-actions {
+  white-space: nowrap;
+}
+
+.row-actions .btn {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.72rem;
+  box-shadow: none;
+  margin-right: 0.2rem;
+}
+
+/* Query Library als Editor-Tab (Runde 14) */
+.lib-tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.lib-tab-bar .db-url {
+  flex: 1;
+  min-width: 8rem;
+}
+
+#pane-library {
+  max-height: 22rem;
+  overflow: auto;
+  padding: 0.35rem;
+}
+
+#lib-tab-list .lib-card {
+  margin: 0.35rem 0;
+}
+
+.node-popup {
+  /* fixed, not absolute: the popup lives inside .graph-canvas-wrap, which clips
+     (overflow: hidden). Menus and tall popups were cut off at the canvas edge. */
+  position: fixed;
+  z-index: 70;
+  min-width: 12rem;
+  max-width: 20rem;
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+  padding: 0.5rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.node-popup[hidden] {
+  display: none;
+}
+
+.node-popup h4 {
+  margin: 0 1.4rem 0.3rem 0;
+  font-family: var(--font-display);
+}
+
+/* Round 15: only the close button is absolute — previously the rule hit EVERY
+   button in the popup, stacking "Triplet" and "Edit" on top of each other. */
+#node-popup-close {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.3rem;
+  padding: 0 0.35rem;
+}
+
+.node-popup .result-table {
+  font-size: 0.75rem;
+}
+
+/* Toolbar below the canvas (item 5.2) */
+.graph-toolbar {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0.3rem 0.5rem;
+  border-top: var(--border-strong);
+  background: var(--color-surface-elevated);
+}
+
+/* Round 20: more compact buttons in the graph toolbar — with many buttons the bar
+   otherwise wraps to 5 rows and eats the canvas height */
+.graph-toolbar .btn {
+  font-size: 0.8rem;
+  padding: 0.22rem 0.5rem;
+}
+
+/* Editor height drag. The graph height handle is called #graph-resize-b since round 4b and is
+   styled via .graph-resize* — the old #graph-resize rules were dead CSS
+   (Watchlist-Klasse H, Runde 28). */
+#editor-resize {
+  /* same inset as .query-panel — otherwise the editor card starts 16 px further left than the
+     graph card (F-gap) */
+  margin: 0 var(--panel-pad);
+  height: 0.4rem;
+  cursor: row-resize;
+  background: var(--color-accent-matcha);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  flex: none;
+}
+
+#editor-resize:hover {
+  background: var(--color-accent-yuzu);
+}
+
+/* Editor area below the toolbar, height-adjustable + collapsible (items 6, 6.1).
+   Column layout: the handle sits BELOW the area, and the active pane has to grow with the
+   area — before, .editor-wrap was a fixed 10rem block, so a dragged editor stayed empty. */
+#editor-area {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0 var(--panel-pad);
+  height: var(--editor-h, auto);
+  max-height: 40rem;
+  overflow: auto;
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-base);
+  padding: 0.4rem;
+}
+
+#editor-area > .pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#editor-area > .pane > .editor-wrap {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 10rem;
+}
+
+/* The drag handle closes the editor area from below (it used to sit above it) and spans
+   exactly the width of #editor-area, so it shares its inset. */
+#editor-resize {
+  margin: 0.15rem var(--panel-pad) 0;
+}
+
+/* The collapse switch: the drag handle alone was too fiddly, so the editor gets a
+   visible expand/collapse button in its tab strip. */
+.tab-toggle {
+  margin-left: auto;
+  background: var(--color-accent-sky);
+  color: var(--color-ink-on-accent);
+  font-weight: 700;
+}
+
+.tab-toggle[aria-expanded="true"] {
+  background: var(--color-surface-elevated);
+  color: var(--color-ink-primary);
+}
+
+#editor-area.editor-collapsed {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+#editor-area.editor-collapsed > .pane,
+#editor-area.editor-collapsed .editor-actions {
+  display: none;
+}
+
+/* Results: header with tabs + toggle, body closed by default (item 5.4) */
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.result-tabs {
+  display: flex;
+  gap: 0.35rem;
+  flex: 1;
+}
+
+#results-body[hidden] {
+  display: none;
+}
+
+#results-auswahl h4 {
+  margin: 0.6rem 0 0.2rem;
+  font-family: var(--font-display);
+}
+
+/* ===== UX-Runde 3: Canvas-Resize-Handles am Rand, Vollbild, Status-Farben ===== */
+
+/* Graph area: width controllable via CSS var (px), bounds = .query-panel (item 5) */
+.graph-area {
+  width: var(--graph-w, 100%);
+  height: auto;
+  flex: none;
+}
+
+/* Resize-Handles direkt am Canvas-Rand: unten, rechts, Ecke (Punkt 5) */
+.graph-resize {
+  position: absolute;
+  z-index: 65;
+  background: var(--color-accent-matcha);
+  border: var(--border-strong);
+  border-radius: 4px;
+}
+
+.graph-resize:hover {
+  background: var(--color-accent-yuzu);
+}
+
+.graph-resize-b {
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0;
+  height: 0.45rem;
+  cursor: row-resize;
+}
+
+.graph-resize-r {
+  top: 0.5rem;
+  bottom: 0.5rem;
+  right: 0;
+  width: 0.45rem;
+  cursor: col-resize;
+}
+
+.graph-resize-c {
+  right: 0;
+  bottom: 0;
+  width: 1rem;
+  height: 1rem;
+  cursor: nwse-resize;
+  border-radius: 4px 0 0 0;
+}
+
+/* Graph-Vollbild (Punkt 5) — Toolbar per Schalter ausblendbar */
+.graph-area.graph-fullscreen {
+  position: fixed;
+  inset: 0.5rem;
+  width: auto;
+  height: auto;
+  z-index: 200;
+  box-shadow: var(--shadow-brutal);
+}
+
+.graph-area.toolbar-hidden .graph-toolbar {
+  display: none;
+}
+
+/* Show the toolbar again (round 25): sits IN the canvas, not in the toolbar — otherwise it
+   der Schalter bei ausgeblendeter Toolbar unerreichbar. Nur sichtbar, wenn sie aus ist. */
+.graph-toolbar-show {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  z-index: 66;
+  display: none;
+  font-size: 0.75rem;
+  padding: 0.18rem 0.5rem;
+  box-shadow: 2px 2px 0 var(--color-shadow-matcha);
+}
+
+.graph-area.toolbar-hidden .graph-toolbar-show {
+  display: inline-block;
+}
+
+/* Feedback colors for the settings status (item 4) */
+.conn-status.ok {
+  color: var(--color-state-success);
+  font-weight: 700;
+}
+
+.conn-status.err {
+  color: var(--color-state-danger, #a54e44);
+  font-weight: 700;
+}
+
+/* query-panel-host is a plain container; .query-panel (id+class on a div) carries the layout */
+.query-panel-host {
+  display: block;
+}
+
+/* #root is the flex child of body — without this rule #app-body collapses to content height (P2) */
+#root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+

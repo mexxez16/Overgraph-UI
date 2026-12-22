@@ -1,0 +1,184 @@
+/* ---- Step 10: Sidebar, Splits, Appearance (alles rem-basiert — Guard-Test appearance::) ---- */
+
+#app-body {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 13rem;
+  flex: none;
+  border-right: var(--border-strong);
+  background: var(--color-surface-base);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  overflow-y: auto; /* eigener vertikaler Scroll (P3) */
+}
+
+body.sidebar-collapsed .sidebar {
+  width: 2.75rem;
+  overflow: hidden;
+}
+
+body.sidebar-collapsed .sidebar-nav,
+body.sidebar-collapsed .appearance,
+body.sidebar-collapsed .sidebar-head strong {
+  display: none;
+}
+
+#main-col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.sidebar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-display);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sidebar-item {
+  font-family: var(--font-mono);
+  text-align: left;
+  background: var(--color-surface-elevated);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  color: var(--color-ink-primary);
+}
+
+.sidebar-item:hover {
+  background: var(--color-accent-matcha);
+}
+
+.appearance {
+  margin-top: auto;
+  border-top: var(--border-strong);
+  padding-top: 0.5rem;
+}
+
+.appearance-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.4rem;
+  font-size: 0.875rem;
+}
+
+/* One row per setting: label on the left, control on the right — previously the zoom row
+   floated between two stacked labels and looked unordered (F-sidebar). */
+.appearance-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.appearance-row > span {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.appearance-body .db-url {
+  min-width: 0;
+  max-width: 9rem;
+}
+
+.zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Splits: Divider + Grid auf .query-panel */
+#split-divider {
+  background: var(--color-accent-matcha);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: row-resize;
+}
+
+.query-panel.split-h,
+.query-panel.split-v {
+  max-width: none;
+  height: calc(100vh - 11rem);
+  display: grid;
+  overflow: hidden;
+}
+
+.query-panel.split-h {
+  grid-template-rows: minmax(0, var(--frac, 45%)) 0.4rem minmax(0, 1fr);
+}
+
+.query-panel.split-v {
+  grid-template-columns: minmax(0, var(--frac, 50%)) 0.4rem minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.query-panel.split-v #split-divider {
+  cursor: col-resize;
+}
+
+#editor-area,
+#result-area {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+/* The results live outside .query-panel (sibling in #query-panel-host), so they need the
+   same inset themselves — before, the result table started 1rem left of graph and editor. */
+#result-area {
+  padding: 0 var(--panel-pad);
+}
+
+/* Zen/Fullscreen: Sidebar + Topbar ausblenden */
+body.zen .sidebar,
+body.zen .topbar {
+  display: none;
+}
+
+/* Hoher Kontrast */
+[data-contrast="high"] {
+  --color-ink-primary: #000000;
+  --color-ink-secondary: #1a1a1a;
+  --border-strong: 2px solid #000000;
+}
+
+/* F3: high contrast for surfaces too (dark: black text on dark green would be unreadable) */
+[data-contrast="high"] {
+  --color-bg-page: #ffffff;
+  --color-surface-base: #ffffff;
+  --color-surface-elevated: #f0f0f0;
+  --color-ink-primary: #000000;
+  --color-ink-secondary: #1a1a1a;
+  --border-strong: 2px solid #000000;
+}
+
+[data-theme="dark"][data-contrast="high"] {
+  --color-bg-page: #000000;
+  --color-surface-base: #0a0a0a;
+  --color-surface-elevated: #161616;
+  --color-surface-dark: #000000;
+  --color-ink-primary: #ffffff;
+  --color-ink-inverse: #000000;
+  --border-strong: 2px solid #ffffff;
+}
+

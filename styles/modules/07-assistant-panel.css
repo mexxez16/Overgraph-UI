@@ -1,0 +1,97 @@
+/* --- Assistant dock (step 8; UX round 2, item 1: right column in #app-body, no longer fixed) --- */
+.assistant-dock {
+  position: relative;
+  flex: none;
+  width: 23.75rem;
+  background: var(--color-surface-base);
+  border-left: var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  z-index: 50;
+}
+.assistant-dock[hidden] {
+  display: none;
+}
+.assistant-resize {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+}
+.assistant-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.5rem 0.6rem;
+  border-bottom: var(--border-strong);
+  align-items: center;
+}
+.assistant-head .db-url {
+  flex: 1 1 45%;
+  min-width: 0;
+}
+.assistant-messages {
+  flex: 1;
+  min-height: 0; /* otherwise the message list pushes the input row out of the viewport (P2) */
+  overflow-y: auto;
+  padding: 0.5rem 0.6rem;
+}
+.assistant-msg {
+  margin-bottom: 0.6rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.5rem;
+  background: var(--color-surface-elevated);
+}
+.msg-user {
+  background: var(--color-accent-matcha);
+}
+.msg-role {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--color-ink-secondary);
+  text-transform: uppercase;
+}
+.msg-body {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.msg-body pre {
+  background: var(--color-surface-dark);
+  color: var(--color-ink-inverse);
+  padding: 0.4rem;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+.msg-body code {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  background: var(--color-surface-dark);
+  color: var(--color-ink-inverse);
+  padding: 0 0.25em;
+  border-radius: 3px;
+}
+.msg-body pre code {
+  background: none;
+  padding: 0;
+}
+.msg-gql {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+}
+.assistant-input-row {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  border-top: var(--border-strong);
+}
+.assistant-input-row .db-url {
+  flex: 1;
+  min-width: 0;
+}
+

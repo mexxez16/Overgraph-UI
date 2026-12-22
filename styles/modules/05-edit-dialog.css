@@ -1,0 +1,92 @@
+/* --- Edit-Dialog (Step 6) --- */
+.edit-dialog {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 40, 30, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  /* Above .graph-area.graph-fullscreen (200) and the resize handles (65/66): before, the
+     dialog was painted UNDER them — invisible in fullscreen, overlapped by the handle. */
+  z-index: 300;
+}
+.edit-dialog[hidden] {
+  display: none;
+}
+.edit-card {
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+  /* Compact like the node popup: the dialog is a working card next to the graph, not a page.
+     The old 35rem/1.2rem block pushed its own buttons off screen on shorter windows. */
+  padding: 0.6rem 0.7rem;
+  width: min(30rem, 94vw);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  font-size: 0.8rem;
+}
+
+.edit-card h3 {
+  margin: 0 0 0.2rem;
+  font-size: 0.95rem;
+}
+
+.edit-card h4 {
+  margin: 0.45rem 0 0.2rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+}
+
+.edit-card .conn-status {
+  margin: 0 0 0.35rem;
+  font-size: 0.75rem;
+}
+
+/* Property rows: key | value | remove — three columns instead of three ragged blocks */
+.edit-card .edit-prop {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 1fr) minmax(6rem, 1.4fr) auto;
+  gap: 0.3rem;
+  margin: 0.15rem 0;
+}
+
+.edit-card .edit-prop .db-url {
+  margin-top: 0;
+  font-size: 0.78rem;
+  padding: 0.16rem 0.4rem;
+}
+
+.edit-card .btn {
+  padding: 0.22rem 0.55rem;
+  font-size: 0.78rem;
+  box-shadow: 2px 2px 0 var(--color-shadow-matcha);
+}
+
+.edit-card #edit-prop-add {
+  margin: 0.2rem 0 0.4rem;
+}
+
+.edit-card .editor-actions {
+  margin-top: 0.4rem;
+  display: flex;
+  gap: 0.35rem;
+}
+.edit-card h3,
+.edit-card h4 {
+  font-family: 'Space Grotesk', sans-serif;
+  margin: 0.2rem 0 0.5rem;
+}
+.edit-card label {
+  display: block;
+  font-size: 0.8rem;
+  margin-bottom: 0.4rem;
+}
+.edit-card .db-url {
+  width: 100%;
+  margin-top: 0.2rem;
+}
+

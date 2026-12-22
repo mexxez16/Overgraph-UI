@@ -1,0 +1,31 @@
+/* --- Analyse-Panel (Step 7) --- */
+.analysis-editor h3 {
+  margin: 0.6rem 0 0.3rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
+}
+.analysis-editor .db-url {
+  min-width: 0;
+}
+.analysis-results {
+  max-height: 16.25rem;
+  overflow: auto;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+  padding: 0.4rem 0.6rem;
+  margin: 0.3rem 0 0.6rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+}
+.analysis-results ol {
+  margin: 0.2rem 0 0.2rem 1.2rem;
+  padding: 0;
+}
+.analysis-results .error {
+  color: var(--color-state-danger, #a54e44);
+}
+.analysis-results .hint {
+  color: var(--color-ink-secondary);
+}
+

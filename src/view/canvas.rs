@@ -1031,7 +1031,7 @@ thread_local! {
     static POPUP_WIRED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// The popups are `position: fixed` (see .node-popup in theme.css), so their coordinates are
+/// The popups are `position: fixed` (see .node-popup in styles/modules/), so their coordinates are
 /// viewport coordinates. They used to be absolute children of the canvas wrapper — and the
 /// wrapper clips (`overflow: hidden`), so menus and tall popups were cut off at the canvas
 /// edge. `x`/`y` arrive in canvas coordinates; this converts them and returns the window size

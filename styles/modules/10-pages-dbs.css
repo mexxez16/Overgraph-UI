@@ -1,0 +1,364 @@
+/* ===== UX-Runde 2: Pages, Sidebar-Sektionen, DB-Tree, Library, Slash-Picker, Settings, Themes ===== */
+
+
+
+.page {
+  padding: 0.75rem;
+}
+
+.page[hidden] {
+  display: none;
+}
+
+.page-card {
+  max-width: 70rem;
+}
+
+.page-card h3 {
+  margin: 0.9rem 0 0.3rem;
+  font-family: var(--font-display);
+}
+
+/* Sidebar-Sektionen (UX2) */
+.sidebar-section {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-secondary);
+  margin-top: 0.4rem;
+  border-bottom: 1px solid var(--color-ink-secondary);
+}
+
+.sidebar-item.active {
+  background: var(--color-accent-yuzu);
+  box-shadow: var(--shadow-brutal);
+}
+
+.sidebar-dbs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.db-project {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--color-ink-secondary);
+  margin-top: 0.25rem;
+}
+
+.db-item {
+  font-family: var(--font-mono);
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.15rem 0.4rem;
+  cursor: pointer;
+  color: var(--color-ink-primary);
+  font-size: 0.8rem;
+}
+
+.db-item:hover {
+  background: var(--color-accent-matcha);
+}
+
+.db-item.active {
+  background: var(--color-accent-sky);
+}
+
+.db-item.big {
+  display: block;
+  width: 100%;
+  border: var(--border-strong);
+  background: var(--color-surface-elevated);
+  padding: 0.4rem 0.6rem;
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+}
+
+/* The current database keeps its accent — .db-item.big sets a surface background and
+   comes later in the file, so it used to win over .db-item.active (dark ink on dark
+   surface: 1.2:1 in the dark theme). */
+.db-item.big.active {
+  background: var(--color-accent-sky);
+}
+
+.db-project-big {
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin-top: 0.8rem;
+}
+
+/* Datenbanken-Seite */
+.dbs-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+}
+
+/* Search fields take the free row width instead of clipping their placeholder */
+#dbs-search,
+#lib-page-search {
+  flex: 1 1 14rem;
+  min-width: 11rem;
+}
+
+.dbs-tree {
+  margin-top: 0.5rem;
+}
+
+/* Gruppen im Datenbank-Baum: eine Gruppe ist ein Ordner, eine Datenbank ein Graph.
+   Die Einrückung macht die Verzweigung lesbar, die Linie zeigt die Zugehörigkeit. */
+.db-group {
+  margin: 0.25rem 0 0.15rem 0;
+}
+
+.db-group > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.15rem 0.2rem;
+  border-radius: var(--radius-sm);
+  list-style: none;
+}
+
+.db-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.db-group > summary::before {
+  content: "▸";
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.db-group[open] > summary::before {
+  content: "▾";
+}
+
+.db-group > summary:hover {
+  background: var(--color-surface-elevated);
+}
+
+.db-group-body {
+  margin-left: 0.9rem;
+  padding-left: 0.6rem;
+  border-left: 2px solid var(--color-ink-secondary);
+}
+
+.db-group-add {
+  margin-left: auto;
+  padding: 0 0.35rem;
+  line-height: 1.2;
+  font-size: 0.85rem;
+}
+
+.btn-tiny {
+  font-size: 0.75rem;
+  padding: 0.05rem 0.4rem;
+}
+
+.dbs-section {
+  margin-top: 1.1rem;
+  padding-top: 0.8rem;
+  border-top: var(--border-strong);
+}
+
+.dbs-section > h3 {
+  margin: 0 0 0.4rem 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.dbs-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0.35rem 0;
+}
+
+.dbs-label {
+  min-width: 5.5rem;
+  font-size: 0.8rem;
+  color: var(--color-ink-secondary);
+}
+
+/* Gruppenzeile: Name, Anzahl, Aktionen. Die Aktionen sitzen innen rechts und werden vom
+   Klick auf die Zusammenfassung nicht geschluckt (preventDefault im Handler). */
+.db-group-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  /* A long group name must not push the two actions out of the tree; the row wraps instead. */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.db-group-count {
+  margin-left: 0.35rem;
+}
+
+.db-group-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.db-group-actions .btn {
+  white-space: nowrap;
+}
+
+/* Dialog zum Anlegen / Übernehmen */
+.db-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 320;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-ink-primary) 35%, transparent);
+}
+
+.db-dialog[hidden] {
+  display: none;
+}
+
+.db-dialog-card {
+  width: min(38rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-brutal);
+  padding: 1rem 1.1rem;
+}
+
+.db-dialog-card h3 {
+  margin: 0 0 0.2rem 0;
+}
+
+.db-dialog-actions {
+  margin-top: 0.9rem;
+  justify-content: flex-end;
+}
+
+.db-browser {
+  margin-top: 0.4rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 0.4rem;
+  max-height: 15rem;
+  overflow: auto;
+  background: var(--color-surface-elevated);
+}
+
+.db-browser-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.db-browser-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.15rem 0.3rem;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.db-browser-row:hover {
+  background: var(--color-surface-base);
+}
+
+.db-browser-row.is-db {
+  font-weight: 700;
+}
+
+.db-browser-icon {
+  width: 1rem;
+  opacity: 0.8;
+}
+
+/* Breadcrumb im Ordner-Browser: jede Ebene ein Klick */
+/* Versionsanzeige in der Topbar (CARGO_PKG_VERSION) */
+.app-version {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  opacity: 0.65;
+  vertical-align: middle;
+  margin-left: 0.45rem;
+  letter-spacing: 0.02em;
+}
+
+.db-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.db-crumb {
+  background: transparent;
+  border: none;
+  padding: 0.05rem 0.2rem;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.db-crumb:hover {
+  background: var(--color-surface-base);
+  color: var(--color-ink-primary);
+}
+
+/* Kontextmenü im Baum (Rechtsklick) */
+.db-menu {
+  position: fixed;
+  z-index: 340;
+  min-width: 12rem;
+  display: flex;
+  flex-direction: column;
+  padding: 0.2rem;
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+}
+
+.db-menu[hidden] {
+  display: none;
+}
+
+.db-menu-item {
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.5rem;
+  font: inherit;
+  color: var(--color-ink-primary);
+  cursor: pointer;
+}
+
+.db-menu-item:hover {
+  background: var(--color-surface-elevated);
+}
+

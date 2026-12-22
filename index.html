@@ -6,7 +6,25 @@
     <title>Overgraph UI</title>
     <link data-trunk rel="rust" data-target-name="overgraph_ui" />
     <link data-trunk rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link data-trunk rel="css" href="styles/theme.css" />
+    <!-- CSS modules in cascade order — trunk emits one hashed file per link and
+         injects them in document order (verified with trunk 0.22.2). Do not reorder:
+         order here is the cascade order of the former single styles/theme.css. -->
+    <link data-trunk rel="css" href="styles/modules/01-base-tokens.css" />
+    <link data-trunk rel="css" href="styles/modules/02-topbar.css" />
+    <link data-trunk rel="css" href="styles/modules/03-query-panel.css" />
+    <link data-trunk rel="css" href="styles/modules/04-graph-results.css" />
+    <link data-trunk rel="css" href="styles/modules/05-edit-dialog.css" />
+    <link data-trunk rel="css" href="styles/modules/06-analysis.css" />
+    <link data-trunk rel="css" href="styles/modules/07-assistant-panel.css" />
+    <link data-trunk rel="css" href="styles/modules/08-schema-io.css" />
+    <link data-trunk rel="css" href="styles/modules/09-sidebar-appearance.css" />
+    <link data-trunk rel="css" href="styles/modules/10-pages-dbs.css" />
+    <link data-trunk rel="css" href="styles/modules/11-library-settings.css" />
+    <link data-trunk rel="css" href="styles/modules/12-query-area.css" />
+    <link data-trunk rel="css" href="styles/modules/13-graph-toolbar.css" />
+    <link data-trunk rel="css" href="styles/modules/14-graph-extras.css" />
+    <link data-trunk rel="css" href="styles/modules/15-assistant-dock.css" />
+    <link data-trunk rel="css" href="styles/modules/16-accent-ink.css" />
     <link data-trunk rel="copy-dir" href="fonts" />
   </head>
   <body>

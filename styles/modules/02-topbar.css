@@ -1,0 +1,159 @@
+/* Thematic clusters in the header (UX): database connection (left, frequently used)
+   and app actions (right, less frequent). Panels in surface-elevated with the brutal
+   border so the grouping is visible at a glance. */
+.topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--color-surface-elevated);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  /* right/bottom padding > top/left: the .btn brutal shadows (4px 4px 0) stay inside the
+     panel and keep a ~3px visual gap to the panel border */
+  padding: 0.2rem 0.7rem 0.5rem 0.5rem;
+  box-shadow: var(--shadow-brutal);
+}
+
+.topbar-actions {
+  margin-left: auto;
+}
+
+/* Connection status as a pill attached to the Connect button (cause/effect readable) */
+.status-pill {
+  padding: 0.1rem 0.7rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.status-pill.status-ok {
+  background: var(--color-accent-matcha);
+  border-color: var(--color-ink-primary);
+  color: var(--color-ink-primary);
+  font-weight: 700;
+}
+
+.status-pill.status-pending {
+  background: var(--color-accent-yuzu);
+  border-color: var(--color-ink-primary);
+  color: var(--color-ink-primary);
+}
+
+.status-pill.status-err {
+  background: var(--color-accent-guava);
+  border-color: var(--color-ink-primary);
+  color: var(--color-ink-primary);
+  font-weight: 700;
+}
+
+/* Connect (sky — the primary action of the DB panel) and Disconnect (guava — severs
+   the connection, danger-adjacent) swap on the same #db-connect button */
+.btn-connect {
+  background: var(--color-accent-sky);
+  box-shadow: 4px 4px 0 var(--color-shadow-sky);
+}
+
+.btn-disconnect {
+  background: var(--color-accent-guava);
+  box-shadow: 4px 4px 0 var(--color-shadow-guava);
+}
+
+/* Panels stand off the page background in the dark theme too */
+[data-theme="dark"] .topbar-group {
+  background: var(--color-surface-elevated);
+}
+
+/* Round 13: components set display:flex/grid — the hidden attribute of the UA stylesheets
+   loses against that, so e.g. the credential rows in the settings stayed visible
+   despite set_hidden(true). */
+[hidden] {
+  display: none !important;
+}
+
+.card {
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+  padding: 1rem;
+  margin: 1rem;
+  max-width: 32rem;
+}
+
+.btn {
+  font-family: var(--font-mono);
+  background: var(--color-accent-matcha);
+  color: var(--color-ink-primary);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 4px 4px 0 var(--color-shadow-matcha);
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+.btn:hover {
+  color: var(--color-interactive);
+  border-color: var(--color-interactive);
+}
+
+/* Topbar / Stats (Step 3) */
+.stats-bar {
+  padding: 0.5rem 1rem;
+  border-bottom: var(--border-strong);
+  background: var(--color-surface-elevated);
+  font-size: 0.875rem;
+}
+
+.db-tabs {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* Short guide above the database tree — collapsed by default */
+.dbs-guide {
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.35rem 0.5rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+}
+
+.dbs-guide summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.dbs-guide p {
+  margin: 0.35rem 0 0;
+}
+
+.dbs-guide code {
+  font-family: var(--font-mono);
+}
+
+/* F8: a tab shows the host only and never grows over the URL field next to it */
+.db-tab {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+}
+
+
+.db-url {
+  font-family: var(--font-mono);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.5rem;
+  background: var(--color-surface-base);
+  color: var(--color-ink-primary);
+}
+
+.conn-status {
+  font-size: 0.875rem;
+  color: var(--color-ink-secondary);
+}
+

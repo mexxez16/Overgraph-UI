@@ -1,0 +1,367 @@
+/* ===== Runde 17: Minimap, Legende, Suche ===== */
+.graph-minimap {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  /* rem, not px: the minimap is part of the layout and has to follow the UI zoom */
+  width: 11.25rem;
+  height: 7.5rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-base);
+  box-shadow: var(--shadow-brutal);
+  cursor: crosshair;
+  opacity: 0.92;
+}
+
+.graph-minimap[hidden] {
+  display: none;
+}
+
+.graph-legend {
+  position: absolute;
+  right: 0.5rem;
+  top: 0.5rem;
+  max-width: 15rem;
+  max-height: 60%;
+  overflow: auto;
+  padding: 0.4rem 0.5rem;
+  background: var(--color-surface-base);
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-brutal);
+  font-size: 0.72rem;
+  z-index: 65;
+}
+
+.graph-legend[hidden] {
+  display: none;
+}
+
+.graph-legend h4 {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-display);
+}
+
+.legend-row {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.legend-row em {
+  margin-left: auto;
+  color: var(--color-ink-secondary);
+  font-style: normal;
+}
+
+/* Search hit list (round 31, A13) */
+.search-hits {
+  position: absolute;
+  right: 0.5rem;
+  top: 3.2rem;
+  width: 18rem;
+  max-height: 45%;
+  overflow: auto;
+  padding: 0.4rem;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-ink-secondary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-brutal);
+  z-index: 6;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.search-hits[hidden] {
+  display: none;
+}
+
+.hits-head {
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+  color: var(--color-ink-secondary);
+}
+
+.hits-empty {
+  color: var(--color-ink-secondary);
+}
+
+.hit {
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  width: 100%;
+  padding: 0.2rem 0.3rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hit:hover {
+  background: var(--color-surface-base);
+}
+
+.hit-key {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hit em {
+  margin-left: auto;
+  color: var(--color-ink-secondary);
+  font-style: normal;
+}
+
+/* Legend: counters in the header and master toggles (round 31, N9) */
+.legend-sum {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--color-ink-secondary);
+}
+
+.legend-actions {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0 0 0.4rem;
+}
+
+.legend-all {
+  flex: 1;
+  padding: 0.15rem 0.35rem;
+  font-size: 0.72rem;
+  border: 1px solid var(--color-ink-secondary);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+  color: var(--color-ink-primary);
+  cursor: pointer;
+}
+
+.legend-all:hover {
+  border-color: var(--color-interactive);
+  color: var(--color-interactive);
+}
+
+#graph-search {
+  min-width: 12rem;
+}
+
+/* Round 18: badges in the graph toolbar */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  color: var(--color-ink-primary);
+  background: var(--color-surface-elevated);
+  border: 2px solid var(--color-ink-primary);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.badge:empty {
+  display: none;
+}
+
+/* Chain mode (round 34): hop list below the drawing area */
+.chain-list {
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+  box-shadow: var(--shadow-brutal);
+  margin: 0.35rem 0.4rem 0 0.4rem;
+  padding: 0.3rem 0.45rem;
+  font-size: 0.72rem;
+  max-height: 6.5rem;
+  overflow-y: auto;
+}
+
+.chain-list[hidden] {
+  display: none;
+}
+
+.chain-head {
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.chain-hint {
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+.chain-hops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chain-hops li {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.chain-hop {
+  padding: 0.05rem 0.3rem;
+  font-size: 0.7rem;
+}
+
+.chain-edge {
+  font-family: var(--font-mono);
+  opacity: 0.8;
+}
+
+.chain-step {
+  padding: 0.02rem 0.28rem;
+  font-size: 0.68rem;
+  margin: 0 0.08rem;
+}
+
+/* Context menu on a node (round 35) */
+.node-menu {
+  min-width: 13rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  z-index: 80;
+}
+
+.node-menu[hidden] {
+  display: none;
+}
+
+.node-menu .menu-head {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+  border-bottom: 2px solid var(--color-ink);
+  padding-bottom: 0.15rem;
+}
+
+.node-menu .menu-hint {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.68rem;
+  opacity: 0.75;
+}
+
+.node-menu .menu-item {
+  text-align: left;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.35rem;
+}
+
+/* Toolbar-Gruppen (Runde 36): Chips schalten Elementgruppen aus */
+.tb-groups {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 2px dashed var(--color-ink);
+  flex-basis: 100%;
+}
+
+.tb-groups-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  opacity: 0.85;
+  margin-right: 0.15rem;
+}
+
+.tb-group-chip {
+  font-size: 0.68rem;
+  padding: 0.04rem 0.35rem;
+  /* 0.45 was too faint to read as a clickable switch (WCAG: ~4.2:1 at best) */
+  opacity: 0.8;
+}
+
+.tb-group-chip.active {
+  opacity: 1;
+  background: var(--color-accent-matcha);
+  box-shadow: 2px 2px 0 var(--color-shadow-matcha);
+}
+
+/* F5: one panel per group — same optics as the .topbar-group in the header.
+   The wrapper carries the border/background, the buttons inside keep their look, so the
+   toolbar reads as "View | Show | Chain | Analysis | Edit" instead of one long row. */
+.tb-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.35rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+
+.tb-group::before {
+  content: attr(data-label);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+  margin-right: 0.1rem;
+}
+
+/* Mode switch and Fullscreen form one unit and belong to no group (F6) */
+.tb-core {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  /* sits in the group row, pushed to its right end (F-tb-core) */
+  margin-left: auto;
+  padding-left: 0.5rem;
+}
+
+#fs-toggle {
+  background: var(--color-accent-yuzu);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  font-weight: 700;
+}
+
+/* The status line spans the full width below the groups */
+.tb-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  flex-basis: 100%;
+}
+
+/* Hiding a group hides the whole panel; the per-element rule stays as a fallback for
+   elements that live outside a wrapper (chips, core, status). */
+#graph-toolbar.tb-off-ansicht .tb-group[data-group="ansicht"],
+#graph-toolbar.tb-off-zeigen .tb-group[data-group="zeigen"],
+#graph-toolbar.tb-off-kette .tb-group[data-group="kette"],
+#graph-toolbar.tb-off-analyse .tb-group[data-group="analyse"],
+#graph-toolbar.tb-off-bearbeiten .tb-group[data-group="bearbeiten"],
+#graph-toolbar.tb-off-ansicht [data-tb="ansicht"],
+#graph-toolbar.tb-off-zeigen [data-tb="zeigen"],
+#graph-toolbar.tb-off-kette [data-tb="kette"],
+#graph-toolbar.tb-off-analyse [data-tb="analyse"],
+#graph-toolbar.tb-off-bearbeiten [data-tb="bearbeiten"] {
+  display: none;
+}
+

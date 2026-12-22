@@ -174,6 +174,15 @@ pub fn render_settings() {
     };
     let sw = format!("{:.0}", s.sidebar_width);
     let fr = format!("{:.0}", s.frac);
+    // Theme options from the single registry (appearance::PREDEFINED_THEMES) + "custom".
+    let theme_opts = {
+        let mut o = String::new();
+        for &(id, label) in appearance::PREDEFINED_THEMES {
+            o.push_str(&format!("<option value=\"{id}\"{}>{label}</option>", sel(&s.theme, id)));
+        }
+        o.push_str(&format!("<option value=\"custom\"{}>{}</option>", sel(&s.theme, "custom"), tr("Custom")));
+        o
+    };
     page.set_inner_html(&format!(
         r#"<div class="card page-card">
              <h2>{title_settings}</h2>
@@ -243,9 +252,7 @@ pub fn render_settings() {
                  <h3>{display}</h3>
                  <label class="row"><span>Theme</span>
                    <select id="set-theme">
-                     <option value="light"{t0}>Light</option>
-                     <option value="dark"{t1}>Dark</option>
-                     <option value="custom"{t2}>{custom}</option>
+                     {theme_opts}
                    </select></label>
                  <span class="hint">{own_themes_hint}</span>
                  <label class="row"><span>{contrast}</span>
@@ -303,7 +310,6 @@ pub fn render_settings() {
         expand_frontier = tr("Expand: frontier nodes per hop"),
         export_default = tr("Export default format"),
         display = tr("Display"),
-        custom = tr("Custom"),
         own_themes_hint = tr("Create/upload own themes on the \"Appearance\" page."),
         contrast = tr("Contrast"),
         high = tr("high"),
@@ -346,9 +352,7 @@ pub fn render_settings() {
         e1 = sel(&s.export_format, "csv"),
         e2 = sel(&s.export_format, "gexf"),
         e3 = sel(&s.export_format, "graphml"),
-        t0 = sel(&s.theme, "light"),
-        t1 = sel(&s.theme, "dark"),
-        t2 = sel(&s.theme, "custom"),
+        theme_opts = theme_opts,
         c0 = sel(&s.contrast, "normal"),
         c1 = sel(&s.contrast, "high"),
         zoom = s.zoom,
