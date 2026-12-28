@@ -25,7 +25,16 @@ pub const DEFAULT_DB_URL: &str = "http://127.0.0.1:8091";
 /// Predefined themes in ONE place: (id, label). Adding a theme = one entry here plus one
 /// CSS block `[data-theme="<id>"]` in styles/modules/01-base-tokens.css. "custom" (user JSON themes) is
 /// deliberately NOT in this list — it needs injected CSS, see the `themes` module below.
-pub const PREDEFINED_THEMES: &[(&str, &str)] = &[("light", "Light"), ("dark", "Dark"), ("dark-space", "Space")];
+/// Increment 3.4 added midnight (indigo/violet), navy (classic navy per user screenshot)
+/// and classic-white (neutral white); the topbar toggle cycles through all of them.
+pub const PREDEFINED_THEMES: &[(&str, &str)] = &[
+    ("light", "Light"),
+    ("dark", "Dark"),
+    ("dark-space", "Space"),
+    ("midnight", "Midnight"),
+    ("navy", "Navy"),
+    ("classic-white", "Classic White"),
+];
 
 /// True when `id` is a predefined theme (not "custom").
 pub fn is_predefined_theme(id: &str) -> bool {

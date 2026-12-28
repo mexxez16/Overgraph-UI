@@ -225,7 +225,7 @@ pub fn run(h: &mut Harness, connect: &str) {
     batch7(h);
     thema_ueber_url(h);
     kontrast_und_editor(h);
-    space_theme(h);
+    predefined_themes_kontrast(h);
     theme_toggle_zyklus(h);
     dark_kontrast_audit(h);
     toolbar_layout(h);
@@ -3864,28 +3864,37 @@ fn toolbar_layout(h: &mut Harness) {
     );
 }
 
-/// Das vordefinierte Theme "Space" (dark-space): über das Settings-Select live wählbar,
-/// schlechtester Textkontrast >= 4.5 (WCAG), danach zurück nach dark — die folgenden
-/// Checks setzen den ?theme=dark-Zustand voraus.
-fn space_theme(h: &mut Harness) {
-    let waehlen = |h: &mut Harness, id: &str| {
-        h.eval(&format!(
-            "(() => {{ const s = document.getElementById('set-theme'); if (!s) return false; s.value = {id:?}; s.dispatchEvent(new Event('change', {{bubbles: true}})); return true; }})()"
-        ));
-        h.frames(2);
-    };
-    waehlen(h, "dark-space");
-    let thema = h.text("(() => document.documentElement.dataset.theme || '')()");
+/// Increment 3.4: ALLE predefined Themes (Registry — gelesen aus den sb-theme-Optionen,
+/// die aus appearance::PREDEFINED_THEMES generiert werden) sind über das Settings-Select
+/// live wählbar, schlechter Textkontrast >= 4.5 (WCAG) je Theme, danach zurück nach dark —
+/// die folgenden Checks setzen den ?theme=dark-Zustand voraus.
+/// Ersetzt den früheren Space-only-Check (space_theme).
+fn predefined_themes_kontrast(h: &mut Harness) {
+    let roh = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value).filter(v => v !== 'custom').join(','))()");
+    let ids: Vec<&str> = roh.split(',').filter(|s| !s.is_empty()).collect();
+    if ids.len() < 2 {
+        h.check(false, "predefined themes: registry options readable from sb-theme", &roh);
+        return;
+    }
     let sel = ".btn, .status-pill, .sidebar-item, .db-tab, .card, .stats-bar, .conn-status";
-    let messung = h.eval(&min_kontrast_js(sel));
+    let mut ok = true;
+    let mut details = Vec::new();
+    for id in &ids {
+        theme_setzen(h, id);
+        let thema = h.text("(() => document.documentElement.dataset.theme || '')()");
+        let messung = h.eval(&min_kontrast_js(sel));
+        let ratio = n(&messung, "ratio");
+        ok = ok && thema == *id && ratio >= 4.5;
+        details.push(format!("{id}: {ratio} - {}", messung["text"].as_str().unwrap_or("")));
+    }
     h.check(
-        thema == "dark-space" && n(&messung, "ratio") >= 4.5,
-        "space theme (dark-space): selectable, worst text contrast >= 4.5",
-        &format!("{thema}: {} - {}", n(&messung, "ratio"), messung["text"].as_str().unwrap_or("")),
+        ok,
+        "all predefined themes selectable, worst text contrast >= 4.5 each",
+        &details.join(" | "),
     );
-    waehlen(h, "dark");
+    theme_setzen(h, "dark");
     let zurueck = h.text("(() => document.documentElement.dataset.theme || '')()");
-    h.check(zurueck == "dark", "space theme check returns to the dark theme", &zurueck);
+    h.check(zurueck == "dark", "theme check returns to the dark theme", &zurueck);
 }
 
 /// Increment 2.3: die Icon-Toggles in Settings schalten das ::before-Icon aus und

@@ -200,6 +200,125 @@ textarea {
   --border-strong: 2px solid #ffffff;
 }
 
+/* ===== Theme "Midnight" (increment 3.4): dark indigo/violet ===== */
+[data-theme="midnight"] {
+  --color-bg-page: #0a0a18;
+  --color-surface-base: #14142b;
+  --color-surface-elevated: #1d1d3d;
+  --color-surface-dark: #0a0a18;
+  --color-surface-dark-elevated: #14142b;
+  --color-ink-primary: #f2f0fc;
+  --color-ink-secondary: #c9c4ec;
+  --color-ink-muted: #9d97c9;
+  /* Accent surfaces stay pastel, so their text stays dark (indigo instead of green-black). */
+  --color-ink-on-accent: #0a0a18;
+  --color-accent-guava: #f08a80;
+  --color-shadow-guava: #b85c54;
+  --color-accent-matcha: #a8e6cf;
+  --color-shadow-matcha: #5fa88c;
+  --color-accent-sky: #8ab4f8;
+  --color-shadow-sky: #4a6fa5;
+  --color-accent-yuzu: #f7e8a4;
+  --color-shadow-yuzu: #b3a15e;
+  --color-state-success: #a8e6cf;
+  --color-interactive: #8ab4f8;
+  color-scheme: dark;
+  --border-strong: 2px solid var(--color-ink-primary);
+  --shadow-brutal: 4px 4px 0 #000000;
+}
+
+/* Syntax highlighting on the dark editor surface (same light set as the dark theme). */
+[data-theme="midnight"] .tok-kw { color: #7fd4a8; }
+[data-theme="midnight"] .tok-label,
+[data-theme="midnight"] .tok-param { color: #f0a49a; }
+[data-theme="midnight"] .tok-rel,
+[data-theme="midnight"] .tok-num { color: #9ecbe8; }
+[data-theme="midnight"] .tok-str { color: #e8e08a; }
+
+/* High contrast: same black/white scheme as the other dark themes; ink-secondary must be
+   set explicitly (increment 3.2, generic high-contrast block would win with #1a1a1a). */
+[data-theme="midnight"][data-contrast="high"] {
+  --color-bg-page: #000000;
+  --color-surface-base: #0a0a0a;
+  --color-surface-elevated: #161616;
+  --color-surface-dark: #000000;
+  --color-ink-primary: #ffffff;
+  --color-ink-secondary: #ffffff;
+  --color-ink-inverse: #000000;
+  --border-strong: 2px solid #ffffff;
+}
+
+/* ===== Theme "Navy" (increment 3.4): classic navy per user screenshot =====
+   Reference screenshot: very dark navy page, yuzu as the active highlight (DB tab, active
+   nav item, Fullscreen), matcha for active toggles and the connected pill, sky for the 3D
+   button, salmon for destructive actions, steel-blue borders instead of stark white. */
+[data-theme="navy"] {
+  --color-bg-page: #081420;
+  --color-surface-base: #0f2033;
+  --color-surface-elevated: #16293d;
+  --color-surface-dark: #081420;
+  --color-surface-dark-elevated: #0f2033;
+  --color-ink-primary: #e8eef4;
+  --color-ink-secondary: #a9c0d8;
+  --color-ink-muted: #7d95ad;
+  --color-ink-on-accent: #081420;
+  --color-accent-guava: #f08a80;
+  --color-shadow-guava: #b85c54;
+  --color-accent-matcha: #a8e6cf;
+  --color-shadow-matcha: #5fa88c;
+  --color-accent-sky: #7ec8e3;
+  --color-shadow-sky: #4a8aa5;
+  --color-accent-yuzu: #f7e8a4;
+  --color-shadow-yuzu: #b3a15e;
+  --color-state-success: #a8e6cf;
+  --color-interactive: #7ec8e3;
+  color-scheme: dark;
+  /* Steel-blue borders as in the reference screenshot (softer than stark white). */
+  --border-strong: 2px solid #3d5a75;
+  --shadow-brutal: 4px 4px 0 #000000;
+}
+
+/* Syntax highlighting on the navy editor surface (same light set as the dark theme). */
+[data-theme="navy"] .tok-kw { color: #7fd4a8; }
+[data-theme="navy"] .tok-label,
+[data-theme="navy"] .tok-param { color: #f0a49a; }
+[data-theme="navy"] .tok-rel,
+[data-theme="navy"] .tok-num { color: #9ecbe8; }
+[data-theme="navy"] .tok-str { color: #e8e08a; }
+
+[data-theme="navy"][data-contrast="high"] {
+  --color-bg-page: #000000;
+  --color-surface-base: #0a0a0a;
+  --color-surface-elevated: #161616;
+  --color-surface-dark: #000000;
+  --color-ink-primary: #ffffff;
+  --color-ink-secondary: #ffffff;
+  --color-ink-inverse: #000000;
+  --border-strong: 2px solid #ffffff;
+}
+
+/* ===== Theme "Classic White" (increment 3.4): neutral white, less warm than Light =====
+   Pastel accents are inherited from :root (they are theme-independent by design).
+   High contrast needs no own block: the generic [data-contrast="high"] block (white page,
+   black text) is the right scheme for this light theme. */
+[data-theme="classic-white"] {
+  --color-bg-page: #f2f2f0;
+  --color-surface-base: #ffffff;
+  --color-surface-elevated: #f7f7f5;
+  --color-surface-dark: #1a1a1a;
+  --color-surface-dark-elevated: #2a2a2a;
+  --color-ink-primary: #1a1a1a;
+  --color-ink-secondary: #4a4a4a;
+  --color-ink-muted: #6f6f6f;
+  --color-ink-inverse: #ffffff;
+  --color-ink-on-accent: #1a1a1a;
+  --color-state-success: #8bcf9b;
+  --color-interactive: #2f6f54;
+  color-scheme: light;
+  --border-strong: 2px solid #1a1a1a;
+  --shadow-brutal: 4px 4px 0 #1a1a1a;
+}
+
 /* Placeholders: explicit colour instead of the UA default */
 ::placeholder {
   color: var(--color-ink-muted);
