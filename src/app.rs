@@ -29,7 +29,9 @@ pub fn render() {
         crate::ui::layout::init();
         // UX round 2: inject the active custom theme (if Settings.theme == "custom")
         crate::ui::appearance_view::init();
-            // Theme toggle: based on Settings (the legacy key "theme" is migrated by appearance::web::load itself)
+            // Theme toggle (increment 3.1): cycles through ALL predefined themes in registry
+            // order (was hard-coded dark<->light). apply() syncs sb-theme/set-theme, the
+            // appearance buttons and the toggle label centrally.
             if let Some(btn) = document.get_element_by_id("theme-toggle") {
             let cb = Closure::wrap(Box::new(move || {
                 let window = web_sys::window().expect("no window");
@@ -40,15 +42,11 @@ pub fn render() {
                     .dyn_into::<web_sys::HtmlElement>()
                     .expect("no html element");
                 let cur = html.get_attribute("data-theme").unwrap_or_default();
-                let next = if cur == "dark" { "light" } else { "dark" };
+                let next = crate::appearance::next_theme_id(&cur);
                 let mut st = crate::appearance::web::load();
                 st.theme = next.to_string();
                 crate::appearance::web::save(&st);
                 crate::appearance::web::apply(&st);
-                // Synchronize the sidebar select
-                if let Some(sel) = document.get_element_by_id("set-theme") {
-                    let _ = js_sys::Reflect::set(&sel, &JsValue::from_str("value"), &JsValue::from_str(next));
-                }
             }) as Box<dyn FnMut()>);
             btn.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref())
                 .expect("listener");

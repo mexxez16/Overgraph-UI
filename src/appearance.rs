@@ -37,6 +37,25 @@ pub fn is_valid_theme(id: &str) -> bool {
     id == "custom" || is_predefined_theme(id)
 }
 
+/// Next predefined theme in registry order, cyclic (increment 3.1: the topbar toggle
+/// cycles through ALL predefined themes instead of hard-coded dark<->light).
+/// "custom" or an unknown id wraps to the first registry entry.
+pub fn next_theme_id(current: &str) -> &'static str {
+    match PREDEFINED_THEMES.iter().position(|(id, _)| *id == current) {
+        Some(i) => PREDEFINED_THEMES[(i + 1) % PREDEFINED_THEMES.len()].0,
+        None => PREDEFINED_THEMES[0].0,
+    }
+}
+
+/// Display label of a theme id (registry label; "custom"/unknown -> "Custom").
+pub fn theme_label(id: &str) -> &'static str {
+    PREDEFINED_THEMES
+        .iter()
+        .find(|(tid, _)| *tid == id)
+        .map(|(_, label)| *label)
+        .unwrap_or("Custom")
+}
+
 /// Icon keys that can be switched off in Settings (phase 2, increment 2.3).
 /// "analysis" = sidebar chart icon, "analyse" = toolbar microscope icon.
 pub const ICON_KEYS: &[&str] = &[
@@ -467,6 +486,35 @@ pub mod web {
         // (icons.rs generates the mode stylesheet; 17-icons.css off-rules out-specify it).
         let _ = html.set_attribute("data-icon-style", &s.icon_style);
         crate::icons::apply_icon_style(&s.icon_style);
+        // Increment 3.1: central theme-UI sync. Every theme change (topbar toggle, sidebar
+        // select, settings select, appearance buttons) funnels through apply(), so all
+        // controls stay consistent no matter which one was used.
+        sync_theme_controls(&document, &s.theme);
+    }
+
+    /// Increment 3.1: sync every theme control with the active theme.
+    /// - sb-theme (sidebar) and set-theme (settings page) select values
+    /// - .theme-predef buttons on the appearance page (active class)
+    /// - #theme-toggle label: shows the theme it switches TO (like the language toggle)
+    fn sync_theme_controls(document: &web_sys::Document, theme: &str) {
+        use wasm_bindgen::JsValue;
+        for id in ["sb-theme", "set-theme"] {
+            if let Some(sel) = document.get_element_by_id(id) {
+                let _ = js_sys::Reflect::set(&sel, &JsValue::from_str("value"), &JsValue::from_str(theme));
+            }
+        }
+        if let Ok(buttons) = document.query_selector_all(".theme-predef") {
+            for i in 0..buttons.length() {
+                let Some(el) = buttons.item(i) else { continue };
+                let el = el.unchecked_into::<web_sys::HtmlElement>();
+                let on = el.get_attribute("data-theme").as_deref() == Some(theme);
+                let _ = el.class_list().toggle_with_force("active", on);
+            }
+        }
+        if let Some(btn) = document.get_element_by_id("theme-toggle") {
+            let next = super::theme_label(super::next_theme_id(theme));
+            btn.set_text_content(Some(next));
+        }
     }
 }
 
@@ -749,5 +797,28 @@ mod tests {
         let evil = "{\"themes\":[{\"name\":\"x\",\"vars\":[[\"--a\",\"red;<script>\"],[[\"--b\",\"#fff\"]]]}]}";
         let parsed = themes::themes_from_json(evil).unwrap();
         assert_eq!(parsed[0].1.len(), 0);
+    }
+
+    #[test]
+    fn next_theme_cycles_registry_and_wraps() {
+        // Increment 3.1: the toggle walks the whole registry in order and wraps around.
+        let ids: Vec<&str> = PREDEFINED_THEMES.iter().map(|(id, _)| *id).collect();
+        assert!(ids.len() >= 2, "registry needs at least two themes for the cycle");
+        for (i, id) in ids.iter().enumerate() {
+            assert_eq!(next_theme_id(id), ids[(i + 1) % ids.len()], "cycle after {id}");
+        }
+        // custom/unknown wrap to the first entry
+        assert_eq!(next_theme_id("custom"), ids[0]);
+        assert_eq!(next_theme_id("gibts-nicht"), ids[0]);
+        assert_eq!(next_theme_id(""), ids[0]);
+    }
+
+    #[test]
+    fn theme_label_reads_registry() {
+        for &(id, label) in PREDEFINED_THEMES {
+            assert_eq!(theme_label(id), label);
+        }
+        assert_eq!(theme_label("custom"), "Custom");
+        assert_eq!(theme_label("gibts-nicht"), "Custom");
     }
 }

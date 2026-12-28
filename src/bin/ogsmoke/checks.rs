@@ -226,6 +226,7 @@ pub fn run(h: &mut Harness, connect: &str) {
     thema_ueber_url(h);
     kontrast_und_editor(h);
     space_theme(h);
+    theme_toggle_zyklus(h);
     icon_toggles(h);
     icon_style_mode(h);
     zoom_und_layout(h);
@@ -3741,6 +3742,54 @@ fn graph_in_den_vordergrund(h: &mut Harness) {
     }
 }
 
+/// Increment 3.1: Theme deterministisch über das Settings-Select setzen. Der Topbar-Toggle
+/// zyklisch durch ALLE predefined Themes — blinde Toggle-Klicks wären von der
+/// Registry-Reihenfolge abhängig und damit fragil.
+fn theme_setzen(h: &mut Harness, id: &str) {
+    h.eval(&format!(
+        "(() => {{ const s = document.getElementById('set-theme'); if (!s) return false; s.value = {id:?}; s.dispatchEvent(new Event('change', {{bubbles: true}})); return true; }})()"
+    ));
+    h.frames(2);
+}
+
+/// Increment 3.1: der Topbar-Toggle zyklisch durch ALLE predefined Themes in
+/// Registry-Reihenfolge und synchronisiert sb-theme, set-theme und das Toggle-Label
+/// (zentral über appearance::web::apply). Die erwartete Reihenfolge wird aus den
+/// sb-theme-Optionen gelesen — die werden aus appearance::PREDEFINED_THEMES generiert,
+/// bleibt also single source.
+fn theme_toggle_zyklus(h: &mut Harness) {
+    theme_setzen(h, "dark");
+    let roh = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value + '=' + o.textContent).filter(p => !p.startsWith('custom=')).join('|'))()");
+    let paare: Vec<(&str, &str)> = roh.split('|').filter_map(|p| p.split_once('=')).collect();
+    if paare.len() < 2 {
+        h.check(false, "theme toggle: registry options readable from sb-theme", &roh);
+        return;
+    }
+    let ids: Vec<&str> = paare.iter().map(|(id, _)| *id).collect();
+    let start = ids.iter().position(|i| *i == "dark").unwrap_or(0);
+    let n = ids.len();
+    let mut ok = true;
+    let mut details = Vec::new();
+    for schritt in 1..=n {
+        let idx = (start + schritt) % n;
+        let (erwartet_id, _) = paare[idx];
+        let (_, erwartet_label) = paare[(idx + 1) % n]; // Label zeigt das NÄCHSTE Theme
+        let _ = klick(h, "theme-toggle");
+        h.frames(2);
+        let ist = h.text("(() => document.documentElement.dataset.theme || '')()");
+        let sb = h.text("(() => { const s = document.getElementById('sb-theme'); return s ? s.value : 'missing'; })()");
+        let st = h.text("(() => { const s = document.getElementById('set-theme'); return s ? s.value : 'missing'; })()");
+        let label = h.text("(() => { const b = document.getElementById('theme-toggle'); return b ? (b.textContent || '').trim() : 'missing'; })()");
+        ok = ok && ist == erwartet_id && sb == erwartet_id && st == erwartet_id && label == erwartet_label;
+        details.push(format!("{erwartet_id}: theme={ist} sb={sb} set={st} label={label} (Label erwartet: {erwartet_label})"));
+    }
+    h.check(
+        ok,
+        "theme toggle cycles all predefined themes and syncs sb-theme/set-theme/label",
+        &details.join(" | "),
+    );
+}
+
 /// Das vordefinierte Theme "Space" (dark-space): über das Settings-Select live wählbar,
 /// schlechtester Textkontrast >= 4.5 (WCAG), danach zurück nach dark — die folgenden
 /// Checks setzen den ?theme=dark-Zustand voraus.
@@ -3887,8 +3936,10 @@ fn kontrast_und_editor(h: &mut Harness) {
     );
 
     // helles Theme: gleiche Leiste, gleiche Anforderung
-    let _ = klick(h, "theme-toggle");
-    let hell = wait_text(h, 4000, "(() => document.documentElement.dataset.theme || '')()", |t| t == "light");
+    // Increment 3.1: der Toggle zyklisch jetzt durch ALLE Themes — das Theme hier
+    // deterministisch über das Settings-Select setzen statt blind zu klicken.
+    theme_setzen(h, "light");
+    let hell = h.text("(() => document.documentElement.dataset.theme || '')()");
     let tb_hell = h.eval(&min_kontrast_js(tb_sel));
     h.check(
         hell == "light" && n(&tb_hell, "ratio") >= 4.5,
@@ -3910,7 +3961,7 @@ fn kontrast_und_editor(h: &mut Harness) {
     h.frames(2);
 
     // Editor: Höhengriff zieht wirklich (er klemmte am Minimum) und der Schalter klappt ein/aus
-    let _ = klick(h, "theme-toggle"); // zurück ins dunkle Theme wie am Blockanfang
+    theme_setzen(h, "dark"); // zurück ins dunkle Theme wie am Blockanfang
     let seite = h.eval("(() => { const b = document.querySelector('[data-page=\"query\"]'); if (!b) return false; b.click(); return true; })()");
     h.frames(3);
     let h0 = h.num("(() => { const a = document.getElementById('editor-area'); return a ? a.getBoundingClientRect().height : -1; })()");

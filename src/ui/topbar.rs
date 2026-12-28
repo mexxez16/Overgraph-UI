@@ -42,6 +42,15 @@ pub fn render_shell(root: &web_sys::Element) {
         crate::i18n::Lang::En => "DE",
         crate::i18n::Lang::De => "EN",
     };
+    // Increment 3.1: same pattern for the theme toggle — it shows the theme it switches TO.
+    // apply_theme_early has already set data-theme, so the label is correct on first paint;
+    // appearance::web::apply keeps it in sync on every later theme change.
+    let cur_theme = web_sys::window()
+        .and_then(|w| w.document())
+        .and_then(|d| d.document_element())
+        .and_then(|h| h.get_attribute("data-theme"))
+        .unwrap_or_default();
+    let theme_next = crate::appearance::theme_label(crate::appearance::next_theme_id(&cur_theme));
     root.set_inner_html(&format!(
         r#"<header class="topbar">
              <h1>Overgraph UI <span class="app-version">v{version}</span></h1>
@@ -52,7 +61,7 @@ pub fn render_shell(root: &web_sys::Element) {
                <button id="conn-action" class="btn btn-tiny" hidden>{open_dbs}</button>
              </div>
              <div class="topbar-group topbar-actions">
-               <button id="theme-toggle" class="btn">{toggle_theme}</button>
+               <button id="theme-toggle" class="btn" title="{toggle_theme}">{theme_next}</button>
                <button id="assistant-toggle" class="btn">{assistant}</button>
                <button id="lang-toggle" class="btn lang-toggle" title="{switch_language}">{lang}</button>
              </div>
@@ -85,6 +94,7 @@ pub fn render_shell(root: &web_sys::Element) {
         not_connected = t("not connected"),
         open_dbs = t("Open Databases page"),
         toggle_theme = t("Toggle theme"),
+        theme_next = theme_next,
         assistant = t("Assistant"),
         switch_language = t("Switch language"),
         lang = lang_label,

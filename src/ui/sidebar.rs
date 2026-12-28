@@ -76,6 +76,17 @@ pub fn render() {
             t(label)
         ));
     }
+    // Increment 3.1: theme options from the single registry (appearance::PREDEFINED_THEMES)
+    // + "custom" — the same source as the settings-page select, so no predefined theme
+    // (e.g. Space) can be missing here again.
+    let theme_opts = {
+        let mut o = String::new();
+        for &(id, label) in appearance::PREDEFINED_THEMES {
+            o.push_str(&format!("<option value=\"{id}\">{label}</option>"));
+        }
+        o.push_str(&format!("<option value=\"custom\">{}</option>", t("Custom")));
+        o
+    };
     html.push_str(&format!(
         r#"</nav>
            <nav class="sidebar-nav">
@@ -101,9 +112,7 @@ pub fn render() {
                </div>
                <label class="appearance-row"><span>{theme}</span>
                  <select id="sb-theme" class="db-url">
-                   <option value="light">Light</option>
-                   <option value="dark">Dark</option>
-                   <option value="custom">{custom}</option>
+                   {theme_opts}
                  </select>
                </label>
                <label class="appearance-row"><span>{contrast}</span>
@@ -121,7 +130,7 @@ pub fn render() {
         appearance = t("Appearance"),
         assistant_toggle = t("Assistant on/off"),
         theme = t("Theme"),
-        custom = t("Custom"),
+        theme_opts = theme_opts,
         contrast = t("Contrast"),
         zoom = t("Zoom"),
         zoom_in = t("Zoom in"),
