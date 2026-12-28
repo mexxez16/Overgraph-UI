@@ -97,6 +97,10 @@
   --color-ink-primary: #f6f3ec;
   --color-ink-secondary: #c3ddc8;
   --color-ink-muted: #b6c9bb;
+  /* Increment 3.2: interactive was #2f6f54 (dark green) — as TEXT colour (.btn:hover,
+     .lib-item:hover, .legend-all:hover) that measured ~2.6:1 on the dark surfaces.
+     Lightened to the tok-kw green, which reads ~8.7:1 on --color-surface-base. */
+  --color-interactive: #7fd4a8;
   /* native widgets (inputs, select popups, scrollbars) follow the theme */
   color-scheme: dark;
   --border-strong: 2px solid var(--color-ink-primary);
@@ -104,13 +108,18 @@
 }
 
 /* High contrast (dark theme) — consolidated with the theme blocks (phase 1, step 2).
-   Specificity (0,2,0) beats every competing token block, so this move is cascade-neutral. */
+   Specificity (0,2,0) beats every competing token block, so this move is cascade-neutral.
+   Increment 3.2: --color-ink-secondary MUST be set here — the generic [data-contrast="high"]
+   block in 09-sidebar-appearance.css sets it to #1a1a1a (near-black) and loads AFTER this
+   module, so without this override dark+high rendered sidebar-section headings and ~25 other
+   small-text spots near-black on near-black (~1.1:1). */
 [data-theme="dark"][data-contrast="high"] {
   --color-bg-page: #000000;
   --color-surface-base: #0a0a0a;
   --color-surface-elevated: #161616;
   --color-surface-dark: #000000;
   --color-ink-primary: #ffffff;
+  --color-ink-secondary: #ffffff;
   --color-ink-inverse: #000000;
   --border-strong: 2px solid #ffffff;
 }
@@ -177,13 +186,16 @@ textarea {
 [data-theme="dark-space"] .tok-str { color: #e8e08a; }
 
 /* High contrast must not fall back to the light high-contrast block (white page):
-   same black/white scheme as the dark theme's high contrast. */
+   same black/white scheme as the dark theme's high contrast.
+   Increment 3.2: --color-ink-secondary added for the same reason as in the dark block
+   (generic high-contrast block would otherwise win with near-black #1a1a1a). */
 [data-theme="dark-space"][data-contrast="high"] {
   --color-bg-page: #000000;
   --color-surface-base: #0a0a0a;
   --color-surface-elevated: #161616;
   --color-surface-dark: #000000;
   --color-ink-primary: #ffffff;
+  --color-ink-secondary: #ffffff;
   --color-ink-inverse: #000000;
   --border-strong: 2px solid #ffffff;
 }

@@ -227,6 +227,7 @@ pub fn run(h: &mut Harness, connect: &str) {
     kontrast_und_editor(h);
     space_theme(h);
     theme_toggle_zyklus(h);
+    dark_kontrast_audit(h);
     icon_toggles(h);
     icon_style_mode(h);
     zoom_und_layout(h);
@@ -3788,6 +3789,45 @@ fn theme_toggle_zyklus(h: &mut Harness) {
         "theme toggle cycles all predefined themes and syncs sb-theme/set-theme/label",
         &details.join(" | "),
     );
+}
+
+/// Increment 3.2: Kontrast setzen über das Sidebar-Select (sb-contrast).
+fn kontrast_setzen(h: &mut Harness, wert: &str) {
+    h.eval(&format!(
+        "(() => {{ const s = document.getElementById('sb-contrast'); if (!s) return false; s.value = {wert:?}; s.dispatchEvent(new Event('change', {{bubbles: true}})); return true; }})()"
+    ));
+    h.frames(2);
+}
+
+/// Increment 3.2: Kontrast-Audit im Dark-Theme über einen erweiterten Selektor-Set
+/// (u.a. .sidebar-section, .hint, .stats-bar — sie nutzen --color-ink-secondary, das im
+/// High-Contrast-Fall bisher fast schwarz auf fast schwarz rendete, gemessen ~1.1:1,
+/// weil der generische [data-contrast="high"]-Block in 09-sidebar-appearance.css mit
+/// #1a1a1a gewann). Gemessen wird normal und mit High Contrast; danach zurück.
+fn dark_kontrast_audit(h: &mut Harness) {
+    let sel = ".btn, .status-pill, .sidebar-item, .db-tab, .card, .stats-bar, .conn-status, .sidebar-section, .hint, .tb-groups-label, .badge, .app-version";
+    theme_setzen(h, "dark");
+    kontrast_setzen(h, "normal");
+    let normal = h.eval(&min_kontrast_js(sel));
+    h.check(
+        n(&normal, "ratio") >= 4.5,
+        "dark theme: worst text contrast >= 4.5 (extended selectors incl. sidebar-section)",
+        &format!("{} - {}", n(&normal, "ratio"), normal["text"].as_str().unwrap_or("")),
+    );
+    kontrast_setzen(h, "high");
+    let high = h.eval(&min_kontrast_js(sel));
+    h.check(
+        n(&high, "ratio") >= 4.5,
+        "dark theme + high contrast: worst text contrast >= 4.5 (ink-secondary override)",
+        &format!(
+            "{} - {} ({})",
+            n(&high, "ratio"),
+            high["text"].as_str().unwrap_or(""),
+            high["sel"].as_str().unwrap_or("")
+        ),
+    );
+    kontrast_setzen(h, "normal");
+    theme_setzen(h, "dark");
 }
 
 /// Das vordefinierte Theme "Space" (dark-space): über das Settings-Select live wählbar,
