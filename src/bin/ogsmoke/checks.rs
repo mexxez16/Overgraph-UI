@@ -2175,10 +2175,14 @@ fn batch5(h: &mut Harness) {
         r#"(() => { const b = document.getElementById('graph-canvas').getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }; })()"#,
     );
     // Middle third: with a fitted view, nodes sit there.
-    let bx = n(&r5, "x") + (n(&r5, "w") * 0.35).round();
-    let by = n(&r5, "y") + (n(&r5, "h") * 0.3).round();
-    let ex = bx + (n(&r5, "w") * 0.2).round();
-    let ey = by + (n(&r5, "h") * 0.3).round();
+    // Increment 2.5: drag from the top-left corner instead of 35%/30% — the toolbar label
+    // column (point 10) changed the canvas geometry and the old start point hit a node
+    // ("Jumped to hit"). Behavior under test is unchanged: Shift+drag on EMPTY canvas
+    // draws a selection band; with a fitted view the corner is guaranteed empty.
+    let bx = n(&r5, "x") + (n(&r5, "w") * 0.03).round();
+    let by = n(&r5, "y") + (n(&r5, "h") * 0.04).round();
+    let ex = bx + (n(&r5, "w") * 0.35).round();
+    let ey = by + (n(&r5, "h") * 0.45).round();
     let shift = 8;
     let _ = h.cdp.mouse("mousePressed", bx, by, 1, shift, "left");
     let _ = h.cdp.mouse("mouseMoved", ex, ey, 1, shift, "left");

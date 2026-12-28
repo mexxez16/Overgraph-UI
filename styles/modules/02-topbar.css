@@ -54,6 +54,8 @@
 
 .btn-disconnect {
   background: var(--color-accent-guava);
+  color: var(--color-ink-on-accent);
+  font-weight: 700;
   box-shadow: 4px 4px 0 var(--color-shadow-guava);
 }
 

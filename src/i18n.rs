@@ -913,6 +913,7 @@ static DE: &[(&str, &str)] = &[
     ("invalid name (no path separators or control characters)", "ungültiger Name (keine Pfadtrenner oder Steuerzeichen)"),
     ("Manage DB", "DB verwalten"),
     ("Icons", "Icons"),
+    ("All icons", "Alle Icons"),
     ("Switch individual icons on or off — the change applies immediately.", "Einzelne Icons ein- oder ausschalten — die Änderung wirkt sofort."),
     ("Analysis (Toolbar)", "Analyse (Toolbar)"),
     ("Icon style", "Icon-Stil"),

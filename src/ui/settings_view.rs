@@ -24,6 +24,7 @@ fn icon_label(key: &str) -> &'static str {
         "chain" => "Chain",
         "analyse" => "Analysis (Toolbar)",
         "edit" => "Edit",
+        "fullscreen" => "Fullscreen",
         _ => "Icon",
     }
 }
@@ -212,6 +213,13 @@ pub fn render_settings() {
     let icons_rows = {
         let off: Vec<&str> = s.icons_off.split(',').collect();
         let mut o = String::new();
+        // „Alle“-Checkbox (phase 2, increment 2.5): checked wenn kein Icon aus ist;
+        // der indeterminate-Zustand (Teilauswahl) wird im Wiring gesetzt.
+        o.push_str(&format!(
+            "<label class=\"row\"><span>{}</span><input id=\"icon-all\" type=\"checkbox\" data-icon-key=\"__all__\"{}></label>",
+            esc(&tr("All icons")),
+            if s.icons_off.is_empty() { " checked" } else { "" }
+        ));
         for key in appearance::ICON_KEYS {
             let checked = if off.contains(key) { "" } else { " checked" };
             o.push_str(&format!(
@@ -250,6 +258,9 @@ pub fn render_settings() {
                  <div class="row">
                    <button id="set-a-save" class="btn btn-primary">{save_provider}</button>
                    <button id="set-a-forget" class="btn" title="{forget_title}">{forget}</button>
+                 </div>
+                 <div class="row">
+                   <button id="set-test" class="btn" title="{test_title}">{test_assistant}</button>
                  </div>
                </div>
                <div class="settings-group">
@@ -315,7 +326,6 @@ pub fn render_settings() {
              </div>
              <div class="dbs-toolbar" style="margin-top:14px">
                <button id="set-save" class="btn btn-primary">{save}</button>
-               <button id="set-test" class="btn" title="{test_title}">{test_assistant}</button>
                <button id="set-reset" class="btn">{reset}</button>
                <span id="set-status" class="conn-status"></span>
              </div>
@@ -627,7 +637,29 @@ fn wire_settings() {
     // Icons (phase 2, increment 2.3): change bubbles from the checkboxes to the group;
     // rebuild icons_off from all boxes, persist and apply live.
     if let Some(group) = document().get_element_by_id("icons-group") {
-        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+        let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
+            // „Alle“-Checkbox (increment 2.5): erst alle Einzel-Boxen auf ihren Zustand setzen.
+            if let Some(t) = e.target() {
+                let id = js_sys::Reflect::get(&t, &wasm_bindgen::JsValue::from_str("id"))
+                    .ok()
+                    .and_then(|v| v.as_string())
+                    .unwrap_or_default();
+                if id == "icon-all" {
+                    let checked = js_sys::Reflect::get(&t, &wasm_bindgen::JsValue::from_str("checked"))
+                        .ok()
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(false);
+                    for key in appearance::ICON_KEYS {
+                        if let Some(el) = document().get_element_by_id(&format!("icon-{key}")) {
+                            let _ = js_sys::Reflect::set(
+                                &el,
+                                &wasm_bindgen::JsValue::from_str("checked"),
+                                &wasm_bindgen::JsValue::from_bool(checked),
+                            );
+                        }
+                    }
+                }
+            }
             let mut off: Vec<&str> = Vec::new();
             for key in appearance::ICON_KEYS {
                 if let Some(el) = document().get_element_by_id(&format!("icon-{key}")) {
@@ -640,6 +672,20 @@ fn wire_settings() {
                     }
                 }
             }
+            // „Alle“-Box nachführen: checked wenn nichts aus, indeterminate bei Teilauswahl.
+            if let Some(all) = document().get_element_by_id("icon-all") {
+                let n_off = off.len();
+                let _ = js_sys::Reflect::set(
+                    &all,
+                    &wasm_bindgen::JsValue::from_str("checked"),
+                    &wasm_bindgen::JsValue::from_bool(n_off == 0),
+                );
+                let _ = js_sys::Reflect::set(
+                    &all,
+                    &wasm_bindgen::JsValue::from_str("indeterminate"),
+                    &wasm_bindgen::JsValue::from_bool(n_off > 0 && n_off < appearance::ICON_KEYS.len()),
+                );
+            }
             let mut s = appearance::web::load();
             s.icons_off = off.join(",");
             appearance::web::save(&s);
@@ -647,5 +693,19 @@ fn wire_settings() {
         }) as Box<dyn FnMut(_)>);
         group.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
+        // Initialzustand der „Alle“-Box (indeterminate bei Teilauswahl).
+        if let Some(all) = document().get_element_by_id("icon-all") {
+            let n_off = appearance::web::load().icons_off.split(',').filter(|k| !k.is_empty()).count();
+            let _ = js_sys::Reflect::set(
+                &all,
+                &wasm_bindgen::JsValue::from_str("checked"),
+                &wasm_bindgen::JsValue::from_bool(n_off == 0),
+            );
+            let _ = js_sys::Reflect::set(
+                &all,
+                &wasm_bindgen::JsValue::from_str("indeterminate"),
+                &wasm_bindgen::JsValue::from_bool(n_off > 0 && n_off < appearance::ICON_KEYS.len()),
+            );
+        }
     }
 }

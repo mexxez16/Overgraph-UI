@@ -27,7 +27,7 @@ pub const GLYPHS: &[Glyph] = &[
     Glyph { key: "io", body: "<path d='M8 20 V6 M4 10 L8 6 L12 10'/><path d='M16 4 V18 M12 14 L16 18 L20 14'/>" },
     Glyph { key: "library", body: "<path d='M12 6 C10 4 6 4 4 6 V19 C6 17 10 17 12 19 C14 17 18 17 20 19 V6 C18 4 14 4 12 6 Z'/><path d='M12 6 V19'/>" },
     Glyph { key: "dbs", body: "<ellipse cx='12' cy='6' rx='7' ry='3'/><path d='M5 6 V18 C5 19.7 8.1 21 12 21 C15.9 21 19 19.7 19 18 V6'/><path d='M5 12 C5 13.7 8.1 15 12 15 C15.9 15 19 13.7 19 12'/>" },
-    Glyph { key: "settings", body: "<circle cx='12' cy='12' r='3.5'/><path d='M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22 M4.9 4.9 L7 7 M17 17 L19.1 19.1 M19.1 4.9 L17 7 M7 17 L4.9 19.1'/>" },
+    Glyph { key: "settings", body: "<circle cx='12' cy='12' r='6.5'/><circle cx='12' cy='12' r='2.5'/><path d='M12 2.5 V6 M12 18 V21.5 M2.5 12 H6 M18 12 H21.5 M5.3 5.3 L7.8 7.8 M16.2 16.2 L18.7 18.7 M18.7 5.3 L16.2 7.8 M7.8 16.2 L5.3 18.7' stroke-width='4.5'/>" },
     Glyph { key: "appearance", body: "<circle cx='12' cy='12' r='8.5'/><circle cx='8' cy='10' r='1.4' fill='black' stroke='none'/><circle cx='12' cy='7.5' r='1.4' fill='black' stroke='none'/><circle cx='16' cy='10' r='1.4' fill='black' stroke='none'/>" },
     Glyph { key: "theme", body: "<path d='M15 3 A9 9 0 1 0 21 15 A7 7 0 0 1 15 3 Z'/>" },
     Glyph { key: "assistant", body: "<path d='M4 5 H20 V15 H12 L8 19 V15 H4 Z'/>" },
@@ -38,6 +38,7 @@ pub const GLYPHS: &[Glyph] = &[
     Glyph { key: "chain", body: "<rect x='2.5' y='9' width='10' height='6' rx='3'/><rect x='11.5' y='9' width='10' height='6' rx='3'/>" },
     Glyph { key: "analyse", body: "<path d='M10 3 H14 M11 3 V9 L6 20 H18 L13 9 V3'/><path d='M8.5 15 H15.5'/>" },
     Glyph { key: "edit", body: "<path d='M4 20 L5.5 14.5 L16 4 L20 8 L9.5 18.5 Z'/><path d='M14 6 L18 10'/>" },
+    Glyph { key: "fullscreen", body: "<path d='M4 9 V4 H9 M15 4 H20 V9 M20 15 V20 H15 M9 20 H4 V15'/>" },
 ];
 
 /// Selector targets per icon key — the ::before of each selector carries the icon.
@@ -53,7 +54,7 @@ pub const TARGETS: &[(&str, &[&str])] = &[
     ("settings", &[".sidebar-item[data-page=\"settings\"]"]),
     ("appearance", &[".sidebar-item[data-page=\"appearance\"]"]),
     ("theme", &["#theme-toggle"]),
-    ("assistant", &["#assistant-toggle"]),
+    ("assistant", &["#assistant-toggle", "#sidebar-assistant"]),
     ("connect", &["#db-connect.btn-connect"]),
     ("disconnect", &["#db-connect.btn-disconnect"]),
     ("view", &[".tb-group-chip[data-tb-group=\"ansicht\"]"]),
@@ -61,6 +62,7 @@ pub const TARGETS: &[(&str, &[&str])] = &[
     ("chain", &[".tb-group-chip[data-tb-group=\"kette\"]"]),
     ("analyse", &[".tb-group-chip[data-tb-group=\"analyse\"]"]),
     ("edit", &[".tb-group-chip[data-tb-group=\"bearbeiten\"]"]),
+    ("fullscreen", &["#fs-toggle"]),
 ];
 
 /// Full SVG document for one glyph: thick round strokes, black (masks use alpha only).
@@ -136,7 +138,7 @@ pub fn mode_css(mode: &str) -> String {
     // Shared boxes per group.
     let groups: [(&str, &str, &str); 3] = [
         (".sidebar-item", "1.25rem", ".35rem"),
-        ("#theme-toggle,#assistant-toggle,#db-connect", "1.25rem", ".35rem"),
+                ("#theme-toggle,#assistant-toggle,#db-connect", "1.25rem", ".35rem"),
         (".tb-group-chip", "1.1rem", ".3rem"),
     ];
     for (sel, size, gap) in groups {

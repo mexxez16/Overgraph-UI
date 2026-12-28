@@ -42,6 +42,7 @@ pub fn is_valid_theme(id: &str) -> bool {
 pub const ICON_KEYS: &[&str] = &[
     "query", "schema", "analysis", "io", "library", "dbs", "settings", "appearance",
     "theme", "assistant", "connect", "disconnect", "view", "show", "chain", "analyse", "edit",
+    "fullscreen",
 ];
 
 /// Sanitized comma-separated list of disabled icon keys: unknown/empty entries dropped,

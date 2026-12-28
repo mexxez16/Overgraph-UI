@@ -36,6 +36,9 @@ pub fn render(panel: &web_sys::Element) {
                    <button class="btn tb-group-chip active" data-tb-group="kette">{t_g_chain}</button>
                    <button class="btn tb-group-chip active" data-tb-group="analyse">{t_g_analysis}</button>
                    <button class="btn tb-group-chip active" data-tb-group="bearbeiten">{t_g_edit}</button>
+                   <!-- Increment 2.5: zweiter Toolbar-Schalter in der Groups-Zeile (auffindbarer);
+                        bleibt mit dem VIEW-Zeilen-Schalter synchron (set_toolbar_hidden). -->
+                   <button id="toolbar-toggle-groups" class="btn tb-all" title="{t_tb_toggle_title}">{t_tb_off}</button>
                    <!-- Mode + Fullscreen: one unit on the right of the group row, no group of its own (F6) -->
                    <div class="tb-core" id="tb-core">
                      <button id="dim-toggle" class="btn btn-mode" title="{t_dim_title}">3D</button>
@@ -2899,33 +2902,25 @@ pub fn wire() {
         cb.forget();
     }
 
-    // Show/hide the Graph Canvas toolbar (point 5: can be disabled in fullscreen)
-    if let Some(btn) = doc.get_element_by_id("toolbar-toggle") {
-        let btn2 = btn.clone();
-        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
-            if let Some(area) = el("graph-area") {
-                let cl = area.class_list();
-                let hidden = !cl.contains("toolbar-hidden");
-                if hidden { cl.add_1("toolbar-hidden").ok(); } else { cl.remove_1("toolbar-hidden").ok(); }
-                btn2.set_text_content(Some(&(if hidden { tr("Toolbar on") } else { tr("Toolbar off") })));
-                // Without the Toolbar its height is additionally available as Canvas height
-                apply_graph_height_limit();
-            }
-        }) as Box<dyn FnMut(_)>);
-        btn.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
-        cb.forget();
+    // Show/hide the Graph Canvas toolbar (point 5; increment 2.5: second toggle in the
+    // Groups row, both buttons stay in sync; toolbar-show remains the rescue when hidden).
+    for id in ["toolbar-toggle", "toolbar-toggle-groups"] {
+        if let Some(btn) = doc.get_element_by_id(id) {
+            let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+                let hidden = el("graph-area")
+                    .map(|a| !a.class_list().contains("toolbar-hidden"))
+                    .unwrap_or(false);
+                set_toolbar_hidden(hidden);
+            }) as Box<dyn FnMut(_)>);
+            btn.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
+            cb.forget();
+        }
     }
-    // Show the Toolbar again: the toggle itself sits IN the Toolbar and was no longer
+    // Show the Toolbar again: the toggles sit IN the Toolbar and are no longer
     // reachable with the Toolbar hidden (especially in fullscreen) (Round 25).
     if let Some(btn) = doc.get_element_by_id("toolbar-show") {
         let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
-            if let Some(area) = el("graph-area") {
-                area.class_list().remove_1("toolbar-hidden").ok();
-                if let Some(t) = el("toolbar-toggle") {
-                    t.set_text_content(Some(&tr("Toolbar off")));
-                }
-                apply_graph_height_limit();
-            }
+            set_toolbar_hidden(false);
         }) as Box<dyn FnMut(_)>);
         btn.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
@@ -3237,5 +3232,26 @@ pub fn wire() {
         if let Some(t) = el("results-toggle") {
             t.set_text_content(Some("Results ▾"));
         }
+    }
+}
+
+/// Set the Graph toolbar hidden/shown and sync BOTH toggle buttons
+/// (phase 2, increment 2.5: VIEW row + Groups row). toolbar-show uses this with false.
+fn set_toolbar_hidden(hidden: bool) {
+    if let Some(area) = el("graph-area") {
+        let cl = area.class_list();
+        if hidden {
+            cl.add_1("toolbar-hidden").ok();
+        } else {
+            cl.remove_1("toolbar-hidden").ok();
+        }
+        let label = if hidden { crate::i18n::t("Toolbar on") } else { crate::i18n::t("Toolbar off") };
+        for id in ["toolbar-toggle", "toolbar-toggle-groups"] {
+            if let Some(t) = el(id) {
+                t.set_text_content(Some(&label));
+            }
+        }
+        // Without the toolbar its height is additionally available as canvas height.
+        apply_graph_height_limit();
     }
 }

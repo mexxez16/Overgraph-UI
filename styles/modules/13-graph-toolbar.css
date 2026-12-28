@@ -46,9 +46,10 @@
   word-break: break-all;
 }
 
-/* Aktiver Toolbar-Toggle (z. B. Nur Kanten) */
+/* Aktiver Toolbar-Toggle (z. B. Nur Kanten) — increment 2.5: klar grün wie im Mockup
+   (vorher yuzu); die Tinte kommt aus 16-accent-ink.css (.btn.active im :is-Block). */
 .btn.active {
-  background: var(--color-accent-yuzu);
+  background: var(--color-accent-matcha);
   box-shadow: var(--shadow-brutal);
 }
 

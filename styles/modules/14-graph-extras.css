@@ -337,7 +337,9 @@
 
 #fs-toggle {
   background: var(--color-accent-yuzu);
-  box-shadow: 3px 3px 0 var(--color-ink);
+  /* Increment 2.5: war var(--color-ink) — dieses Token existiert nicht, die Deklaration
+     wurde verworfen (kein Schatten in 2D). Jetzt der gemeinsame Brutalismus-Schatten. */
+  box-shadow: var(--shadow-brutal);
   font-weight: 700;
 }
 

@@ -27,6 +27,51 @@
   min-height: 1.6rem;
 }
 
+/* --- Increment 2.5: Header-Connection einheitlich (db-tab, Connect/Disconnect, Status) --- */
+#db-tabs .db-tab,
+#db-connect,
+#conn-status {
+  min-height: 1.75rem;
+  padding: 0.3rem 0.6rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* --- Increment 2.5: Groups-Zeile als geschlossene Einheit --- */
+.tb-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-base);
+  padding: 0.25rem 0.45rem;
+  box-shadow: var(--shadow-brutal);
+}
+
+/* --- Increment 2.5: tb-group als klarer Panel mit fester Label-Spalte links --- */
+.tb-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.3rem;
+  border: var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+  padding: 0.25rem 0.45rem;
+}
+
+.tb-group::before {
+  /* Feste Label-Spalte links, aber kompakt (4.5rem) mit Ellipsis, damit die Toolbar
+     nicht unnötig wächst und die Canvas-Geometrie stabil bleibt. */
+  flex: 0 1 4.5rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* --- Increment 2.3: pro-Icon-Toggles aus Settings ---
    apply() (appearance.rs) setzt icon-off-<key>-Klassen aufs <html>; diese Regeln
    unterdrücken den ::before-Inhalt. Spezifität (html + Klasse + Attribut-Selektor)
@@ -49,3 +94,4 @@ html.icon-off-show .tb-group-chip[data-tb-group="zeigen"]::before   { content: n
 html.icon-off-chain .tb-group-chip[data-tb-group="kette"]::before   { content: none; }
 html.icon-off-analyse .tb-group-chip[data-tb-group="analyse"]::before { content: none; }
 html.icon-off-edit .tb-group-chip[data-tb-group="bearbeiten"]::before { content: none; }
+html.icon-off-fullscreen #fs-toggle::before { content: none; }
