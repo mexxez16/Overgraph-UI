@@ -50,8 +50,13 @@
   box-shadow: var(--shadow-brutal);
 }
 
-/* --- Increment 2.5: tb-group als klarer Panel mit fester Label-Spalte links --- */
+/* --- Increment 3.3: Label als feste, fette Spalte links; Buttons fließen RECHTS davon.
+   Das Label (::before) ist absolut positioniert und die Spalte per padding-left reserviert.
+   Damit beginnen umbrechende Button-Zeilen rechts der Label-Spalte (unter den Buttons der
+   ersten Zeile) — vorher startete die zweite Zeile am Panel-Rand UNTER dem Label
+   (User-Review: "Axes unter View anstatt unter − 167% +"). */
 .tb-group {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -59,17 +64,36 @@
   border: var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface-elevated);
-  padding: 0.25rem 0.45rem;
+  padding: 0.25rem 0.45rem 0.25rem 5.4rem;
 }
 
 .tb-group::before {
-  /* Feste Label-Spalte links, aber kompakt (4.5rem) mit Ellipsis, damit die Toolbar
-     nicht unnötig wächst und die Canvas-Geometrie stabil bleibt. */
-  flex: 0 1 4.5rem;
-  min-width: 0;
+  position: absolute;
+  left: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4.5rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* fetter und volle Deckkraft (User-Review: "etwas fetterer Schrift"; opacity 0.8 aus
+     14-graph-extras.css wird hier überschrieben) */
+  font-weight: 700;
+  opacity: 1;
+}
+
+/* Schmale Viewports (Phone): Label wieder als eigene Zeile über den Buttons.
+   Tablet/Desktop (ab 641px) behalten die feste Label-Spalte. */
+@media (max-width: 640px) {
+  .tb-group {
+    padding-left: 0.45rem;
+  }
+  .tb-group::before {
+    position: static;
+    transform: none;
+    flex: 0 0 100%;
+    width: auto;
+  }
 }
 
 /* --- Increment 2.3: pro-Icon-Toggles aus Settings ---

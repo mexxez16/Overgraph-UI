@@ -277,7 +277,9 @@
   padding-bottom: 0.25rem;
   margin-bottom: 0.25rem;
   border-bottom: 2px dashed var(--color-ink);
-  flex-basis: 100%;
+  /* Increment 3.3: flex:none statt flex-basis:100% — die Toolbar ist seit 3.3 eine
+     Column-Flexcontainer, dort waere flex-basis die HOEHE (100% = ganze Toolbar). */
+  flex: none;
 }
 
 .tb-groups-label {
@@ -349,7 +351,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
-  flex-basis: 100%;
+  /* Increment 3.3: flex:none statt flex-basis:100% (Column-Toolbar, siehe .tb-groups) */
+  flex: none;
 }
 
 /* Hiding a group hides the whole panel; the per-element rule stays as a fallback for

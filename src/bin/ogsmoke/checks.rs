@@ -228,6 +228,7 @@ pub fn run(h: &mut Harness, connect: &str) {
     space_theme(h);
     theme_toggle_zyklus(h);
     dark_kontrast_audit(h);
+    toolbar_layout(h);
     icon_toggles(h);
     icon_style_mode(h);
     zoom_und_layout(h);
@@ -3828,6 +3829,39 @@ fn dark_kontrast_audit(h: &mut Harness) {
     );
     kontrast_setzen(h, "normal");
     theme_setzen(h, "dark");
+}
+
+/// Increment 3.3: Toolbar-Layout — jede .tb-group auf eigener Zeile (niemals nebeneinander),
+/// Label fett (font-weight >= 700) und alle Buttons RECHTS der Label-Spalte (auch umbrechende
+/// Zeilen; vorher startete die zweite Zeile unter dem Label).
+fn toolbar_layout(h: &mut Harness) {
+    graph_in_den_vordergrund(h);
+    let messung = h.eval(r#"(() => {
+      const groups = Array.from(document.querySelectorAll('#graph-toolbar .tb-group'));
+      const sicht = groups.filter(g => g.getClientRects().length);
+      if (sicht.length < 2) return { ok: false, grund: 'zu wenige sichtbare Gruppen: ' + sicht.length };
+      let untereinander = true;
+      for (let i = 1; i < sicht.length; i++) {
+        if (sicht[i].getBoundingClientRect().top < sicht[i-1].getBoundingClientRect().bottom - 1) untereinander = false;
+      }
+      let fett = true, rechts = true, detail = '';
+      for (const g of sicht) {
+        const cs = getComputedStyle(g, '::before');
+        if (parseInt(cs.fontWeight) < 700) fett = false;
+        const gl = g.getBoundingClientRect();
+        const labelRechts = gl.left + parseFloat(cs.left || '0') + parseFloat(cs.width || '0');
+        for (const b of g.querySelectorAll('.btn, .db-url, .conn-status')) {
+          if (!b.getClientRects().length) continue;
+          if (b.getBoundingClientRect().left < labelRechts - 1) { rechts = false; detail = b.id || b.className; }
+        }
+      }
+      return { ok: untereinander && fett && rechts, untereinander, fett, rechts, detail, n: sicht.length };
+    })()"#);
+    h.check(
+        messung["ok"].as_bool().unwrap_or(false),
+        "toolbar: groups stacked vertically, label bold, buttons right of the label column",
+        &format!("{:?}", messung),
+    );
 }
 
 /// Das vordefinierte Theme "Space" (dark-space): über das Settings-Select live wählbar,
