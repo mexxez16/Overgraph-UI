@@ -187,12 +187,24 @@ const JS_PATH: &str = r#"(async () => {
   const from = document.querySelector('[data-popup-action="path-from"]');
   if (from) { from.click(); await wait(300); }
   const startBadge = txt('badge-path');
-  document.getElementById('graph-search').value = 'rings';
-  document.getElementById('graph-search').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  await wait(800);
-  const to = document.querySelector('[data-popup-action="path-to"]');
-  if (to) { to.click(); await wait(800); }
-  return { startBadge, pathBadge: txt('badge-path'), pathStatus: txt('run-status') };
+  const search = document.getElementById('graph-search');
+  search.value = 'rings';
+  // Enter cycles through the hits (toolbar review fix #2: Enter only, first Enter takes the
+  // first hit). The first hit can be the start node itself or a node without a connection,
+  // so cycle until a chain computes (success status names the arrow "from → to") — the way
+  // a user would search for a connected target.
+  let pathBadge = startBadge;
+  let pathStatus = '';
+  for (let attempt = 0; attempt < 30; attempt++) {
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await wait(500);
+    const to = document.querySelector('[data-popup-action="path-to"]');
+    if (to) { to.click(); await wait(500); }
+    pathStatus = txt('run-status');
+    pathBadge = txt('badge-path');
+    if (pathStatus.includes('→')) break;
+  }
+  return { startBadge, pathBadge, pathStatus };
 })()"#;
 
 const JS_FOCUS_OFF: &str = r#"(async () => {
@@ -1849,6 +1861,31 @@ fn batch4a(h: &mut Harness) {
     );
     h.eval(
         r#"(() => { const i = document.getElementById('graph-search'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()"#,
+    );
+    // Toolbar review fix #2: typing must not jump the canvas — only Enter searches.
+    // (Before, every keydown searched the stale pre-update value and yanked the canvas.)
+    let typed = h.eval(
+        r#"(async () => {
+          const inp = document.getElementById('graph-search');
+          const before = document.getElementById('run-status').textContent.trim();
+          inp.value = 'abstract';
+          inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+          await new Promise((r) => setTimeout(r, 400));
+          const afterKey = document.getElementById('run-status').textContent.trim();
+          inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+          await new Promise((r) => setTimeout(r, 600));
+          return { before, afterKey, afterEnter: document.getElementById('run-status').textContent.trim() };
+        })()"#,
+    );
+    h.check(
+        s(&typed, "afterKey") == s(&typed, "before") && s(&typed, "afterEnter").contains("Hit 1/"),
+        "typing does not jump, Enter takes the first hit (toolbar review #2)",
+        &format!(
+            "key: \"{}\" -> \"{}\", Enter: \"{}\"",
+            s(&typed, "before"),
+            s(&typed, "afterKey"),
+            s(&typed, "afterEnter")
+        ),
     );
     let toggles = h.eval(
         r#"(() => ({
