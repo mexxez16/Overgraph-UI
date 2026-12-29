@@ -21,8 +21,15 @@ pub fn gql_str(s: &str) -> String {
 
 /// Property map for CREATE: `elementKey: 'k', name: 'v', n: 42`.
 /// `raw` = false -> string literal; raw = true -> value taken over 1:1 (number/bool).
+/// The elementKey is mirrored as a `key` property (project convention, cf. the mathua
+/// import): the sidecar node JSON does not carry elementKey itself, and the graph loader
+/// reads node keys from props.key — without the mirror UI-created nodes would be
+/// key-less in the graph (search, popups, delete/undo identity).
 pub fn props_map(props: &[(String, String, bool)], key: &str) -> String {
     let mut parts: Vec<String> = vec![format!("elementKey: {}", gql_str(key))];
+    if !key.is_empty() && !props.iter().any(|(k, _, _)| k == "key") {
+        parts.push(format!("key: {}", gql_str(key)));
+    }
     for (k, v, raw) in props {
         let val = if *raw { v.clone() } else { gql_str(v) };
         parts.push(format!("{k}: {val}"));
@@ -109,13 +116,52 @@ pub fn edge_props_map(props: &[(String, String, bool)]) -> String {
     }
 }
 
-/// Create an Edge (endpoints by internal ID). Edges have no elementKey — identity via id(r).
-pub fn create_edge_gql(from_id: u64, to_id: u64, label: &str, props: &[(String, String, bool)], _key: &str) -> String {
+/// Endpoint reference for edge creation: internal id (valid while the node exists) or
+/// label+elementKey (stable across re-creates — required for undo/redo chains, because a
+/// re-created node gets a new internal id). The engine enforces elementKey uniqueness per
+/// (label, key) only, so a labeled key match is unambiguous while a label-less one is not.
+#[derive(Clone, Debug, PartialEq)]
+pub enum EndRef {
+    Id(u64),
+    Key { label: String, key: String },
+}
+
+fn endpoint_match(var: &str, end: &EndRef) -> String {
+    match end {
+        EndRef::Id(id) => format!("MATCH ({var}) WHERE id({var}) = {id}"),
+        EndRef::Key { label, key } => format!(
+            "MATCH ({var}:{}) WHERE elementKey({var}) = {}",
+            sanitize_label(label),
+            gql_str(key)
+        ),
+    }
+}
+
+/// Create an Edge with flexible endpoint refs. A non-empty `key` is written as the
+/// `_ogui_key` property (unless already present in props) — edges have no elementKey in
+/// this engine, so this property is their stable identity for undo/redo chains.
+pub fn create_edge_gql_ref(from: &EndRef, to: &EndRef, label: &str, props: &[(String, String, bool)], key: &str) -> String {
+    let mut props = props.to_vec();
+    if !key.is_empty() && !props.iter().any(|(k, _, _)| k == "_ogui_key") {
+        props.push(("_ogui_key".into(), key.to_string(), false));
+    }
     format!(
-        "MATCH (a) WHERE id(a) = {from_id} MATCH (b) WHERE id(b) = {to_id} CREATE (a)-[r:{} {}]->(b) RETURN id(r)",
+        "{} {} CREATE (a)-[r:{} {}]->(b) RETURN id(r)",
+        endpoint_match("a", from),
+        endpoint_match("b", to),
         sanitize_label(label),
-        edge_props_map(props)
+        edge_props_map(&props)
     )
+}
+
+/// Create an Edge (endpoints by internal ID).
+pub fn create_edge_gql(from_id: u64, to_id: u64, label: &str, props: &[(String, String, bool)], key: &str) -> String {
+    create_edge_gql_ref(&EndRef::Id(from_id), &EndRef::Id(to_id), label, props, key)
+}
+
+/// Delete an Edge by its `_ogui_key` property (stable across re-creates).
+pub fn delete_edge_by_ogui_key_gql(key: &str) -> String {
+    format!("MATCH ()-[r]->() WHERE r._ogui_key = {} DELETE r", gql_str(key))
 }
 
 /// Sanitize a label/type for GQL — mirrored from the engine lexer (is_ident_start = '_' or ASCII-alpha).
@@ -205,8 +251,12 @@ impl EditOp {
         match self {
             EditOp::CreateNode { .. } | EditOp::CreateEdge { .. } => Vec::new(),
             EditOp::DeleteNode { snap } => {
-                // Re-create of the node + its (by DETACH DELETE removed) Edges (F4/F10)
-                let mut props: Vec<(String, String, bool)> =
+                // Re-create of the node + its (by DETACH DELETE removed) Edges (F4/F10).
+                // The re-created node gets a NEW internal id — incident edges must reference
+                // it by label+elementKey (stable), the untouched neighbour by its id.
+                // (Review fix: previously id-based for both endpoints — the restored edges
+                // matched the stale id, found nothing and were silently lost.)
+                let props: Vec<(String, String, bool)> =
                     snap.props.iter().filter(|(k, _, _)| k != "elementKey").cloned().collect();
                 let key = if !snap.key.is_empty() {
                     snap.key.clone()
@@ -217,10 +267,15 @@ impl EditOp {
                         .map(|(_, v, _)| v.clone())
                         .unwrap_or_else(|| format!("restored-{}", snap.id))
                 };
-                props.push(("elementKey".into(), key.clone(), false));
+                let self_ref = match snap.labels.first() {
+                    Some(l) if !key.is_empty() => EndRef::Key { label: l.clone(), key: key.clone() },
+                    _ => EndRef::Id(snap.id),
+                };
                 let mut out = vec![create_node_gql(&snap.labels, &props, &key)];
                 for e in &snap.edges {
-                    out.push(create_edge_gql(e.from, e.to, &e.label, &e.props, &e.key));
+                    let from = if e.from == snap.id { self_ref.clone() } else { EndRef::Id(e.from) };
+                    let to = if e.to == snap.id { self_ref.clone() } else { EndRef::Id(e.to) };
+                    out.push(create_edge_gql_ref(&from, &to, &e.label, &e.props, &e.key));
                 }
                 out
             }
@@ -244,11 +299,37 @@ impl EditOp {
             }
         }
     }
+
+    /// Statements that re-apply this op LATER (stored as the redo side of an undo entry).
+    /// Unlike `statements()` they must still be valid after an undo re-created the
+    /// affected entities with new internal ids — hence label+key based where a stable
+    /// identity exists, id-based otherwise. (Review fix: previously the redo side was a
+    /// plain copy of `statements()` — after an undo/redo cycle the ids were stale and the
+    /// redo silently matched nothing.)
+    pub fn redo_statements(&self) -> Vec<String> {
+        match self {
+            EditOp::DeleteNode { snap } => match snap.labels.first() {
+                Some(l) if !snap.key.is_empty() => vec![delete_node_by_key_gql(l, &snap.key)],
+                _ => self.statements(),
+            },
+            EditOp::DeleteEdge { snap } => match snap.props.iter().find(|(k, _, _)| k == "_ogui_key") {
+                Some((_, v, _)) => vec![delete_edge_by_ogui_key_gql(v)],
+                None => self.statements(),
+            },
+            _ => self.statements(),
+        }
+    }
 }
 
-/// Delete a Node by elementKey (more undo-safe than id, since the id is newly assigned after a re-create).
-pub fn delete_node_by_key_gql(key: &str) -> String {
-    format!("MATCH (n) WHERE elementKey(n) = {} DETACH DELETE n", gql_str(key))
+/// Delete a Node by label+elementKey (more undo-safe than id, since the id is newly
+/// assigned after a re-create). The label is required: the engine enforces elementKey
+/// uniqueness per (label, key) only, so a label-less key match can hit several nodes.
+pub fn delete_node_by_key_gql(label: &str, key: &str) -> String {
+    format!(
+        "MATCH (n:{}) WHERE elementKey(n) = {} DETACH DELETE n",
+        sanitize_label(label),
+        gql_str(key)
+    )
 }
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
@@ -316,7 +397,7 @@ mod tests {
         assert!(!is_valid_prop_key("my key"));
         assert!(!is_valid_prop_key("2x"));
         let g = create_node_gql(&["Person".into()], &[("name".into(), "O'Neil".into(), false), ("age".into(), "42".into(), true)], "p1");
-        assert_eq!(g, "CREATE (n:Person {elementKey: 'p1', name: 'O\\'Neil', age: 42}) RETURN id(n)");
+        assert_eq!(g, "CREATE (n:Person {elementKey: 'p1', key: 'p1', name: 'O\\'Neil', age: 42}) RETURN id(n)");
         assert!(set_props_gql(7, &[("x".into(), "1".into(), true)], &["y".into()]).contains("SET n.x = 1 REMOVE n.y"));
     }
 
@@ -412,6 +493,92 @@ mod tests {
         assert_eq!(count(&engine, &format!("MATCH (x)-[r:KNOWS]->(y) WHERE id(x)={b} AND id(y)={c} RETURN count(r) AS c")), 1);
         for u in rewire.undo_statements() { exec(&engine, &u); }
         assert_eq!(count(&engine, &format!("MATCH (x)-[r:KNOWS]->(y) WHERE id(x)={a} AND id(y)={b} RETURN count(r) AS c")), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn delete_node_undo_restores_incident_edges_by_key() {
+        // Review fix #1: the re-created node gets a NEW internal id — the incident edge
+        // restore must reference it by label+elementKey, not by the stale id.
+        let (engine, dir) = open_tmp("delkey");
+        exec(&engine, &create_node_gql(&["A".into()], &[], "a"));
+        exec(&engine, &create_node_gql(&["B".into()], &[], "b"));
+        let (a, b) = (node_id(&engine, "a"), node_id(&engine, "b"));
+        exec(&engine, &create_edge_gql(a, b, "KNOWS", &[], "e-1"));
+        let eid = edge_id(&engine, "KNOWS");
+        let snap = NodeSnap {
+            id: a,
+            key: "a".into(),
+            labels: vec!["A".into()],
+            props: vec![],
+            edges: vec![EdgeSnap { id: eid, from: a, to: b, label: "KNOWS".into(), key: "e-1".into(), props: vec![] }],
+        };
+        let del = EditOp::DeleteNode { snap };
+        exec_op(&engine, &del);
+        assert_eq!(engine.node_count().unwrap(), 1);
+        assert_eq!(engine.edge_count().unwrap(), 0);
+        for u in del.undo_statements() { exec(&engine, &u); }
+        assert_eq!(engine.node_count().unwrap(), 2);
+        assert_eq!(engine.edge_count().unwrap(), 1);
+        // The restored edge must point at the RE-CREATED node (matched by key) — and the
+        // re-created node must actually have a different internal id than the original.
+        let a2 = node_id(&engine, "a");
+        assert_ne!(a2, a, "re-created node should have a new internal id");
+        assert_eq!(count(&engine, "MATCH (x:A)-[r:KNOWS]->(y:B) RETURN count(r) AS c"), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn create_undo_redo_cycle_is_stable() {
+        // Review fix #2: undo/redo chains must not depend on internal ids that change
+        // on every re-create.
+        let (engine, dir) = open_tmp("cycle");
+        let create = create_node_gql(&["Person".into()], &[], "ada");
+        exec(&engine, &create);
+        assert_eq!(engine.node_count().unwrap(), 1);
+        exec(&engine, &delete_node_by_key_gql("Person", "ada"));
+        assert_eq!(engine.node_count().unwrap(), 0);
+        exec(&engine, &create); // redo — new internal id, same key
+        assert_eq!(engine.node_count().unwrap(), 1);
+        exec(&engine, &delete_node_by_key_gql("Person", "ada")); // second undo still works
+        assert_eq!(engine.node_count().unwrap(), 0);
+        // redo_statements of a delete must be label+key based (not the stale id)
+        let snap = NodeSnap { id: 1, key: "ada".into(), labels: vec!["Person".into()], props: vec![], edges: vec![] };
+        let redo = EditOp::DeleteNode { snap }.redo_statements();
+        assert_eq!(redo.len(), 1);
+        assert!(redo[0].contains("MATCH (n:Person) WHERE elementKey(n) = 'ada' DETACH DELETE n"), "{}", redo[0]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn edge_ogui_key_cycle_is_stable() {
+        // Review fix #2 for edges: the UI key is written as _ogui_key property and serves
+        // as stable identity across re-creates.
+        let (engine, dir) = open_tmp("ekey");
+        exec(&engine, &create_node_gql(&["A".into()], &[], "a"));
+        exec(&engine, &create_node_gql(&["B".into()], &[], "b"));
+        let (a, b) = (node_id(&engine, "a"), node_id(&engine, "b"));
+        let create = create_edge_gql(a, b, "KNOWS", &[], "e-1");
+        assert!(create.contains("_ogui_key: 'e-1'"), "{}", create);
+        exec(&engine, &create);
+        assert_eq!(engine.edge_count().unwrap(), 1);
+        exec(&engine, &delete_edge_by_ogui_key_gql("e-1"));
+        assert_eq!(engine.edge_count().unwrap(), 0);
+        exec(&engine, &create); // redo — new id, same _ogui_key
+        assert_eq!(engine.edge_count().unwrap(), 1);
+        exec(&engine, &delete_edge_by_ogui_key_gql("e-1")); // second undo still works
+        assert_eq!(engine.edge_count().unwrap(), 0);
+        // redo_statements of an edge delete uses the _ogui_key when present
+        let snap = EdgeSnap {
+            id: 7,
+            from: a,
+            to: b,
+            label: "KNOWS".into(),
+            key: String::new(),
+            props: vec![("_ogui_key".into(), "e-1".into(), false)],
+        };
+        let redo = EditOp::DeleteEdge { snap }.redo_statements();
+        assert!(redo[0].contains("r._ogui_key = 'e-1'"), "{}", redo[0]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

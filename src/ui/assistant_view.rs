@@ -1286,7 +1286,7 @@ fn exec_ui(name: &str, a: &Json) -> Result<String, String> {
                 .unwrap_or_default();
             let limit = int_arg(a, "limit").unwrap_or(20).clamp(1, 50) as usize;
             let g = canvas::graph_snapshot().ok_or("no graph loaded")?;
-            let hits = crate::view::graph2d::match_chains(&g, &types, limit);
+            let hits = crate::view::graph2d::match_chains(&g, &types, limit, "out");
             if let Some((nodes, edges)) = hits.first() {
                 canvas::set_chain_path(nodes.clone(), edges.clone());
                 canvas::set_chain(true);

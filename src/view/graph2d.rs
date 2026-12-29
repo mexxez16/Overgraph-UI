@@ -593,7 +593,7 @@ pub fn nodes_in_rect(g: &Graph, x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<u64> 
 /// Pattern search for chains (Round 34): all paths whose edge types match the sequence `types`
 /// (order and case-insensitive). Breadth-first search per starting edge so that the
 /// search does not explode on dense graphs: `limit` caps the number of hits.
-pub fn match_chains(g: &Graph, types: &[String], limit: usize) -> Vec<(Vec<u64>, Vec<usize>)> {
+pub fn match_chains(g: &Graph, types: &[String], limit: usize, direction: &str) -> Vec<(Vec<u64>, Vec<usize>)> {
     let mut out: Vec<(Vec<u64>, Vec<usize>)> = Vec::new();
     if types.is_empty() || limit == 0 {
         return out;
@@ -617,7 +617,14 @@ pub fn match_chains(g: &Graph, types: &[String], limit: usize) -> Vec<(Vec<u64>,
         .collect();
     for &start in &by_label[0] {
         let Some(first) = g.edges.get(start) else { continue };
-        let nodes = vec![first.from, first.to];
+        // Toolbar review: direction filter — "in" seeds the chain at the edge target
+        // and walks backwards; "out" (default) and "both" seed at the source.
+        let (n0, n1) = if direction == "in" {
+            (first.to, first.from)
+        } else {
+            (first.from, first.to)
+        };
+        let nodes = vec![n0, n1];
         let edges = vec![start];
         let mut kandidaten = vec![(nodes, edges)];
         for label_idx in by_label.iter().skip(1) {
@@ -626,11 +633,38 @@ pub fn match_chains(g: &Graph, types: &[String], limit: usize) -> Vec<(Vec<u64>,
                 let Some(&last) = ns.last() else { continue };
                 for &ei in label_idx {
                     let Some(e) = g.edges.get(ei) else { continue };
-                    if e.from != last || ns.contains(&e.to) {
-                        continue; // follow direction, do not duplicate nodes
+                    // Toolbar review: direction filter — which orientation may be traversed.
+                    let nid = match direction {
+                        "in" => {
+                            if e.to == last {
+                                Some(e.from)
+                            } else {
+                                None
+                            }
+                        }
+                        "both" => {
+                            if e.from == last {
+                                Some(e.to)
+                            } else if e.to == last {
+                                Some(e.from)
+                            } else {
+                                None
+                            }
+                        }
+                        _ => {
+                            if e.from == last {
+                                Some(e.to)
+                            } else {
+                                None
+                            }
+                        }
+                    };
+                    let Some(nid) = nid else { continue };
+                    if ns.contains(&nid) {
+                        continue; // do not duplicate nodes
                     }
                     let mut ns2 = ns.clone();
-                    ns2.push(e.to);
+                    ns2.push(nid);
                     let mut es2 = es.clone();
                     es2.push(ei);
                     next.push((ns2, es2));
@@ -1485,13 +1519,19 @@ mod tests {
         g.edges.push(e(100, 1, 2, "X"));
         g.edges.push(e(101, 2, 3, "Y"));
         g.edges.push(e(102, 1, 4, "X"));
-        let treffer = match_chains(&g, &["x".to_string(), "y".to_string()], 10);
+        let treffer = match_chains(&g, &["x".to_string(), "y".to_string()], 10, "out");
         assert_eq!(treffer.len(), 1);
         assert_eq!(treffer[0].0, vec![1, 2, 3]);
         assert_eq!(treffer[0].1, vec![0, 1]);
         // limit applies
-        assert_eq!(match_chains(&g, &["X".into()], 1).len(), 1);
+        assert_eq!(match_chains(&g, &["X".into()], 1, "out").len(), 1);
         // empty sequence yields nothing
-        assert!(match_chains(&g, &[], 10).is_empty());
+        assert!(match_chains(&g, &[], 10, "out").is_empty());
+        // Toolbar review: direction filter — "in" walks the same edges backwards
+        let rueck = match_chains(&g, &["y".to_string(), "x".to_string()], 10, "in");
+        assert_eq!(rueck.len(), 1);
+        assert_eq!(rueck[0].0, vec![3, 2, 1]);
+        // "both" finds the chain in either orientation
+        assert_eq!(match_chains(&g, &["x".to_string(), "y".to_string()], 10, "both").len(), 1);
     }
 }

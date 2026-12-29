@@ -11,19 +11,31 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::spawn_local;
 
 thread_local! {
-    /// Undo stack: (base_url of the DB, undo statements) — F8: undo runs against the DB on which the edit happened
-    /// (address, database key, statements) — the undo of a tab is replayed against its database.
-    static UNDO: RefCell<Vec<(String, String, Vec<String>)>> = const { RefCell::new(Vec::new()) };
+    /// Undo stack: (base_url, db_key, do_gqls, reverse_gqls) — F8: undo runs against the DB
+    /// on which the edit happened. do_gqls runs when the entry is popped from THIS stack,
+    /// reverse_gqls is what the opposite stack re-applies (roles swap on every transfer).
+    static UNDO: RefCell<Vec<StackEntry>> = const { RefCell::new(Vec::new()) };
+    /// Redo stack (toolbar review): same entry shape; every new edit clears it.
+    static REDO: RefCell<Vec<StackEntry>> = const { RefCell::new(Vec::new()) };
     /// Edge mode: None | Some(None) (armed, source missing) | Some(Some(from_id))
     static EDGE_ARM: RefCell<Option<Option<u64>>> = const { RefCell::new(None) };
     static CURRENT_SNAP: RefCell<Option<Vec<(String, String, bool)>>> = const { RefCell::new(None) };
     static CURRENT_SNAP_KEY: RefCell<Option<String>> = const { RefCell::new(None) };
     /// currently edited Edge (Round 14 — for undo after DELETE)
     static CURRENT_EDGE: RefCell<Option<edit::EdgeSnap>> = const { RefCell::new(None) };
+    /// Full node snapshot of the open dialog (review fix: the dialog delete keeps the
+    /// incident edges so undo restores them — previously they were dropped).
+    static CURRENT_FULL_SNAP: RefCell<Option<edit::NodeSnap>> = const { RefCell::new(None) };
+    /// Two-stage toolbar delete (review fix #4): first click arms the current target,
+    /// a second click within 5 s on the SAME target executes. Guards against deleting a
+    /// stale selection left behind by a fruitless search.
+    static DEL_ARM: RefCell<Option<(String, f64)>> = const { RefCell::new(None) };
 }
 
 type PropList = Vec<(String, String, bool)>;
 type DialogState = (u64, Vec<String>, PropList, PropList);
+/// Undo/redo stack entry (toolbar review): (base_url, db_key, do_gqls, reverse_gqls).
+type StackEntry = (String, String, Vec<String>, Vec<String>);
 
 fn document() -> web_sys::Document {
     web_sys::window().unwrap().document().unwrap()
@@ -132,22 +144,24 @@ pub fn wire() {
             // Gate (Round 18) applies to edits too: peek, check, only then pop.
             let top = UNDO.with(|u| u.borrow().last().cloned());
             match top {
-                Some((base_url, db_key, gqls)) => {
-                    for g in &gqls {
+                Some((base_url, db_key, do_gqls, reverse_gqls)) => {
+                    for g in &do_gqls {
                         if let Err(msg) = crate::db::gql_gate::check_readonly(g) {
                             status(&msg);
                             return;
                         }
                     }
                     UNDO.with(|u| u.borrow_mut().pop());
-                    let handle = DbHandle::rw("undo", base_url, db_key);
+                    let handle = DbHandle::rw("undo", base_url.clone(), db_key.clone());
                     spawn_local(async move {
-                        for g in &gqls {
+                        for g in &do_gqls {
                             if let Err(e) = handle.query(g).await {
                                 status(&format!("{}: {e}", crate::i18n::t("Undo error")));
                                 return;
                             }
                         }
+                        // Toolbar review: a successful undo feeds the redo stack (roles swapped).
+                        REDO.with(|r| r.borrow_mut().push((base_url, db_key, reverse_gqls, do_gqls)));
                         status(&crate::i18n::t("undo executed"));
                         crate::ui::query_view::rerun();
                         crate::ui::topbar::refresh_stats();
@@ -159,6 +173,150 @@ pub fn wire() {
         btn.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
     }
+    // Toolbar review: redo — mirror of undo, feeds the undo stack back (roles swapped).
+    if let Some(btn) = document().get_element_by_id("redo-btn") {
+        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+            let top = REDO.with(|r| r.borrow().last().cloned());
+            match top {
+                Some((base_url, db_key, do_gqls, reverse_gqls)) => {
+                    for g in &do_gqls {
+                        if let Err(msg) = crate::db::gql_gate::check_readonly(g) {
+                            status(&msg);
+                            return;
+                        }
+                    }
+                    REDO.with(|r| r.borrow_mut().pop());
+                    let handle = DbHandle::rw("redo", base_url.clone(), db_key.clone());
+                    spawn_local(async move {
+                        for g in &do_gqls {
+                            if let Err(e) = handle.query(g).await {
+                                status(&format!("{}: {e}", crate::i18n::t("Redo error")));
+                                return;
+                            }
+                        }
+                        UNDO.with(|u| u.borrow_mut().push((base_url, db_key, reverse_gqls, do_gqls)));
+                        status(&crate::i18n::t("redo executed"));
+                        crate::ui::query_view::rerun();
+                        crate::ui::topbar::refresh_stats();
+                    });
+                }
+                None => status(&crate::i18n::t("nothing to redo")),
+            }
+        }) as Box<dyn FnMut(_)>);
+        btn.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
+        cb.forget();
+    }
+    // Toolbar review: delete the current selection (node or edge) directly from the toolbar.
+    if let Some(btn) = document().get_element_by_id("del-btn") {
+        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| delete_selection()) as Box<dyn FnMut(_)>);
+        btn.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
+        cb.forget();
+    }
+}
+
+/// Toolbar review: delete the current selection (node or edge) directly from the
+/// toolbar, with a two-stage confirmation: the first click arms the target and shows
+/// what would be deleted, a second click within 5 s on the same target executes.
+pub fn delete_selection() {
+    let tr = |s: &str| crate::i18n::t(s);
+    let now = js_sys::Date::now();
+    let target = if let Some((id, label, key)) = canvas::selected_node() {
+        let desc = if key.is_empty() { format!("Node {id} ({label})") } else { format!("Node {id} ({key})") };
+        Some((format!("n{id}"), desc))
+    } else if let Some((eid, lbl, from, to, _)) = canvas::selected_edge_info() {
+        Some((format!("e{eid}"), format!("Edge {eid} ({lbl}: {from} -> {to})")))
+    } else {
+        None
+    };
+    let Some((sig, desc)) = target else {
+        DEL_ARM.with(|a| *a.borrow_mut() = None);
+        status(&tr("first click a Node or an Edge in the graph"));
+        return;
+    };
+    let confirmed = DEL_ARM.with(|a| {
+        let mut arm = a.borrow_mut();
+        match &*arm {
+            Some((s, ts)) if *s == sig && now - *ts <= 5000.0 => {
+                *arm = None;
+                true
+            }
+            _ => {
+                *arm = Some((sig, now));
+                false
+            }
+        }
+    });
+    if !confirmed {
+        status(&format!("{} {} — {}", tr("Delete"), desc, tr("click again to confirm")));
+        return;
+    }
+    delete_selection_exec();
+}
+
+/// Execute the armed delete. Snaps are built from the loaded graph so undo restores
+/// props and incident edges (the dialog delete passes no edges — this does better).
+fn delete_selection_exec() {
+    let tr = |s: &str| crate::i18n::t(s);
+    if let Some((id, label, key)) = canvas::selected_node() {
+        let Some(h) = active_handle() else {
+            status(&tr("not connected"));
+            return;
+        };
+        spawn_local(async move {
+            // Fetch the true elementKey first: the sidecar node JSON does not carry it
+            // and the graph loader only sees a mirrored "key" property — without this the
+            // undo snap would lose the node's identity (review fixes #1/#3).
+            let ek = match h.query(&format!("MATCH (n) WHERE id(n) = {id} RETURN elementKey(n) AS ek")).await {
+                Ok(body) => parse_single_string(&body).unwrap_or_default(),
+                Err(_) => String::new(),
+            };
+            let Some((label_g, key_g, props, edges)) = canvas::node_delete_data(id) else {
+                status(&tr("not connected"));
+                return;
+            };
+            let key = if !ek.is_empty() { ek } else if !key_g.is_empty() { key_g } else { key };
+            let labels: Vec<String> = label_g
+                .split(',')
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect();
+            let props: PropList = props.iter().map(|(k, v)| (k.clone(), v.clone(), value_is_raw(v))).collect();
+            let edge_snaps: Vec<edit::EdgeSnap> = edges
+                .iter()
+                .map(|(eid, from, to, lbl, eprops)| edit::EdgeSnap {
+                    id: *eid,
+                    from: *from,
+                    to: *to,
+                    label: lbl.clone(),
+                    key: String::new(),
+                    props: eprops.iter().map(|(k, v)| (k.clone(), v.clone(), value_is_raw(v))).collect(),
+                })
+                .collect();
+            let snap = edit::NodeSnap {
+                id,
+                key,
+                labels: if labels.is_empty() { vec![label] } else { labels },
+                props,
+                edges: edge_snaps,
+            };
+            apply_op(EditOp::DeleteNode { snap });
+        });
+        return;
+    }
+    if let Some((eid, lbl, from, to, props)) = canvas::selected_edge_info() {
+        let plist: PropList = props.iter().map(|(k, v)| (k.clone(), v.clone(), value_is_raw(v))).collect();
+        let snap = edit::EdgeSnap {
+            id: eid,
+            from,
+            to,
+            label: lbl,
+            key: String::new(),
+            props: plist,
+        };
+        apply_op(EditOp::DeleteEdge { snap });
+        return;
+    }
+    status(&tr("first click a Node or an Edge in the graph"));
 }
 
 /// Run EditOp: statements sequentially; on partial failure push undo (F2);
@@ -178,8 +336,17 @@ fn apply_op(op: EditOp) {
         }
     }
     let undo = op.undo_statements();
+    let redo = op.redo_statements();
     let is_create = matches!(op, EditOp::CreateNode { .. } | EditOp::CreateEdge { .. });
     let is_create_node = matches!(op, EditOp::CreateNode { .. });
+    // Stable identity of a created entity (review fix #2): the F1 undo deletes by
+    // label+elementKey / _ogui_key instead of the returned id, because a redo re-creates
+    // the entity with a new internal id and an id-based undo would silently match nothing.
+    let create_id = match &op {
+        EditOp::CreateNode { labels, key, .. } => Some((true, labels.first().cloned().unwrap_or_default(), key.clone())),
+        EditOp::CreateEdge { key, .. } => Some((false, String::new(), key.clone())),
+        _ => None,
+    };
     spawn_local(async move {
         let mut applied = 0usize;
         let mut last_body = String::new();
@@ -192,7 +359,16 @@ fn apply_op(op: EditOp) {
                 Err(e) => {
                     // F2: partial failure — compensate already-applied statements via undo
                     if applied > 0 && !undo.is_empty() {
-                        UNDO.with(|u| u.borrow_mut().push((base_url.clone(), h.db_key.clone(), undo.clone())));
+                        // Toolbar review: 4-tuple entry — reverse is only what actually ran.
+                        UNDO.with(|u| {
+                            u.borrow_mut().push((
+                                base_url.clone(),
+                                h.db_key.clone(),
+                                undo.clone(),
+                                statements[..applied].to_vec(),
+                            ))
+                        });
+                        REDO.with(|r| r.borrow_mut().clear());
                         status(&format!("{} {applied} {} {e}", crate::i18n::t("error after"), crate::i18n::t("statement(s) — undo queued:")));
                         crate::ui::query_view::rerun();
                         crate::ui::topbar::refresh_stats();
@@ -203,16 +379,31 @@ fn apply_op(op: EditOp) {
                 }
             }
         }
-        // F1: Create undo from RETURN id
+        // F1: Create undo — by stable identity where available, else from RETURN id.
         let mut undos = undo;
         if is_create && undos.is_empty() {
-            if let Some(id) = parse_returned_id(&last_body) {
-                undos.push(if is_create_node { edit::delete_node_gql(id) } else { edit::delete_edge_gql(id) });
+            if let Some((is_node, label, key)) = &create_id {
+                if !key.is_empty() && (!*is_node || !label.is_empty()) {
+                    undos.push(if *is_node {
+                        edit::delete_node_by_key_gql(label, key)
+                    } else {
+                        edit::delete_edge_by_ogui_key_gql(key)
+                    });
+                }
+            }
+            if undos.is_empty() {
+                if let Some(id) = parse_returned_id(&last_body) {
+                    undos.push(if is_create_node { edit::delete_node_gql(id) } else { edit::delete_edge_gql(id) });
+                }
             }
         }
         if !undos.is_empty() {
-            UNDO.with(|u| u.borrow_mut().push((base_url, h.db_key.clone(), undos)));
+            // Toolbar review: 4-tuple entry — do_gqls = undos, reverse = redo statements
+            // (stable identity, NOT a plain copy of the forward statements).
+            UNDO.with(|u| u.borrow_mut().push((base_url, h.db_key.clone(), undos, redo)));
         }
+        // Toolbar review: every successful new edit clears the redo stack.
+        REDO.with(|r| r.borrow_mut().clear());
         status(&format!("{} ({applied} {})", crate::i18n::t("OK"), crate::i18n::t("statement(s)")));
         if let Some(d) = el("edit-dialog") {
             d.set_hidden(true);
@@ -228,6 +419,15 @@ fn parse_returned_id(body: &str) -> Option<u64> {
     let cell = j.get("rows")?.as_arr()?.first()?.as_arr()?.first()?;
     match cell {
         Json::Num(f) if *f >= 0.0 => Some(*f as u64),
+        _ => None,
+    }
+}
+
+/// First string cell of the first row (single-column scalar responses like elementKey).
+fn parse_single_string(body: &str) -> Option<String> {
+    let j = json::parse(body).ok()?;
+    match j.get("rows")?.as_arr()?.first()?.as_arr()?.first()? {
+        Json::Str(s) => Some(s.clone()),
         _ => None,
     }
 }
@@ -359,7 +559,10 @@ fn parse_incident_edges(body: &str) -> Vec<EdgeSnap> {
                 }
             }
         }
-        out.push(EdgeSnap { id: rid, from: f, to: t, label: tl, key: format!("restored-e-{rid}"), props });
+        // Stable identity: carry the original `_ogui_key` (if any) instead of inventing
+        // one — an invented key would write a new property into user data on every restore.
+        let key = props.iter().find(|(k, _, _)| k == "_ogui_key").map(|(_, v, _)| v.clone()).unwrap_or_default();
+        out.push(EdgeSnap { id: rid, from: f, to: t, label: tl, key, props });
     }
     out
 }
@@ -549,7 +752,11 @@ fn delete_node_dialog() {
         return;
     };
     let key = CURRENT_SNAP_KEY.with(|k| k.borrow().clone()).unwrap_or_default();
-    let snap = NodeSnap { id, key, labels, props: old_props, edges: Vec::new() };
+    // Review fix: keep the incident edges from the dialog snapshot so undo restores
+    // them (previously the dialog delete dropped them — same data-loss class as the
+    // toolbar delete had before the key-based restore fix).
+    let edges = CURRENT_FULL_SNAP.with(|c| c.borrow().as_ref().map(|s| s.edges.clone()).unwrap_or_default());
+    let snap = NodeSnap { id, key, labels, props: old_props, edges };
     apply_op(EditOp::DeleteNode { snap });
 }
 
@@ -689,4 +896,5 @@ fn delete_edge_dialog() {
 pub fn set_current_snap(snap: &NodeSnap) {
     CURRENT_SNAP.with(|c| *c.borrow_mut() = Some(snap.props.clone()));
     CURRENT_SNAP_KEY.with(|k| *k.borrow_mut() = Some(snap.key.clone()));
+    CURRENT_FULL_SNAP.with(|c| *c.borrow_mut() = Some(snap.clone()));
 }

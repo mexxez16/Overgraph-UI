@@ -328,8 +328,44 @@ pub fn set_chain_path(nodes: Vec<u64>, edges: Vec<usize>) {
 }
 
 /// Pattern search over edge types in the loaded graph (Round 34).
-pub fn search_chains(types: &[String], limit: usize) -> Vec<(Vec<u64>, Vec<usize>)> {
-    with_renderer(Vec::new(), |r| graph2d::match_chains(&r.graph, types, limit))
+pub fn search_chains(types: &[String], limit: usize, direction: &str) -> Vec<(Vec<u64>, Vec<usize>)> {
+    with_renderer(Vec::new(), |r| graph2d::match_chains(&r.graph, types, limit, direction))
+}
+
+/// Node data for a toolbar delete (toolbar review, EDIT group): label, key, props and
+/// incident edges — built from the loaded graph so undo restores props and edges
+/// (the dialog delete passes no edges; this does better).
+pub type NodeDeleteData = (
+    String,
+    String,
+    Vec<(String, String)>,
+    Vec<(u64, u64, u64, String, Vec<(String, String)>)>,
+);
+
+pub fn node_delete_data(id: u64) -> Option<NodeDeleteData> {
+    with_renderer(None, |r| {
+        let n = r.graph.nodes.iter().find(|n| n.id == id)?;
+        let edges = r
+            .graph
+            .edges
+            .iter()
+            .filter(|e| e.from == id || e.to == id)
+            .map(|e| (e.id, e.from, e.to, e.label.clone(), e.props.clone()))
+            .collect();
+        Some((n.label.clone(), n.key.clone(), n.props.clone(), edges))
+    })
+}
+
+/// Selected edge as (db id, label, from, to, props) — toolbar review: toolbar delete.
+/// The db id (not the array index) is what delete_edge_gql needs.
+pub type EdgeDeleteData = (u64, String, u64, u64, Vec<(String, String)>);
+
+pub fn selected_edge_info() -> Option<EdgeDeleteData> {
+    with_renderer(None, |r| {
+        let i = r.selected_edge?;
+        let e = r.graph.edges.get(i)?;
+        Some((e.id, e.label.clone(), e.from, e.to, e.props.clone()))
+    })
 }
 
 /// Rows of the chain bar: (hop number, node ID, node name, edge type to the next node).

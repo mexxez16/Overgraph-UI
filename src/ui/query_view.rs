@@ -77,6 +77,11 @@ pub fn render(panel: &web_sys::Element) {
                    <input id="edge-search" data-tb="zeigen" class="db-url tb-all" placeholder="{t_edge_search_ph}" title="{t_edge_search_title}" />
                  </div>
                  <div class="tb-group" data-group="kette" data-label="{t_g_chain}" title="{t_g_chain}">
+                   <select id="chain-dir" data-tb="kette" class="db-url tb-all" title="{t_chain_dir_title}">
+                     <option value="out">{t_dir_out}</option>
+                     <option value="in">{t_dir_in}</option>
+                     <option value="both">{t_dir_both}</option>
+                   </select>
                    <input id="chain-pattern" data-tb="kette" class="db-url tb-all" placeholder="{t_chain_ph}" title="{t_chain_pat_title}" />
                    <button id="chain-search" data-tb="kette" class="btn tb-all" title="{t_chain_search_title}">{t_chain_search}</button>
                    <select id="chain-hits" data-tb="kette" class="db-url tb-all" title="{t_chain_hits_title}" hidden></select>
@@ -110,6 +115,8 @@ pub fn render(panel: &web_sys::Element) {
                    <button id="edge-src-btn" data-tb="bearbeiten" class="btn tb-2d-only" hidden>{t_pick_src}</button>
                    <button id="edge-dst-btn" data-tb="bearbeiten" class="btn tb-2d-only" hidden>{t_pick_dst}</button>
                    <button id="undo-btn" data-tb="bearbeiten" class="btn tb-all">{t_undo}</button>
+                   <button id="redo-btn" data-tb="bearbeiten" class="btn tb-all" title="{t_redo_title}">{t_redo}</button>
+                   <button id="del-btn" data-tb="bearbeiten" class="btn tb-all" title="{t_del_title}">{t_del}</button>
                    <span id="edit-status" data-tb="bearbeiten" class="conn-status tb-all"></span>
                    <button id="gate-toggle" data-tb="bearbeiten" class="btn tb-all" title="{t_gate_title}">{t_gate_ro}</button>
                  </div>
@@ -270,6 +277,14 @@ pub fn render(panel: &web_sys::Element) {
         t_algo_quick_title = tr("Analysis quick-access: pick an algorithm (runs on the Analysis page)"),
         t_algo_quick_run = tr("Analyse →"),
         t_algo_quick_run_title = tr("Open the Analysis page and run the chosen algorithm"),
+        t_redo = tr("Redo"),
+        t_redo_title = tr("Re-apply the last undone edit"),
+        t_del = tr("Delete"),
+        t_del_title = tr("Delete the selected node or edge (with undo)"),
+        t_chain_dir_title = tr("Chain direction for the pattern search"),
+        t_dir_out = tr("Direction: out"),
+        t_dir_in = tr("Direction: in"),
+        t_dir_both = tr("Direction: both"),
         t_axes_title = tr("Show/hide axes (2D: x/y at the origin; 3D: x/y/z axes)"),
         t_axes_off = tr("Axes: off"),
         t_isolate_title = tr("Isolate: draw only the neighbourhood of the selected node (instead of dimming the rest)"),
@@ -1321,7 +1336,9 @@ fn search_chains() {
         set_status(&tr("Chains: pattern missing (e.g. PREREQUISITE > MENTIONS)"));
         return;
     }
-    let treffer = crate::view::canvas::search_chains(&types, 20);
+    // Toolbar review: direction filter for the pattern search (out/in/both).
+    let direction = doc_select_value("chain-dir");
+    let treffer = crate::view::canvas::search_chains(&types, 20, &direction);
     let anzahl = treffer.len();
     if let Some(sel) = el("chain-hits").and_then(|e| e.dyn_into::<web_sys::HtmlSelectElement>().ok()) {
         let mut html = String::new();
