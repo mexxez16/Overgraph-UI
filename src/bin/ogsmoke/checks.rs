@@ -230,6 +230,7 @@ pub fn run(h: &mut Harness, connect: &str) {
     dark_kontrast_audit(h);
     toolbar_layout(h);
     toolbar_groups_row(h);
+    toolbar_3d_themes(h);
     icon_toggles(h);
     icon_style_mode(h);
     zoom_und_layout(h);
@@ -3924,6 +3925,49 @@ fn toolbar_groups_row(h: &mut Harness) {
     );
     h.cdp.set_viewport();
     h.frames(3);
+}
+
+/// Increment 3.6: 3D-Toolbar in ALLEN predefined Themes — jede Theme hat eine eigene
+/// Palette (User-freigegeben). Geprueft wird pro Theme: (a) Textkontrast >= 4.5 in der
+/// 3D-Leiste, (b) Groups-Zeile und Gruppen-Panels haben messbar unterschiedliche
+/// Hintergruende (Stufen-Distanz >= 24 über die RGB-Kanäle). Danach 2D + dark.
+fn toolbar_3d_themes(h: &mut Harness) {
+    graph_in_den_vordergrund(h);
+    let tb_sel = "#graph-toolbar .btn, #graph-toolbar .badge, #graph-toolbar .tb-group-chip, #graph-toolbar .conn-status, #graph-toolbar .tb-groups-label";
+    let roh = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value).filter(v => v !== 'custom').join(','))()");
+    let ids: Vec<&str> = roh.split(',').filter(|s| !s.is_empty()).collect();
+    if ids.len() < 2 {
+        h.check(false, "3D themes: registry options readable from sb-theme", &roh);
+        return;
+    }
+    let im_3d = h.eval("(() => { const b = document.getElementById('dim-toggle'); const tb = document.getElementById('graph-toolbar'); if (!b || !tb) return false; if (!tb.classList.contains('graph-toolbar-3d')) b.click(); return true; })()");
+    h.frames(3);
+    let mut ok = im_3d.as_bool().unwrap_or(false);
+    let mut details = Vec::new();
+    for id in &ids {
+        theme_setzen(h, id);
+        let messung = h.eval(&min_kontrast_js(tb_sel));
+        let ratio = n(&messung, "ratio");
+        let stufen = h.eval(r#"(() => {
+          const bg = el => { const m = getComputedStyle(el).backgroundColor.match(/\d+/g); return m ? m.slice(0,3).map(Number) : null; };
+          const row = bg(document.getElementById('tb-groups'));
+          const panel = bg(document.querySelector('#graph-toolbar .tb-group'));
+          if (!row || !panel) return { ok: false, delta: -1 };
+          const delta = Math.abs(row[0]-panel[0]) + Math.abs(row[1]-panel[1]) + Math.abs(row[2]-panel[2]);
+          return { ok: delta >= 24, delta };
+        })()"#);
+        let stufen_ok = stufen["ok"].as_bool().unwrap_or(false);
+        ok = ok && ratio >= 4.5 && stufen_ok;
+        details.push(format!("{id}: kontrast={ratio} stufen-delta={}", n(&stufen, "delta")));
+    }
+    h.check(
+        ok,
+        "3D toolbar: per-theme palettes, groups row distinct from panels, contrast >= 4.5 in all themes",
+        &details.join(" | "),
+    );
+    let _ = h.eval("(() => { const b = document.getElementById('dim-toggle'); const tb = document.getElementById('graph-toolbar'); if (b && tb && tb.classList.contains('graph-toolbar-3d')) b.click(); return true; })()");
+    h.frames(2);
+    theme_setzen(h, "dark");
 }
 
 /// Increment 3.4: ALLE predefined Themes (Registry — gelesen aus den sb-theme-Optionen,

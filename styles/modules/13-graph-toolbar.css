@@ -76,14 +76,18 @@
   display: none;
 }
 
-/* 3D-Toolbar: an eigenes, themenunabhängiges Farbset.
-   Die Leiste bleibt in BEIDEN Themes ein dunkles Instrumentenbrett — deshalb dürfen hier
-   keine Theme-Tokens (--color-ink-primary/-inverse, --color-surface-*) stehen: im hellen
-   Theme wurde daraus dunkle Tinte auf dunklen Chips (gemessen 1.25:1), und die Badges
-   trugen weiße Schrift auf hellem Grund (1.12:1). */
+/* 3D-Toolbar: eigenes Farbset mit drei Stufen — Toolbar (bg, dunkel) /
+   Groups-Zeile (surface, mittel) / Gruppen-Panels (raised, hell), damit sich die
+   Zeile von den Panels abhebt (User-Review). Increment 3.6 hat JEDES Theme eine
+   eigene Palette aus seiner Farbfamilie (Blöcke direkt darunter, vom User freigegeben);
+   der Block hier ist die Light-Variante und der Fallback. Weiter gelten keine Theme-
+   Tokens (--color-*) innerhalb der 3D-Regeln: im hellen Theme wurde daraus dunkle
+   Tinte auf dunklen Chips (gemessen 1.25:1). Helle Themes behalten ein dunkles
+   Instrumentenpanel mit heller Schrift. */
 #graph-toolbar.graph-toolbar-3d {
   --tb3d-bg: #0f281e;
   --tb3d-surface: #1e4534;
+  --tb3d-raised: #2c5a42;
   --tb3d-ink: #ffffff;
   --tb3d-ink-dim: #d5ead9;
   background: var(--tb3d-bg);
@@ -91,8 +95,31 @@
   border-color: var(--tb3d-ink);
 }
 
+/* Pro-Theme-3D-Paletten (increment 3.6). Spezifitaet (1,2,0) schlaegt den Basis-Block. */
+[data-theme="dark"] #graph-toolbar.graph-toolbar-3d {
+  --tb3d-bg: #08130d; --tb3d-surface: #122a1c; --tb3d-raised: #1b3d2b;
+  --tb3d-ink: #f6f3ec; --tb3d-ink-dim: #c3ddc8;
+}
+[data-theme="dark-space"] #graph-toolbar.graph-toolbar-3d {
+  --tb3d-bg: #0d1b2a; --tb3d-surface: #16283c; --tb3d-raised: #1d3550;
+  --tb3d-ink: #e8eef4; --tb3d-ink-dim: #b8c7d9;
+}
+[data-theme="midnight"] #graph-toolbar.graph-toolbar-3d {
+  --tb3d-bg: #0a0a18; --tb3d-surface: #14142b; --tb3d-raised: #232350;
+  --tb3d-ink: #f2f0fc; --tb3d-ink-dim: #c9c4ec;
+}
+[data-theme="navy"] #graph-toolbar.graph-toolbar-3d {
+  --tb3d-bg: #081420; --tb3d-surface: #0f2033; --tb3d-raised: #1b3a57;
+  --tb3d-ink: #e8eef4; --tb3d-ink-dim: #a9c0d8;
+}
+[data-theme="classic-white"] #graph-toolbar.graph-toolbar-3d {
+  --tb3d-bg: #1a1a1a; --tb3d-surface: #2a2a2a; --tb3d-raised: #3a3a3a;
+  --tb3d-ink: #ffffff; --tb3d-ink-dim: #d0d0d0;
+}
+
 #graph-toolbar.graph-toolbar-3d .tb-group {
-  background: var(--tb3d-surface);
+  /* Dritte Stufe (3.6): Panels hell, Groups-Zeile mittel, Toolbar dunkel. */
+  background: var(--tb3d-raised);
   border-color: var(--tb3d-ink);
   box-shadow: 2px 2px 0 var(--tb3d-ink);
 }
@@ -102,6 +129,13 @@
   color: var(--tb3d-ink);
   border-color: var(--tb3d-ink);
   box-shadow: 4px 4px 0 #000000;
+}
+
+/* Buttons auf der Groups-Zeile (z.B. "Toolbar off"): dunkle Stufe, damit sie sich von
+   der Zeile (surface) abheben. #fs-toggle/#dim-toggle haben hoehere Spezifitaet und
+   behalten ihr Yuzu; Chips sind via :not ausgenommen (die bleiben transparent). */
+#graph-toolbar.graph-toolbar-3d .tb-groups .btn:not(.tb-group-chip) {
+  background: var(--tb3d-bg);
 }
 
 /* Toggled buttons (Edges only, Labels on, …) keep the yuzu accent — with dark ink on it */
@@ -138,11 +172,12 @@
   box-shadow: 2px 2px 0 var(--color-shadow-matcha);
 }
 
-/* Increment 3.3b: die Groups-Zeile traegt seit dem Panel-Redesign Theme-Tokens
+/* Increment 3.3b/3.6: die Groups-Zeile traegt seit dem Panel-Redesign Theme-Tokens
    (surface-elevated, ink-primary) — im themenunabhaengigen 3D-Instrumentenbrett
-   brauchen sie die tb3d-Farben, genau wie .tb-group. */
+   brauchen sie die tb3d-Farben, genau wie .tb-group. Seit 3.6: mittlere Stufe
+   (surface), damit sie sich von den Panels (raised) abhebt. */
 #graph-toolbar.graph-toolbar-3d .tb-groups {
-  background: var(--tb3d-bg);
+  background: var(--tb3d-surface);
   border-color: var(--tb3d-ink);
   border-bottom-color: var(--tb3d-ink);
   box-shadow: 2px 2px 0 var(--tb3d-ink);
