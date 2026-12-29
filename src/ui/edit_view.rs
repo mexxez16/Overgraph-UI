@@ -129,9 +129,17 @@ pub fn wire() {
     }
     if let Some(btn) = document().get_element_by_id("undo-btn") {
         let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
-            let top = UNDO.with(|u| u.borrow_mut().pop());
+            // Gate (Round 18) applies to edits too: peek, check, only then pop.
+            let top = UNDO.with(|u| u.borrow().last().cloned());
             match top {
                 Some((base_url, db_key, gqls)) => {
+                    for g in &gqls {
+                        if let Err(msg) = crate::db::gql_gate::check_readonly(g) {
+                            status(&msg);
+                            return;
+                        }
+                    }
+                    UNDO.with(|u| u.borrow_mut().pop());
                     let handle = DbHandle::rw("undo", base_url, db_key);
                     spawn_local(async move {
                         for g in &gqls {
@@ -162,6 +170,13 @@ fn apply_op(op: EditOp) {
     };
     let base_url = h.base_url.clone();
     let statements = op.statements();
+    // Gate (Round 18) applies to edits too — same check as the Run path (query_view).
+    for st in &statements {
+        if let Err(msg) = crate::db::gql_gate::check_readonly(st) {
+            status(&msg);
+            return;
+        }
+    }
     let undo = op.undo_statements();
     let is_create = matches!(op, EditOp::CreateNode { .. } | EditOp::CreateEdge { .. });
     let is_create_node = matches!(op, EditOp::CreateNode { .. });
