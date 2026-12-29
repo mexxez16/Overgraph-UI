@@ -42,11 +42,13 @@
    padding-left reserviert), Chips und Schalter fließen rechts davon; .tb-core (3D/
    Fullscreen) haelt margin-left:auto und bleibt damit rechtsbuendig — auch wenn es auf
    eine eigene Umbruchzeile umbricht (User-Review: Zeile war "nicht korrekt gestaltet").
-   Increment 3.7 (User-Wahl "Option A"): Hintergrund surface-base statt elevated — die
-   Zeile hebt sich damit in 2D von den Panels (elevated) ab: in dunklen Themes dunkler,
-   in hellen Themes heller (die Token-Reihenfolge kippt zwischen den Theme-Familien).
-   Im 3D-Modus überschreiben die tb3d-Regeln aus 13-graph-toolbar.css (höhere
-   Spezifität) weiterhin mit den dortigen drei Stufen. */
+   Increment 3.7 (User-Wahl "Option A"): Hintergrund abgesetzt von den Panels
+   (elevated). Increment 3.9 (User-Review Classic White): helle Themes nutzen die
+   neue Stufe surface-sunken (01-base-tokens.css), weil base vs. elevated dort zu
+   subtil war; dunkle Themes/High Contrast/Custom fallen auf surface-base zurueck.
+   Richtung ist damit ueberall gleich: Zeile dunkler als Panels. Im 3D-Modus
+   überschreiben die tb3d-Regeln aus 13-graph-toolbar.css (höhere Spezifität)
+   weiterhin mit den dortigen drei Stufen. */
 .tb-groups {
   position: relative;
   display: flex;
@@ -55,7 +57,7 @@
   gap: 0.3rem;
   border: var(--border-strong);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-base);
+  background: var(--color-surface-sunken, var(--color-surface-base));
   padding: 0.25rem 0.45rem 0.25rem 5.4rem;
   box-shadow: 2px 2px 0 var(--color-ink-primary);
 }

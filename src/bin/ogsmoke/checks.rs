@@ -3927,10 +3927,11 @@ fn toolbar_groups_row(h: &mut Harness) {
     h.frames(3);
 }
 
-/// Increment 3.7 (Option A): In 2D hebt sich die Groups-Zeile per Hintergrund von den
-/// Gruppen-Panels ab (Zeile surface-base, Panels surface-elevated). Geprueft in ALLEN
-/// predefined Themes: RGB-Distanz Zeile vs. Panel >= 15 (Light ist mit 19 die knappste
-/// Stufe, alle anderen >= 26). Defensive: vorher sicher in den 2D-Modus wechseln.
+/// Increment 3.7/3.9 (Option A + surface-sunken): In 2D hebt sich die Groups-Zeile per
+/// Hintergrund von den Gruppen-Panels ab (Zeile surface-sunken mit Fallback surface-base,
+/// Panels surface-elevated). Geprueft in ALLEN predefined Themes: RGB-Distanz Zeile vs.
+/// Panel >= 24 (seit 3.9 ist Navy mit 26 die knappste Stufe; Light/Classic White liegen
+/// durch surface-sunken bei 51). Defensive: vorher sicher in den 2D-Modus wechseln.
 fn toolbar_2d_zeile(h: &mut Harness) {
     graph_in_den_vordergrund(h);
     let _ = h.eval("(() => { const b = document.getElementById('dim-toggle'); const tb = document.getElementById('graph-toolbar'); if (b && tb && tb.classList.contains('graph-toolbar-3d')) b.click(); return true; })()");
@@ -3952,7 +3953,7 @@ fn toolbar_2d_zeile(h: &mut Harness) {
           const modus2d = !document.getElementById('graph-toolbar').classList.contains('graph-toolbar-3d');
           if (!row || !panel) return { ok: false, delta: -1, modus2d };
           const delta = Math.abs(row[0]-panel[0]) + Math.abs(row[1]-panel[1]) + Math.abs(row[2]-panel[2]);
-          return { ok: modus2d && delta >= 15, delta, modus2d };
+          return { ok: modus2d && delta >= 24, delta, modus2d };
         })()"#);
         let stufe_ok = stufen["ok"].as_bool().unwrap_or(false);
         ok = ok && stufe_ok;

@@ -88,6 +88,16 @@
   --icon-edit: "\270F\FE0F";     /* ✏️ */
 }
 
+/* Increment 3.9: "abgesenkte" Flaechen-Stufe fuer die Groups-Zeile der Graph-Toolbar
+   (17-icons.css: var(--color-surface-sunken, var(--color-surface-base))). Bewusst NICHT
+   in :root — :root gilt fuer alle Themes und wuerde die dunklen Themes mit dem hellen
+   Wert ueberschreiben (beim Messen aufgefallen). Nur Light und Classic White definieren
+   das Token; alle anderen fallen auf surface-base zurueck (dort ist base bereits
+   deutlich dunkler als elevated). Light war base vs. elevated zu subtil (Distanz 19). */
+[data-theme="light"] {
+  --color-surface-sunken: #e8e2d6;
+}
+
 [data-theme="dark"] {
   /* Page → panel → elevated: each step one level lighter, so cards read as cards on a
      genuinely dark ground (before, page and panels were nearly the same #0f281e/#1a3a2a). */
@@ -116,6 +126,7 @@
 [data-theme="dark"][data-contrast="high"] {
   --color-bg-page: #000000;
   --color-surface-base: #0a0a0a;
+  --color-surface-sunken: #0a0a0a;
   --color-surface-elevated: #161616;
   --color-surface-dark: #000000;
   --color-ink-primary: #ffffff;
@@ -192,6 +203,7 @@ textarea {
 [data-theme="dark-space"][data-contrast="high"] {
   --color-bg-page: #000000;
   --color-surface-base: #0a0a0a;
+  --color-surface-sunken: #0a0a0a;
   --color-surface-elevated: #161616;
   --color-surface-dark: #000000;
   --color-ink-primary: #ffffff;
@@ -240,6 +252,7 @@ textarea {
 [data-theme="midnight"][data-contrast="high"] {
   --color-bg-page: #000000;
   --color-surface-base: #0a0a0a;
+  --color-surface-sunken: #0a0a0a;
   --color-surface-elevated: #161616;
   --color-surface-dark: #000000;
   --color-ink-primary: #ffffff;
@@ -289,6 +302,7 @@ textarea {
 [data-theme="navy"][data-contrast="high"] {
   --color-bg-page: #000000;
   --color-surface-base: #0a0a0a;
+  --color-surface-sunken: #0a0a0a;
   --color-surface-elevated: #161616;
   --color-surface-dark: #000000;
   --color-ink-primary: #ffffff;
@@ -305,6 +319,9 @@ textarea {
   --color-bg-page: #f2f2f0;
   --color-surface-base: #ffffff;
   --color-surface-elevated: #f7f7f5;
+  /* Increment 3.9: siehe :root — klare abgesenkte Stufe fuer die Groups-Zeile
+     (weiss gegen fast-weiss war zu subtil). */
+  --color-surface-sunken: #e6e6e4;
   --color-surface-dark: #1a1a1a;
   --color-surface-dark-elevated: #2a2a2a;
   --color-ink-primary: #1a1a1a;

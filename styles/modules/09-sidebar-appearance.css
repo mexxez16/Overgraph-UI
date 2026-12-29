@@ -161,6 +161,10 @@ body.zen .topbar {
 [data-contrast="high"] {
   --color-bg-page: #ffffff;
   --color-surface-base: #ffffff;
+  /* Increment 3.9: sunken fuer helle High-Contrast-Themes (Light/Classic White) —
+     ueberschreibt deren sunken-Wert (gleiche Spezifitaet, spaeteres Modul).
+     Dunkle High-Contrast-Bloecke setzen eigenen Wert #0a0a0a (hoeher Spezifitaet). */
+  --color-surface-sunken: #ffffff;
   --color-surface-elevated: #f0f0f0;
   --color-ink-primary: #000000;
   --color-ink-secondary: #1a1a1a;
