@@ -20,6 +20,7 @@ pub fn render(panel: &web_sys::Element) {
                  <canvas id="graph-minimap" class="graph-minimap" width="180" height="120" title="{t_minimap}"></canvas>
                  <div id="graph-legend" class="graph-legend" hidden></div>
                  <div id="search-hits" class="search-hits" hidden></div>
+                 <div id="edge-search-hits" class="search-hits" hidden></div>
                  <div id="node-popup" class="node-popup" hidden></div>
                  <div id="node-menu" class="node-popup node-menu" hidden></div>
                  <div id="graph-resize-b" class="graph-resize graph-resize-b" title="{t_drag_h}"></div>
@@ -69,6 +70,11 @@ pub fn render(panel: &web_sys::Element) {
                    <button id="edges-toggle" data-tb="zeigen" class="btn tb-all" title="{t_edges_title}">{t_edges_on}</button>
                    <button id="node-labels-toggle" data-tb="zeigen" class="btn tb-all" title="{t_node_labels_title}">{t_labels_on}</button>
                    <button id="edge-labels-toggle" data-tb="zeigen" class="btn tb-all" title="{t_edge_labels_title}">{t_edge_labels_on}</button>
+                   <button id="nodes-toggle" data-tb="zeigen" class="btn tb-all" title="{t_nodes_title}">{t_nodes_on}</button>
+                   <input id="max-nodes" data-tb="zeigen" class="db-url tb-all" type="number" min="0" step="50" placeholder="{t_max_nodes_ph}" title="{t_max_nodes_title}" />
+                   <select id="label-filter" data-tb="zeigen" class="db-url tb-all" title="{t_label_filter_title}"></select>
+                   <button id="label-filter-toggle" data-tb="zeigen" class="btn tb-all" title="{t_label_filter_toggle_title}">{t_label_hide}</button>
+                   <input id="edge-search" data-tb="zeigen" class="db-url tb-all" placeholder="{t_edge_search_ph}" title="{t_edge_search_title}" />
                  </div>
                  <div class="tb-group" data-group="kette" data-label="{t_g_chain}" title="{t_g_chain}">
                    <input id="chain-pattern" data-tb="kette" class="db-url tb-all" placeholder="{t_chain_ph}" title="{t_chain_pat_title}" />
@@ -242,6 +248,15 @@ pub fn render(panel: &web_sys::Element) {
         t_labels_on = tr("Labels: on"),
         t_edge_labels_title = tr("Show/hide edge labels (2D; appear from 180% zoom)"),
         t_edge_labels_on = tr("Edge labels: on"),
+        t_nodes_title = tr("Show/hide all nodes (edges between hidden nodes disappear too)"),
+        t_nodes_on = tr("Nodes: on"),
+        t_max_nodes_ph = tr("Max. Nodes"),
+        t_max_nodes_title = tr("Draw at most this many nodes of the loaded graph (first N in load order, 0/empty = all)"),
+        t_label_filter_title = tr("Label filter: pick a node label of the loaded graph"),
+        t_label_filter_toggle_title = tr("Hide/show the picked label (same filter as the Legend)"),
+        t_label_hide = tr("Label: hide"),
+        t_edge_search_ph = tr("Search edges (type)"),
+        t_edge_search_title = tr("Search edge types in the loaded graph — click a hit to jump to the edge"),
         t_axes_title = tr("Show/hide axes (2D: x/y at the origin; 3D: x/y/z axes)"),
         t_axes_off = tr("Axes: off"),
         t_isolate_title = tr("Isolate: draw only the neighbourhood of the selected node (instead of dimming the rest)"),
@@ -657,6 +672,11 @@ pub fn sync_mode_toggles() {
         // Round 31 (A14): counter in the toggle — without the Legend you can see how many Edges are attached
         let total = crate::view::canvas::edge_total();
         b.set_text_content(Some(&format!("{}: {} · {total}", tr("Edges"), if on { tr("on") } else { tr("off") })));
+    }
+    if let Some(b) = el("nodes-toggle") {
+        // Toolbar review: Nodes on/off in SHOW (global draw filter)
+        let on = crate::view::canvas::nodes_visible();
+        b.set_text_content(Some(&format!("{}: {}", tr("Nodes"), if on { tr("on") } else { tr("off") })));
     }
     if let Some(b) = el("chain-toggle") {
         let on = crate::view::canvas::chain_on();
@@ -1532,6 +1552,7 @@ pub fn remount_last_result() {
 /// Update all Toolbar badges (Round 18).
 pub fn refresh_badges() {
     let tr = |s: &str| crate::i18n::t(s);
+    refresh_label_filter();
     let (visible, total) = crate::view::canvas::visible_counts();
     if let Some(b) = el("badge-visible") {
         b.set_text_content(Some(&format!("{} {visible}/{total}", tr("visible"))));
@@ -1681,6 +1702,95 @@ fn render_search_hits(q: &str) {
     }
     box_el.set_inner_html(&html);
     box_el.set_hidden(false);
+}
+
+/// Edge search hit list (toolbar review) — mirrors render_search_hits for edge types.
+fn render_edge_hits(q: &str) {
+    let tr = |s: &str| crate::i18n::t(s);
+    let Some(box_el) = el("edge-search-hits") else { return };
+    let q = q.trim();
+    if q.chars().count() < 2 {
+        box_el.set_hidden(true);
+        box_el.set_inner_html("");
+        return;
+    }
+    let hits = crate::view::canvas::search_edges(q, 12);
+    let total = crate::view::canvas::search_edge_count(q);
+    if hits.is_empty() {
+        box_el.set_inner_html(&format!("<div class=\"hits-empty\">{}</div>", tr("no hit")));
+        box_el.set_hidden(false);
+        return;
+    }
+    let mut html = format!("<div class=\"hits-head\">{total} {}</div>", tr("hits"));
+    for (i, label, from, to) in hits {
+        html.push_str(&format!(
+            "<button class=\"hit\" data-search-edge=\"{i}\"><span class=\"hit-key\">{}</span> <em>{from} → {to}</em></button>",
+            html_escape(&label)
+        ));
+    }
+    box_el.set_inner_html(&html);
+    box_el.set_hidden(false);
+}
+
+thread_local! {
+    /// Signature of the label-filter options — rebuilt only when labels/hidden state change.
+    static LABEL_FILTER_SIG: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+}
+
+/// Signature of the label-filter options: labels + hidden flags + current choice.
+fn label_filter_sig() -> String {
+    let (labels, _) = crate::view::canvas::current_labels();
+    let current = doc_select_value("label-filter");
+    let hidden: Vec<bool> = labels.iter().map(|l| crate::view::canvas::label_hidden(l)).collect();
+    format!("{:?}|{:?}|{:?}", labels, hidden, current)
+}
+
+/// Rebuild the label-filter select from the graph's node labels (toolbar review).
+/// Hidden labels (legend or this control) are marked; the current choice is preserved.
+fn render_label_filter_options() {
+    let tr = |s: &str| crate::i18n::t(s);
+    let Some(sel) = el("label-filter") else { return };
+    let (labels, _) = crate::view::canvas::current_labels();
+    let current = doc_select_value("label-filter");
+    let mut html = format!("<option value=\"\">{}</option>", tr("Label filter: –"));
+    for l in &labels {
+        let hidden = crate::view::canvas::label_hidden(l);
+        let text = if hidden {
+            format!("{} ({})", html_escape(l), tr("hidden"))
+        } else {
+            html_escape(l)
+        };
+        let selected = if *l == current { " selected" } else { "" };
+        html.push_str(&format!("<option value=\"{}\"{selected}>{text}</option>", html_escape(l)));
+    }
+    sel.set_inner_html(&html);
+    LABEL_FILTER_SIG.with(|s| {
+        *s.borrow_mut() = label_filter_sig();
+    });
+}
+
+/// Button text of the label-filter toggle follows the picked label's hidden state.
+fn render_label_filter_toggle_text() {
+    let tr = |s: &str| crate::i18n::t(s);
+    let label = doc_select_value("label-filter");
+    if let Some(b) = el("label-filter-toggle") {
+        let hidden = !label.is_empty() && crate::view::canvas::label_hidden(&label);
+        b.set_text_content(Some(&if hidden { tr("Label: show") } else { tr("Label: hide") }));
+    }
+}
+
+/// Refresh the label-filter options when the graph's labels or hidden state changed.
+fn refresh_label_filter() {
+    // tick() calls refresh_badges every 2s from INSIDE the CURRENT borrow — reading
+    // current_labels() there silently returns empty and would destroy the options.
+    if crate::view::canvas::current_borrowed() {
+        return;
+    }
+    let changed = LABEL_FILTER_SIG.with(|s| *s.borrow() != label_filter_sig());
+    if changed {
+        render_label_filter_options();
+        render_label_filter_toggle_text();
+    }
 }
 
 /// Re-render the result list with the current chunk size (N6).
@@ -2628,6 +2738,9 @@ pub fn wire() {
             idx2.set(usize::MAX);
             let q = doc_select_value("graph-search");
             render_search_hits(&q);
+            if let Some(b) = el("edge-search-hits") {
+                b.set_hidden(true);
+            }
         }) as Box<dyn FnMut(_)>);
         inp.add_event_listener_with_callback("input", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
@@ -2821,6 +2934,117 @@ pub fn wire() {
             sync_mode_toggles();
         }) as Box<dyn FnMut(_)>);
         btn.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
+        cb.forget();
+    }
+    // Toolbar review: Nodes on/off (global draw filter) + Max-Nodes cap, both persisted
+    // under their own localStorage keys (same pattern as the gate, ogui-gate).
+    if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
+        if let Ok(Some(v)) = storage.get_item("ogui-nodes-visible") {
+            crate::view::canvas::set_nodes_visible(v != "0");
+        }
+        if let Ok(Some(v)) = storage.get_item("ogui-max-nodes") {
+            if let Ok(n) = v.parse::<usize>() {
+                crate::view::canvas::set_max_nodes(n);
+                if let Some(inp) = doc.get_element_by_id("max-nodes") {
+                    let _ = js_sys::Reflect::set(&inp, &JsValue::from_str("value"), &JsValue::from_str(&n.to_string()));
+                }
+            }
+        }
+    }
+    if let Some(btn) = doc.get_element_by_id("nodes-toggle") {
+        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+            let on = crate::view::canvas::toggle_nodes();
+            if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
+                let _ = storage.set_item("ogui-nodes-visible", if on { "1" } else { "0" });
+            }
+            sync_mode_toggles();
+            refresh_badges();
+            set_status(&if on {
+                tr("Nodes: on")
+            } else {
+                tr("Nodes: off — edges between hidden nodes disappear too")
+            });
+        }) as Box<dyn FnMut(_)>);
+        btn.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
+        cb.forget();
+    }
+    if let Some(inp) = doc.get_element_by_id("max-nodes") {
+        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+            let n = doc_select_value("max-nodes").trim().parse::<usize>().unwrap_or(0);
+            crate::view::canvas::set_max_nodes(n);
+            if let Some(storage) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
+                let _ = storage.set_item("ogui-max-nodes", &n.to_string());
+            }
+            refresh_badges();
+            set_status(&format!(
+                "{}: {}",
+                tr("Max. Nodes"),
+                if n == 0 { tr("all") } else { n.to_string() }
+            ));
+        }) as Box<dyn FnMut(_)>);
+        inp.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref()).ok();
+        cb.forget();
+    }
+    // Toolbar review: label filter control — shares the legend's HIDDEN_LABELS state.
+    if let Some(sel) = doc.get_element_by_id("label-filter") {
+        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+            render_label_filter_toggle_text();
+        }) as Box<dyn FnMut(_)>);
+        sel.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref()).ok();
+        cb.forget();
+    }
+    if let Some(btn) = doc.get_element_by_id("label-filter-toggle") {
+        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+            let label = doc_select_value("label-filter");
+            if label.is_empty() {
+                return;
+            }
+            let was_hidden = crate::view::canvas::label_hidden(&label);
+            crate::view::canvas::set_label_hidden(&label, !was_hidden);
+            render_label_filter_options();
+            render_label_filter_toggle_text();
+            if let Some(box_el) = el("graph-legend") {
+                if !box_el.hidden() {
+                    render_legend();
+                }
+            }
+            refresh_badges();
+            set_status(&format!(
+                "{}: {label}",
+                if was_hidden { tr("Label shown") } else { tr("Label hidden") }
+            ));
+        }) as Box<dyn FnMut(_)>);
+        btn.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
+        cb.forget();
+    }
+    // Toolbar review: edge search (types) with hit list and jump to the edge.
+    if let Some(inp) = doc.get_element_by_id("edge-search") {
+        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+            let q = doc_select_value("edge-search");
+            render_edge_hits(&q);
+            if let Some(b) = el("search-hits") {
+                b.set_hidden(true);
+            }
+        }) as Box<dyn FnMut(_)>);
+        inp.add_event_listener_with_callback("input", cb.as_ref().unchecked_ref()).ok();
+        cb.forget();
+    }
+    if let Some(list) = doc.get_element_by_id("edge-search-hits") {
+        let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
+            let Some(t) = e.target() else { return };
+            let Ok(hit) = t.dyn_into::<web_sys::HtmlElement>() else { return };
+            let Some(idx) = hit.get_attribute("data-search-edge").and_then(|v| v.parse::<usize>().ok()) else { return };
+            if crate::view::canvas::focus_edge(idx) {
+                let desc = hit.text_content().unwrap_or_default();
+                set_status(&format!("{}: {}", tr("Jumped to edge"), desc.trim()));
+                if let Some(b) = el("edge-search-hits") {
+                    b.set_hidden(true);
+                }
+                render_selection_pub();
+                refresh_badges();
+            }
+        }) as Box<dyn FnMut(_)>);
+        list.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
     }
     // Chain mode (Round 34): highlight the path instead of just drawing a line

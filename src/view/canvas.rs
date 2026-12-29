@@ -43,6 +43,10 @@ thread_local! {
     /// Hidden Node labels / Edge types (legend = filter, Round 17)
     static HIDDEN_LABELS: RefCell<std::collections::HashSet<String>> = RefCell::new(std::collections::HashSet::new());
     static HIDDEN_EDGES: RefCell<std::collections::HashSet<String>> = RefCell::new(std::collections::HashSet::new());
+    /// Nodes globally visible (toolbar review: Nodes on/off in the SHOW group)
+    static SHOW_NODES: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+    /// Max nodes drawn (0 = unlimited) — toolbar review: Max-Nodes input in SHOW
+    static MAX_NODES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// Layout mode: 0 = spiral (start), 1 = force, 2 = hierarchical
     static LAYOUT: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
     /// Focus mode (Round 24): (node ID, hops) — only this neighborhood stays fully visible
@@ -594,6 +598,37 @@ pub fn toggle_edges() -> bool {
         s.set(v);
         v
     })
+}
+
+/// Nodes on/off (toolbar review, SHOW group) — hidden nodes take their edges with them.
+pub fn set_nodes_visible(on: bool) {
+    SHOW_NODES.with(|s| s.set(on));
+    request_redraw();
+}
+
+pub fn nodes_visible() -> bool {
+    SHOW_NODES.with(|s| s.get())
+}
+
+pub fn toggle_nodes() -> bool {
+    let v = !nodes_visible();
+    set_nodes_visible(v);
+    v
+}
+
+/// Max nodes drawn (0 = unlimited) — toolbar review, SHOW group.
+pub fn set_max_nodes(n: usize) {
+    MAX_NODES.with(|c| c.set(n));
+    request_redraw();
+}
+
+pub fn max_nodes() -> usize {
+    MAX_NODES.with(|c| c.get())
+}
+
+/// Is a node label currently hidden (legend / label-filter share this state)?
+pub fn label_hidden(label: &str) -> bool {
+    HIDDEN_LABELS.with(|h| h.borrow().contains(label))
 }
 
 pub fn set_edge_mode(on: bool) {
@@ -1567,6 +1602,60 @@ pub fn search_hit_count(q: &str) -> usize {
     search_nodes(q, usize::MAX).len()
 }
 
+/// True while the render loop (tick) holds the CURRENT borrow. Readers that would
+/// silently fall back to defaults via with_renderer must skip then — tick calls
+/// refresh_badges every 2s from inside the borrow (toolbar review: label filter).
+pub fn current_borrowed() -> bool {
+    CURRENT.with(|c| c.try_borrow().is_err())
+}
+
+/// Edge search (toolbar review, SHOW group): matches the edge type/label,
+/// returns (edge index, label, from, to). Indices are stable while the graph is unchanged.
+pub fn search_edges(q: &str, limit: usize) -> Vec<(usize, String, u64, u64)> {
+    let needle = q.trim().to_lowercase();
+    if needle.is_empty() {
+        return Vec::new();
+    }
+    with_renderer(Vec::new(), |r| {
+        r.graph
+            .edges
+            .iter()
+            .enumerate()
+            .filter(|(_, e)| e.label.to_lowercase().contains(&needle))
+            .take(limit)
+            .map(|(i, e)| (i, e.label.clone(), e.from, e.to))
+            .collect()
+    })
+}
+
+pub fn search_edge_count(q: &str) -> usize {
+    search_edges(q, usize::MAX).len()
+}
+
+/// Jump to an edge: center the view on its midpoint and select it (toolbar review).
+pub fn focus_edge(i: usize) -> bool {
+    let geom = CURRENT.with(|c| {
+        let cell = c.borrow();
+        let r = cell.as_ref()?;
+        let e = r.graph.edges.get(i)?;
+        let pos = |id: u64| r.graph.nodes.iter().find(|n| n.id == id).map(|n| (n.x, n.y));
+        let (x1, y1) = pos(e.from)?;
+        let (x2, y2) = pos(e.to)?;
+        let (w, h) = css_size(r);
+        Some((w, h, r.zoom, (x1 + x2) / 2.0, (y1 + y2) / 2.0))
+    });
+    let Some((w, h, zoom, mx, my)) = geom else { return false };
+    CURRENT.with(|c| {
+        if let Some(r) = c.borrow_mut().as_mut() {
+            r.pan_x = w / 2.0 - mx * zoom;
+            r.pan_y = h / 2.0 - my * zoom;
+        }
+    });
+    set_selected_edge(Some(i));
+    request_redraw();
+    true
+}
+
 pub fn zoom_level() -> f64 {
     with_renderer(1.0, |r| r.zoom)
 }
@@ -1598,6 +1687,10 @@ fn tick() {
     // arrive or the Toolbar wraps)
     crate::ui::query_view::sync_graph_height_limit();
     let mut badges_stale = false;
+    // Toolbar review: the 2s cadence must NOT call refresh_badges from inside the
+    // CURRENT borrow — with_renderer readers (selection() for badge-sel etc.) would
+    // silently fall back to defaults and overwrite correct badges with "none".
+    let mut fps_due = false;
     CURRENT.with(|c| {
         let mut cell = c.borrow_mut();
         let Some(r) = cell.as_mut() else { return };
@@ -1676,15 +1769,16 @@ fn tick() {
                     badge.set_text_content(Some(&format!("fps {:.0} · {} {} · LOD {}", fps, r.graph.nodes.len(), crate::i18n::t("nodes"), graph2d::lod_level(r.graph.nodes.len()))));
                 }
             }
-            // Always refresh badges (also in 3D, without fps badge)
-            crate::ui::query_view::refresh_badges();
+            // Always refresh badges (also in 3D, without fps badge) — deferred to after
+            // the borrow (see fps_due above), never from inside it.
+            fps_due = true;
             r.frames = 0;
             r.fps_window_start = now;
         }
     });
     // after the borrow: refresh_badges reads several renderer fields and would otherwise
     // fall back to the default values with "already mutably borrowed".
-    if badges_stale {
+    if badges_stale || fps_due {
         crate::ui::query_view::refresh_badges();
     }
 }
@@ -1993,7 +2087,7 @@ fn render(r: &mut Renderer) {
     // Isolate: draw only the neighborhood; otherwise the rest is dimmed instead of hidden
     let dim_active = !focus_set.is_empty() && !isolate;
     // ---------- Hidden labels (legend = filter) ----------
-    let hidden_node_ids: std::collections::HashSet<u64> = HIDDEN_LABELS.with(|h| {
+    let mut hidden_node_ids: std::collections::HashSet<u64> = HIDDEN_LABELS.with(|h| {
         let set = h.borrow();
         if set.is_empty() {
             return std::collections::HashSet::new();
@@ -2005,6 +2099,16 @@ fn render(r: &mut Renderer) {
             .map(|n| n.id)
             .collect()
     });
+    // Toolbar review: global Nodes on/off and the Max-Nodes cap feed the same draw
+    // filter as the legend — edges skip automatically when an endpoint is hidden.
+    if !SHOW_NODES.with(|s| s.get()) {
+        hidden_node_ids.extend(r.graph.nodes.iter().map(|n| n.id));
+    } else {
+        let cap = MAX_NODES.with(|c| c.get());
+        if cap > 0 && r.graph.nodes.len() > cap {
+            hidden_node_ids.extend(r.graph.nodes.iter().skip(cap).map(|n| n.id));
+        }
+    }
     let hidden_edges: std::collections::HashSet<String> = HIDDEN_EDGES.with(|h| h.borrow().clone());
     ctx.save();
     ctx.translate(r.pan_x, r.pan_y).ok();
