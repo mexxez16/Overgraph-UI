@@ -2569,30 +2569,48 @@ pub fn wire() {
             crate::view::canvas::set_layout(kind);
             apply_physics_default();
             update_zoom_label();
+            refresh_badges();
         }) as Box<dyn FnMut(_)>);
         sel.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
     }
-    // Round 17: search with jump to the next hit
+    // Expand hops: persist the toolbar select like the Settings page does (set-expand-hops),
+    // otherwise the choice is lost on reload and diverges from the Settings value.
+    if let Some(sel) = doc.get_element_by_id("expand-hops") {
+        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+            let mut s = crate::appearance::web::load();
+            s.expand_hops = doc_select_value("expand-hops").parse::<u32>().unwrap_or(1).clamp(1, 3);
+            crate::appearance::web::save(&s);
+        }) as Box<dyn FnMut(_)>);
+        sel.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref()).ok();
+        cb.forget();
+    }
+    // Round 17: search with jump to the next hit — Enter only: keydown fires before the
+    // input value updates, so reacting to every key searched stale text (first keystroke
+    // searched "") and made the canvas jump on each keystroke. Typing is covered by the
+    // live hit list (input event below).
     if let Some(inp) = doc.get_element_by_id("graph-search") {
-        let idx = std::rc::Rc::new(std::cell::Cell::new(0usize));
+        let idx = std::rc::Rc::new(std::cell::Cell::new(usize::MAX));
+        let idx2 = idx.clone();
         let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
             let key = e
                 .dyn_ref::<web_sys::KeyboardEvent>()
                 .map(|k| k.key())
                 .unwrap_or_default();
+            if key != "Enter" {
+                return;
+            }
             let q = doc_select_value("graph-search");
+            if q.trim().is_empty() {
+                set_status(&tr("no hit"));
+                return;
+            }
             let hits = crate::view::canvas::search_nodes(&q, 200);
             if hits.is_empty() {
                 set_status(&tr("no hit"));
                 return;
             }
-            let mut i = idx.get();
-            if key == "Enter" {
-                i = (i + 1) % hits.len();
-            } else {
-                i = 0;
-            }
+            let i = idx.get().wrapping_add(1) % hits.len();
             idx.set(i);
             let (id, label, node_key) = hits[i].clone();
             if crate::view::canvas::focus_node(id) {
@@ -2604,8 +2622,10 @@ pub fn wire() {
         }) as Box<dyn FnMut(_)>);
         inp.add_event_listener_with_callback("keydown", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
-        // Round 31 (A13): hit list live while typing
+        // Round 31 (A13): hit list live while typing; a new query restarts the Enter cycle
+        // (usize::MAX — wrapping_add(1) makes the first Enter land on hit 1).
         let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+            idx2.set(usize::MAX);
             let q = doc_select_value("graph-search");
             render_search_hits(&q);
         }) as Box<dyn FnMut(_)>);
@@ -2707,7 +2727,12 @@ pub fn wire() {
             sync_mode_toggles();
             refresh_badges();
             set_status(&(if on {
-                tr("Isolate on: only the neighbourhood of the selected node is visible")
+                if crate::view::canvas::selected_node().is_some() {
+                    tr("Isolate on: only the neighbourhood of the selected node is visible")
+                } else {
+                    // Without a selection isolate is a no-op (canvas.rs: isolate && !focus_set.is_empty())
+                    tr("Isolate on: select a Node — its neighbourhood stays visible")
+                }
             } else {
                 tr("Isolate off: the whole graph is visible again")
             }));

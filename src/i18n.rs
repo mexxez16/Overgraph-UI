@@ -316,6 +316,7 @@ static DE: &[(&str, &str)] = &[
     ("Interactive", "Interaktiv"),
     ("Isolate off: the whole graph is visible again", "Isolieren aus: der ganze Graph ist wieder sichtbar"),
     ("Isolate on: only the neighbourhood of the selected node is visible", "Isolieren an: nur die Nachbarschaft des gewählten Knotens ist sichtbar"),
+    ("Isolate on: select a Node — its neighbourhood stays visible", "Isolieren an: Knoten wählen — seine Nachbarschaft bleibt sichtbar"),
     ("Isolate selection", "Auswahl isolieren"),
     ("Isolate: draw only the neighbourhood of the selected node (instead of dimming the rest)", "Isolieren: nur die Nachbarschaft des gewählten Knotens zeichnen (statt den Rest zu dimmen)"),
     ("Isolate: off", "Isolieren: aus"),
