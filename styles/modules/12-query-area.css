@@ -154,7 +154,10 @@
 /* Toolbar below the canvas (item 5.2).
    Increment 3.3: COLUMN layout — every .tb-group panel gets its own full-width row,
    never side by side (user review). Note: .tb-groups/.tb-status carry width:100% instead
-   of the old flex-basis:100% (in column direction flex-basis would be the HEIGHT). */
+   of the old flex-basis:100% (in column direction flex-basis would be the HEIGHT).
+   Increment 3.3b: container-type — the narrow-toolbar fallbacks query the TOOLBAR width
+   (container), not the viewport, so they also apply when only the graph column is narrow
+   (e.g. assistant dock open). */
 .graph-toolbar {
   display: flex;
   flex-direction: column;
@@ -163,6 +166,8 @@
   padding: 0.3rem 0.5rem;
   border-top: var(--border-strong);
   background: var(--color-surface-elevated);
+  container-type: inline-size;
+  container-name: toolbar;
 }
 
 /* Round 20: more compact buttons in the graph toolbar — with many buttons the bar

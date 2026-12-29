@@ -229,6 +229,7 @@ pub fn run(h: &mut Harness, connect: &str) {
     theme_toggle_zyklus(h);
     dark_kontrast_audit(h);
     toolbar_layout(h);
+    toolbar_groups_row(h);
     icon_toggles(h);
     icon_style_mode(h);
     zoom_und_layout(h);
@@ -3862,6 +3863,67 @@ fn toolbar_layout(h: &mut Harness) {
         "toolbar: groups stacked vertically, label bold, buttons right of the label column",
         &format!("{:?}", messung),
     );
+}
+
+/// Increment 3.3b: Groups-Zeile (tb-groups) wie die Gruppen-Panels gestaltet — Label-Spalte
+/// fett links, Chips rechts davon, .tb-core (3D/Fullscreen) rechtsbuendig. Geprueft bei
+/// breiter Toolbar und nach Viewport-Wechsel auf 500px (Container-Query-Fallback:
+/// Label eigene Zeile, fuer .tb-groups UND .tb-group).
+fn toolbar_groups_row(h: &mut Harness) {
+    graph_in_den_vordergrund(h);
+    let breit = h.eval(r#"(() => {
+      const row = document.getElementById('tb-groups');
+      if (!row) return { ok: false, grund: 'tb-groups fehlt' };
+      const style = getComputedStyle(row);
+      const rl = row.getBoundingClientRect();
+      const label = row.querySelector('.tb-groups-label');
+      const cs = getComputedStyle(label);
+      const labelRechts = rl.left + parseFloat(style.borderLeftWidth) + parseFloat(cs.left || '0') + parseFloat(cs.width || '0');
+      let chipsRechts = true;
+      for (const c of row.querySelectorAll('.tb-group-chip, #toolbar-toggle-groups')) {
+        if (!c.getClientRects().length) continue;
+        if (c.getBoundingClientRect().left < labelRechts - 1) chipsRechts = false;
+      }
+      const core = document.getElementById('tb-core');
+      const cr = core.getBoundingClientRect();
+      const inhaltRechts = rl.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+      const coreRechts = Math.abs(cr.right - inhaltRechts) < 2;
+      const fett = parseInt(cs.fontWeight) >= 700;
+      return { ok: fett && chipsRechts && coreRechts, fett, chipsRechts, coreRechts };
+    })()"#);
+    h.check(
+        breit["ok"].as_bool().unwrap_or(false),
+        "groups row: bold label column, chips right of it, core right-aligned (wide toolbar)",
+        &format!("{:?}", breit),
+    );
+
+    // Schmal: Viewport auf 500px — der Container-Query-Fallback muss greifen.
+    let _ = h.cdp.call(
+        "Emulation.setDeviceMetricsOverride",
+        serde_json::json!({"width": 500, "height": 800, "deviceScaleFactor": 1, "mobile": false}),
+    );
+    h.frames(3);
+    let schmal = h.eval(r#"(() => {
+      const row = document.getElementById('tb-groups');
+      if (!row) return { ok: false, grund: 'tb-groups fehlt' };
+      const label = row.querySelector('.tb-groups-label');
+      const cs = getComputedStyle(label);
+      const lr = label.getBoundingClientRect();
+      const chip = row.querySelector('.tb-group-chip');
+      const cr = chip ? chip.getBoundingClientRect() : null;
+      const labelEigeneZeile = cs.position === 'static' && (!cr || !cr.width || lr.bottom <= cr.top + 1);
+      const g = document.querySelector('#graph-toolbar .tb-group');
+      const gcs = g ? getComputedStyle(g, '::before') : null;
+      const gruppenFallback = !gcs || gcs.position === 'static';
+      return { ok: labelEigeneZeile && gruppenFallback, labelEigeneZeile, gruppenFallback, position: cs.position };
+    })()"#);
+    h.check(
+        schmal["ok"].as_bool().unwrap_or(false),
+        "groups row: narrow toolbar falls back to own-line label (container query)",
+        &format!("{:?}", schmal),
+    );
+    h.cdp.set_viewport();
+    h.frames(3);
 }
 
 /// Increment 3.4: ALLE predefined Themes (Registry — gelesen aus den sb-theme-Optionen,

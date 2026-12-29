@@ -37,17 +37,39 @@
   align-items: center;
 }
 
-/* --- Increment 2.5: Groups-Zeile als geschlossene Einheit --- */
+/* --- Increment 2.5/3.3b: Groups-Zeile als Panel WIE die tb-groups darunter ---
+   Gleiche Optik wie .tb-group: Label-Spalte fett links (absolut positioniert, Spalte per
+   padding-left reserviert), Chips und Schalter fließen rechts davon; .tb-core (3D/
+   Fullscreen) haelt margin-left:auto und bleibt damit rechtsbuendig — auch wenn es auf
+   eine eigene Umbruchzeile umbricht (User-Review: Zeile war "nicht korrekt gestaltet"). */
 .tb-groups {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem;
   border: var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-base);
-  padding: 0.25rem 0.45rem;
-  box-shadow: var(--shadow-brutal);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+  padding: 0.25rem 0.45rem 0.25rem 5.4rem;
+  box-shadow: 2px 2px 0 var(--color-ink-primary);
+}
+
+.tb-groups-label {
+  position: absolute;
+  left: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* Wie die Gruppen-Labels: mono, klein, uppercase, fett, volle Deckkraft. */
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  opacity: 1;
 }
 
 /* --- Increment 3.3: Label als feste, fette Spalte links; Buttons fließen RECHTS davon.
@@ -82,13 +104,23 @@
   opacity: 1;
 }
 
-/* Schmale Viewports (Phone): Label wieder als eigene Zeile über den Buttons.
-   Tablet/Desktop (ab 641px) behalten die feste Label-Spalte. */
-@media (max-width: 640px) {
+/* Schmale Toolbar: Label als eigene Zeile über den Buttons. Seit 3.3b als CONTAINER-Query
+   (Toolbar-Breite, nicht Viewport) — greift damit auch bei schmaler Graph-Spalte, z.B.
+   bei offenem Assistant-Dock. Gilt für .tb-group und die Groups-Zeile gleichermaßen. */
+@container toolbar (max-width: 640px) {
   .tb-group {
     padding-left: 0.45rem;
   }
   .tb-group::before {
+    position: static;
+    transform: none;
+    flex: 0 0 100%;
+    width: auto;
+  }
+  .tb-groups {
+    padding-left: 0.45rem;
+  }
+  .tb-groups-label {
     position: static;
     transform: none;
     flex: 0 0 100%;

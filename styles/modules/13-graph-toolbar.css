@@ -138,8 +138,14 @@
   box-shadow: 2px 2px 0 var(--color-shadow-matcha);
 }
 
+/* Increment 3.3b: die Groups-Zeile traegt seit dem Panel-Redesign Theme-Tokens
+   (surface-elevated, ink-primary) — im themenunabhaengigen 3D-Instrumentenbrett
+   brauchen sie die tb3d-Farben, genau wie .tb-group. */
 #graph-toolbar.graph-toolbar-3d .tb-groups {
+  background: var(--tb3d-bg);
+  border-color: var(--tb3d-ink);
   border-bottom-color: var(--tb3d-ink);
+  box-shadow: 2px 2px 0 var(--tb3d-ink);
 }
 
 /* Badges sit on the bar: own surface, so the ink stays readable in both themes */
