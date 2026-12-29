@@ -472,3 +472,13 @@ fn render_explain() {
         roundtrip_incl_http = tr("roundtrip incl. HTTP")
     ));
 }
+
+/// Toolbar quick-access (review, ANALYSIS group): switch to the Analysis page,
+/// preselect the algorithm and run it — reuses the page's own wiring (run_algo).
+pub fn run_quick(kind: &str) {
+    crate::ui::pages::show_page("analyse");
+    if let Some(e) = el("algo-kind") {
+        js_sys::Reflect::set(&e, &JsValue::from_str("value"), &JsValue::from_str(kind)).ok();
+    }
+    run_algo();
+}

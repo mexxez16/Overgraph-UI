@@ -190,3 +190,9 @@
   border-color: var(--tb3d-ink);
 }
 
+
+/* Toolbar review: disabled buttons (e.g. Isolate without a selection) */
+#graph-toolbar .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

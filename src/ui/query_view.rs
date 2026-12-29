@@ -91,6 +91,14 @@ pub fn render(panel: &web_sys::Element) {
                      <option value="2">{t_expand_2}</option>
                      <option value="3">{t_expand_3}</option>
                    </select>
+                   <button id="expand-btn" data-tb="analyse" class="btn tb-all" title="{t_expand_btn_title}">{t_expand_btn}</button>
+                   <select id="algo-quick" data-tb="analyse" class="db-url tb-all" title="{t_algo_quick_title}">
+                     <option value="ppr">PPR</option>
+                     <option value="components">Components</option>
+                     <option value="shortest">Shortest</option>
+                     <option value="topk">Top-K</option>
+                   </select>
+                   <button id="algo-quick-run" data-tb="analyse" class="btn tb-all" title="{t_algo_quick_run_title}">{t_algo_quick_run}</button>
                  </div>
                  <div class="tb-group" data-group="bearbeiten" data-label="{t_g_edit}" title="{t_g_edit}">
                    <button id="edit-mode-btn" data-tb="bearbeiten" class="btn tb-all">{t_edit_mode}</button>
@@ -257,6 +265,11 @@ pub fn render(panel: &web_sys::Element) {
         t_label_hide = tr("Label: hide"),
         t_edge_search_ph = tr("Search edges (type)"),
         t_edge_search_title = tr("Search edge types in the loaded graph — click a hit to jump to the edge"),
+        t_expand_btn = tr("Expand"),
+        t_expand_btn_title = tr("Expand the selected node by the chosen hops (same as double-click on the node)"),
+        t_algo_quick_title = tr("Analysis quick-access: pick an algorithm (runs on the Analysis page)"),
+        t_algo_quick_run = tr("Analyse →"),
+        t_algo_quick_run_title = tr("Open the Analysis page and run the chosen algorithm"),
         t_axes_title = tr("Show/hide axes (2D: x/y at the origin; 3D: x/y/z axes)"),
         t_axes_off = tr("Axes: off"),
         t_isolate_title = tr("Isolate: draw only the neighbourhood of the selected node (instead of dimming the rest)"),
@@ -1553,6 +1566,19 @@ pub fn remount_last_result() {
 pub fn refresh_badges() {
     let tr = |s: &str| crate::i18n::t(s);
     refresh_label_filter();
+    // Toolbar review: Isolate needs a selection — disable the button without one.
+    // An active isolate stays clickable so it can always be switched off.
+    // (Here, not in sync_mode_toggles: selection changes reach this via the frame
+    // signature → badges_stale → post-borrow refresh.)
+    if let Some(b) = el("isolate-toggle") {
+        let has_sel = crate::view::canvas::selected_node().is_some() || crate::view::canvas::focus_active();
+        let active = crate::view::canvas::isolate_on();
+        if !has_sel && !active {
+            let _ = b.set_attribute("disabled", "");
+        } else {
+            let _ = b.remove_attribute("disabled");
+        }
+    }
     let (visible, total) = crate::view::canvas::visible_counts();
     if let Some(b) = el("badge-visible") {
         b.set_text_content(Some(&format!("{} {visible}/{total}", tr("visible"))));
@@ -2835,15 +2861,24 @@ pub fn wire() {
     if let Some(btn) = doc.get_element_by_id("isolate-toggle") {
         let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
             let on = !crate::view::canvas::isolate_on();
+            // Toolbar review: isolate works on the focus neighborhood — with a selection
+            // but no focus set it was a silent no-op. Derive the 1-hop focus from the
+            // selection so the button delivers what its label promises. focus_active()
+            // (not focus_info()) — a group focus leaves FOCUS at (0,0) and must not be
+            // overwritten (smoke A19).
+            if on && !crate::view::canvas::focus_active() {
+                if let Some((id, _, _)) = crate::view::canvas::selected_node() {
+                    crate::view::canvas::set_focus(id, 1);
+                }
+            }
             crate::view::canvas::set_isolate(on);
             crate::view::canvas::request_redraw();
             sync_mode_toggles();
             refresh_badges();
             set_status(&(if on {
-                if crate::view::canvas::selected_node().is_some() {
+                if crate::view::canvas::focus_active() {
                     tr("Isolate on: only the neighbourhood of the selected node is visible")
                 } else {
-                    // Without a selection isolate is a no-op (canvas.rs: isolate && !focus_set.is_empty())
                     tr("Isolate on: select a Node — its neighbourhood stays visible")
                 }
             } else {
@@ -3045,6 +3080,30 @@ pub fn wire() {
             }
         }) as Box<dyn FnMut(_)>);
         list.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
+        cb.forget();
+    }
+    // Toolbar review: explicit Expand button for the selected node (double-click equivalent,
+    // uses the expand-hops select) — makes the ANALYSIS group usable without knowing the
+    // double-click gesture.
+    if let Some(btn) = doc.get_element_by_id("expand-btn") {
+        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+            if let Some((id, _, _)) = crate::view::canvas::selected_node() {
+                expand_node_pub(id);
+            } else {
+                set_status(&tr("first click a Node in the graph"));
+            }
+        }) as Box<dyn FnMut(_)>);
+        btn.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
+        cb.forget();
+    }
+    // Toolbar review: analysis quick-access — opens the Analysis page, preselects the
+    // algorithm and runs it (reuses the page's own wiring via analysis_view::run_quick).
+    if let Some(btn) = doc.get_element_by_id("algo-quick-run") {
+        let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
+            let kind = doc_select_value("algo-quick");
+            crate::ui::analysis_view::run_quick(&kind);
+        }) as Box<dyn FnMut(_)>);
+        btn.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
     }
     // Chain mode (Round 34): highlight the path instead of just drawing a line

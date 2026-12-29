@@ -189,6 +189,13 @@ pub fn focus_info() -> Option<(u64, u32, usize)> {
     Some((id, hops, FOCUS_SET.with(|f| f.borrow().len())))
 }
 
+/// True when any focus neighborhood is active (single OR group — set_focus_group
+/// leaves FOCUS at (0,0), so focus_info() alone cannot detect it). Toolbar review:
+/// the isolate derivation must not overwrite an existing group focus.
+pub fn focus_active() -> bool {
+    FOCUS_SET.with(|f| !f.borrow().is_empty())
+}
+
 /// The nodes of the active focus/isolate neighborhood — the 3D view needs the set itself
 /// (it dims or hides everything outside it), the 2D view keeps its own copy.
 pub fn focus_nodes() -> std::collections::HashSet<u64> {
