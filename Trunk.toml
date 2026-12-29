@@ -5,3 +5,6 @@ dist = "dist"
 addresses = ["127.0.0.1"]
 port = 8080
 open = false
+# Review fix #11: DB writes under the sidecar roots must not trigger a rebuild/authoreload.
+# The roots are git-ignored but were still watched — every mutation reloaded the page.
+ignore = ["test-sidecar/**", "sidecar-root/**"]

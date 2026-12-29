@@ -183,14 +183,26 @@
 #editor-resize {
   /* Same inset as .query-panel (F-gap); the handle closes the editor area from below and
      spans exactly #editor-area's width. Margin consolidated from the second block
-     (phase 1, step 3) — the later block's value won the cascade and is kept. */
-  margin: 0.15rem var(--panel-pad) 0;
+     (phase 1, step 3) — the later block's value won the cascade and is kept.
+     Review: gap below the editor area widened (0.15rem -> 0.5rem) on user request. */
+  margin: 0.5rem var(--panel-pad) 0;
   height: 0.4rem;
   cursor: row-resize;
   background: var(--color-accent-matcha);
   border: var(--border-strong);
   border-radius: var(--radius-sm);
   flex: none;
+}
+
+/* Review: with the editor collapsed the handle below it is useless — hide it.
+   #editor-resize is the direct next sibling of #editor-area. */
+#editor-area.editor-collapsed + #editor-resize {
+  display: none;
+}
+
+/* Review: same for the split-view divider (grid item — visibility keeps the grid row). */
+#editor-area.editor-collapsed ~ #split-divider {
+  visibility: hidden;
 }
 
 #editor-resize:hover {
