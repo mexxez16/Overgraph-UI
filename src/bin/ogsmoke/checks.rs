@@ -230,6 +230,7 @@ pub fn run(h: &mut Harness, connect: &str) {
     dark_kontrast_audit(h);
     toolbar_layout(h);
     toolbar_groups_row(h);
+    toolbar_2d_zeile(h);
     toolbar_3d_themes(h);
     icon_toggles(h);
     icon_style_mode(h);
@@ -3925,6 +3926,45 @@ fn toolbar_groups_row(h: &mut Harness) {
     );
     h.cdp.set_viewport();
     h.frames(3);
+}
+
+/// Increment 3.7 (Option A): In 2D hebt sich die Groups-Zeile per Hintergrund von den
+/// Gruppen-Panels ab (Zeile surface-base, Panels surface-elevated). Geprueft in ALLEN
+/// predefined Themes: RGB-Distanz Zeile vs. Panel >= 15 (Light ist mit 19 die knappste
+/// Stufe, alle anderen >= 26). Defensive: vorher sicher in den 2D-Modus wechseln.
+fn toolbar_2d_zeile(h: &mut Harness) {
+    graph_in_den_vordergrund(h);
+    let _ = h.eval("(() => { const b = document.getElementById('dim-toggle'); const tb = document.getElementById('graph-toolbar'); if (b && tb && tb.classList.contains('graph-toolbar-3d')) b.click(); return true; })()");
+    h.frames(2);
+    let roh = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value).filter(v => v !== 'custom').join(','))()");
+    let ids: Vec<&str> = roh.split(',').filter(|s| !s.is_empty()).collect();
+    if ids.len() < 2 {
+        h.check(false, "2D Zeile: registry options readable from sb-theme", &roh);
+        return;
+    }
+    let mut ok = true;
+    let mut details = Vec::new();
+    for id in &ids {
+        theme_setzen(h, id);
+        let stufen = h.eval(r#"(() => {
+          const bg = el => { const m = getComputedStyle(el).backgroundColor.match(/\d+/g); return m ? m.slice(0,3).map(Number) : null; };
+          const row = bg(document.getElementById('tb-groups'));
+          const panel = bg(document.querySelector('#graph-toolbar .tb-group'));
+          const modus2d = !document.getElementById('graph-toolbar').classList.contains('graph-toolbar-3d');
+          if (!row || !panel) return { ok: false, delta: -1, modus2d };
+          const delta = Math.abs(row[0]-panel[0]) + Math.abs(row[1]-panel[1]) + Math.abs(row[2]-panel[2]);
+          return { ok: modus2d && delta >= 15, delta, modus2d };
+        })()"#);
+        let stufe_ok = stufen["ok"].as_bool().unwrap_or(false);
+        ok = ok && stufe_ok;
+        details.push(format!("{id}: delta={} 2d={}", n(&stufen, "delta"), stufen["modus2d"].as_bool().unwrap_or(false)));
+    }
+    h.check(
+        ok,
+        "2D groups row: background distinct from group panels in all themes",
+        &details.join(" | "),
+    );
+    theme_setzen(h, "dark");
 }
 
 /// Increment 3.6: 3D-Toolbar in ALLEN predefined Themes — jede Theme hat eine eigene
