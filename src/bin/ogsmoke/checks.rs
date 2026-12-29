@@ -3777,8 +3777,7 @@ fn theme_toggle_zyklus(h: &mut Harness) {
     let mut details = Vec::new();
     for schritt in 1..=n {
         let idx = (start + schritt) % n;
-        let (erwartet_id, _) = paare[idx];
-        let (_, erwartet_label) = paare[(idx + 1) % n]; // Label zeigt das NÄCHSTE Theme
+        let (erwartet_id, erwartet_label) = paare[idx]; // Increment 3.8: Label zeigt das AKTUELLE Theme
         let _ = klick(h, "theme-toggle");
         h.frames(2);
         let ist = h.text("(() => document.documentElement.dataset.theme || '')()");

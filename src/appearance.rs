@@ -504,7 +504,8 @@ pub mod web {
     /// Increment 3.1: sync every theme control with the active theme.
     /// - sb-theme (sidebar) and set-theme (settings page) select values
     /// - .theme-predef buttons on the appearance page (active class)
-    /// - #theme-toggle label: shows the theme it switches TO (like the language toggle)
+    /// - #theme-toggle label: shows the CURRENT theme (increment 3.8, user feedback —
+    ///   button and selects always display the same name)
     fn sync_theme_controls(document: &web_sys::Document, theme: &str) {
         use wasm_bindgen::JsValue;
         for id in ["sb-theme", "set-theme"] {
@@ -521,8 +522,9 @@ pub mod web {
             }
         }
         if let Some(btn) = document.get_element_by_id("theme-toggle") {
-            let next = super::theme_label(super::next_theme_id(theme));
-            btn.set_text_content(Some(next));
+            // Increment 3.8: label = current theme (was: next theme, looked "desynced"
+            // next to the selects — user feedback "Möglichkeit 1").
+            btn.set_text_content(Some(super::theme_label(theme)));
         }
     }
 }
