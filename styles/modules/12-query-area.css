@@ -1,4 +1,4 @@
-/* ===== UX-Runde 2, Chunk C: Query-Area-Restrukturierung (Punkte 5.1–5.4, 6.1) ===== */
+/* ===== UX round 2, chunk C: query area restructuring (items 5.1–5.4, 6.1) ===== */
 
 .query-panel {
   display: flex;
@@ -26,12 +26,12 @@
   position: relative;
   flex: 1 1 auto;
   /* --graph-h = height of the drawing area (default 22rem, adjustable via the drag handle).
-     Obergrenze ist --graph-max-h: der freie Platz bis zur Fensterunterkante, scroll-invariant
-     berechnet in query_view.rs (apply_graph_height_limit) bei Start, Resize, Toolbar-/
-     Vollbildwechsel und beim Ziehen. Vorher stand hier ein statisches `calc(100vh - 26rem)`:
-     das deckelte die Canvas bei 813 px Fenster auf 397 px, auch wenn oben viel weniger Platz
+     Upper bound is --graph-max-h: the free space up to the bottom window edge, scroll-invariant
+     computed in query_view.rs (apply_graph_height_limit) on start, resize, toolbar/
+     fullscreen toggle and while dragging. Previously there was a static `calc(100vh - 26rem)`:
+     it capped the canvas at 397 px on an 813 px window, even when much less space above
      was used up (round 25). The toolbar is not counted — it sits below the canvas in the
-     scrollenden #main-col und bleibt per Scroll erreichbar. */
+     scrolling #main-col and remains reachable by scrolling. */
   height: var(--graph-h, 22rem);
   max-height: var(--graph-max-h, 100vh);
   min-height: 8rem;
@@ -57,7 +57,7 @@
   background: transparent;
 }
 
-/* Info-Popup bei Klick auf Node/Edge (Punkt 5.1) */
+/* Info popup on click on node/edge (item 5.1) */
 /* Round 14: popup actions + action column in the results table */
 .popup-actions {
   display: flex;
@@ -91,7 +91,7 @@
   margin-right: 0.2rem;
 }
 
-/* Query Library als Editor-Tab (Runde 14) */
+/* Query library as editor tab (round 14) */
 .lib-tab-bar {
   display: flex;
   align-items: center;
@@ -179,7 +179,7 @@
 
 /* Editor height drag. The graph height handle is called #graph-resize-b since round 4b and is
    styled via .graph-resize* — the old #graph-resize rules were dead CSS
-   (Watchlist-Klasse H, Runde 28). */
+   (watchlist class H, round 28). */
 #editor-resize {
   /* Same inset as .query-panel (F-gap); the handle closes the editor area from below and
      spans exactly #editor-area's width. Margin consolidated from the second block
@@ -286,9 +286,9 @@
   font-family: var(--font-display);
 }
 
-/* ===== UX-Runde 3: Canvas-Resize-Handles am Rand, Vollbild, Status-Farben ===== */
+/* ===== UX round 3: canvas resize handles at the edge, fullscreen, status colors ===== */
 
-/* Resize-Handles direkt am Canvas-Rand: unten, rechts, Ecke (Punkt 5) */
+/* Resize handles directly at the canvas edge: bottom, right, corner (item 5) */
 .graph-resize {
   position: absolute;
   z-index: 65;
@@ -326,7 +326,7 @@
   border-radius: 4px 0 0 0;
 }
 
-/* Graph-Vollbild (Punkt 5) — Toolbar per Schalter ausblendbar */
+/* Graph fullscreen (item 5) — toolbar can be hidden via switch */
 .graph-area.graph-fullscreen {
   position: fixed;
   inset: 0.5rem;
@@ -340,8 +340,8 @@
   display: none;
 }
 
-/* Show the toolbar again (round 25): sits IN the canvas, not in the toolbar — otherwise it
-   der Schalter bei ausgeblendeter Toolbar unerreichbar. Nur sichtbar, wenn sie aus ist. */
+/* Show the toolbar again (round 25): sits IN the canvas, not in the toolbar — otherwise the
+   toggle would be unreachable when the toolbar is hidden. Only visible when it is off. */
 .graph-toolbar-show {
   position: absolute;
   top: 0.45rem;

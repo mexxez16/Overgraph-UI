@@ -1,4 +1,4 @@
-/* ===== Runde 17: Minimap, Legende, Suche ===== */
+/* ===== Round 17: minimap, legend, search ===== */
 .graph-minimap {
   position: absolute;
   right: 0.5rem;
@@ -269,7 +269,7 @@
   padding: 0.1rem 0.35rem;
 }
 
-/* Toolbar-Gruppen (Runde 36): Chips schalten Elementgruppen aus */
+/* Toolbar groups (round 36): chips toggle element groups off */
 .tb-groups {
   display: flex;
   align-items: center;
@@ -277,8 +277,8 @@
   padding-bottom: 0.25rem;
   margin-bottom: 0.25rem;
   border-bottom: 2px dashed var(--color-ink);
-  /* Increment 3.3: flex:none statt flex-basis:100% — die Toolbar ist seit 3.3 eine
-     Column-Flexcontainer, dort waere flex-basis die HOEHE (100% = ganze Toolbar). */
+  /* Increment 3.3: flex:none instead of flex-basis:100% — the toolbar has been a
+     column flex container since 3.3, where flex-basis would be the HEIGHT (100% = whole toolbar). */
   flex: none;
 }
 
@@ -339,8 +339,8 @@
 
 #fs-toggle {
   background: var(--color-accent-yuzu);
-  /* Increment 2.5: war var(--color-ink) — dieses Token existiert nicht, die Deklaration
-     wurde verworfen (kein Schatten in 2D). Jetzt der gemeinsame Brutalismus-Schatten. */
+  /* Increment 2.5: was var(--color-ink) — this token does not exist, the declaration
+     was discarded (no shadow in 2D). Now the shared brutalism shadow. */
   box-shadow: var(--shadow-brutal);
   font-weight: 700;
 }
@@ -351,7 +351,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
-  /* Increment 3.3: flex:none statt flex-basis:100% (Column-Toolbar, siehe .tb-groups) */
+  /* Increment 3.3: flex:none instead of flex-basis:100% (column toolbar, see .tb-groups) */
   flex: none;
 }
 

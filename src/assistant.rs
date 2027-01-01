@@ -196,7 +196,7 @@ pub mod providers {
         }
 
         #[test]
-        fn llama_cpp_hat_eigene_adresse_und_keinen_schluessel() {
+        fn llama_cpp_has_own_address_and_no_key() {
             // Without base_url the local default applies — the provider stays the same.
             let l = parse_provider("llama-cpp", None, Some("qwen2.5-coder-7b")).unwrap();
             assert_eq!(l.id(), "llama-cpp");
@@ -451,7 +451,7 @@ pub mod tools {
         }
 
         #[test]
-        fn allowlist_ist_der_katalog_und_nichts_sonst() {
+        fn allowlist_is_the_catalog_and_nothing_else() {
             for name in allowed_tools() {
                 assert!(check_tool(name).is_ok(), "{name}");
             }
@@ -513,7 +513,7 @@ pub mod tools {
         }
 
         #[test]
-        fn ui_und_doku_werkzeuge_werden_im_sidecar_abgelehnt() {
+        fn ui_and_docs_tools_are_rejected_in_the_sidecar() {
             let _g = lock();
             let (e, dir) = engine();
             let r = execute_tool("view_focus", r#"{"id":1}"#, &e).unwrap_err();
@@ -693,13 +693,13 @@ pub mod markdown {
 
         #[test]
         fn markdown_whitelist_works() {
-            let out = sanitize("# Titel\n**fett** und *kursiv* und `code`\n- Punkt\n> Zitat\n```gql\nMATCH (n) RETURN n\n```");
-            assert!(out.contains("<h2>Titel</h2>"), "{out}");
-            assert!(out.contains("<strong>fett</strong>"), "{out}");
-            assert!(out.contains("<em>kursiv</em>"), "{out}");
+            let out = sanitize("# Title\n**bold** and *italic* and `code`\n- Point\n> Quote\n```gql\nMATCH (n) RETURN n\n```");
+            assert!(out.contains("<h2>Title</h2>"), "{out}");
+            assert!(out.contains("<strong>bold</strong>"), "{out}");
+            assert!(out.contains("<em>italic</em>"), "{out}");
             assert!(out.contains("<code>code</code>"), "{out}");
-            assert!(out.contains("<li>Punkt</li>"), "{out}");
-            assert!(out.contains("<blockquote>Zitat</blockquote>"), "{out}");
+            assert!(out.contains("<li>Point</li>"), "{out}");
+            assert!(out.contains("<blockquote>Quote</blockquote>"), "{out}");
             assert!(out.contains("<pre><code>MATCH (n) RETURN n"), "{out}");
             assert!(out.contains("</code></pre>"), "{out}");
         }

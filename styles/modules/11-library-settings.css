@@ -1,4 +1,4 @@
-/* Query Library (Punkt 10) */
+/* Query library (item 10) */
 .lib-toolbar {
   display: flex;
   gap: 0.4rem;
@@ -60,7 +60,7 @@
   position: static; /* NOT .editor-wrap .editor — otherwise absolute over the whole viewport (header bug) */
 }
 
-/* "/"-Picker im Editor (Punkt 10) */
+/* "/" picker in the editor (item 10) */
 .editor-wrap {
   position: relative;
 }
@@ -94,7 +94,7 @@
   background: var(--color-accent-yuzu);
 }
 
-/* Editor-Tabs: DB-Select rechts (Punkt 5.5) */
+/* Editor tabs: DB select on the right (item 5.5) */
 .editor-tabs {
   display: flex;
   gap: 0.35rem;
@@ -115,7 +115,7 @@
   max-width: 16rem;
 }
 
-/* Settings-Seite (Punkt 3) */
+/* Settings page (item 3) */
 .settings-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
@@ -224,7 +224,7 @@
   cursor: text;
 }
 
-/* Appearance/Themes (Punkt 8) */
+/* Appearance/themes (item 8) */
 .theme-card .lib-card-head {
   align-items: center;
 }
@@ -249,7 +249,7 @@
   color: var(--color-ink-secondary);
 }
 
-/* Assistant-Dock: Kopfzeile kompakter (Punkt 2) */
+/* Assistant dock: more compact header (item 2) */
 .assistant-head strong {
   flex: 1 1 100%;
   font-family: var(--font-display);

@@ -113,8 +113,8 @@ fn rules(ctx: &Ctx) -> String {
         "Help with the task, not around it: answer the question first, then the query, then the caveat."
             .to_string(),
         "Tools are the only way you touch anything. Never claim you ran something you did not.".to_string(),
-        // Kein format! ohne Platzhalter: neuere Clippy-Versionen melden das als
-        // "useless use of format!" und die CI laeuft mit -D warnings.
+        // No format! without placeholders: newer clippy versions report that as
+        // "useless use of format!" and CI runs with -D warnings.
         "Prefer the typed tools (find_nodes, neighbors) over raw GQL. Supply values, not syntax: values are \
          bound as query parameters and never concatenated into the statement."
             .to_string(),
@@ -345,10 +345,10 @@ mod tests {
     }
 
     #[test]
-    fn prompt_ist_englisch_und_strukturiert() {
+    fn prompt_is_english_and_structured() {
         let p = build(&ctx());
         for bad in ["Du bist", "Verstoß", "Regeln:", "Antworte", "Datensätze", "Knoten"] {
-            assert!(!p.contains(bad), "deutscher Rest: {bad}");
+            assert!(!p.contains(bad), "German remainder: {bad}");
         }
         for section in ["# Overgraph Assistant", "# Environment", "# Rules", "# Tools", "# Reference", "# Output"] {
             assert!(p.contains(section), "section missing: {section}");
@@ -357,7 +357,7 @@ mod tests {
     }
 
     #[test]
-    fn werkzeugliste_kommt_aus_dem_katalog() {
+    fn tool_list_comes_from_the_catalog() {
         let p = build(&ctx());
         for t in TOOLS {
             assert!(p.contains(t.name), "tool missing in the Prompt: {}", t.name);
@@ -368,7 +368,7 @@ mod tests {
     }
 
     #[test]
-    fn zugriffsumfang_steht_im_prompt() {
+    fn access_scope_is_stated_in_the_prompt() {
         let read_only = build(&ctx());
         assert!(read_only.contains("READ access only"), "read level missing");
         assert!(read_only.contains("Write access is not granted"), "rule missing");
@@ -381,7 +381,7 @@ mod tests {
     }
 
     #[test]
-    fn formatter_bricht_um_und_haelt_die_breite() {
+    fn formatter_wraps_and_keeps_the_width() {
         let long = format!("- {}", "wort ".repeat(80));
         let out = format_line(&long, 60);
         for line in out.lines() {
@@ -391,20 +391,20 @@ mod tests {
         // Code fences and tables stay untouched
         assert_eq!(format_line("```gql", 20), "```gql");
         assert_eq!(format_line("| a | b |", 5), "| a | b |");
-        assert_eq!(format_line("# Titel", 3), "# Titel");
+        assert_eq!(format_line("# Title", 3), "# Title");
     }
 
     #[test]
-    fn prompt_bleibt_im_budget_und_ist_deterministisch() {
+    fn prompt_stays_within_budget_and_is_deterministic() {
         let a = build(&ctx());
         let b = build(&ctx());
-        assert_eq!(a, b, "zweimal gebaut muss gleich sein");
-        assert!(a.chars().count() <= BUDGET, "{} Zeichen", a.chars().count());
-        assert!(a.chars().count() > 2000, "zu kurz, um nuetzlich zu sein: {}", a.chars().count());
+        assert_eq!(a, b, "built twice must be equal");
+        assert!(a.chars().count() <= BUDGET, "{} chars", a.chars().count());
+        assert!(a.chars().count() > 2000, "too short to be useful: {}", a.chars().count());
     }
 
     #[test]
-    fn ohne_grant_und_ohne_tools_wird_das_gesagt() {
+    fn missing_grant_and_tools_are_stated() {
         let p = build(&Ctx {
             db: None,
             granted: false,
@@ -434,9 +434,9 @@ mod tests {
     }
 
     #[test]
-    fn jahreszeiten_der_listen_formate() {
+    fn wrap_keeps_indent_of_following_lines() {
         // Enumeration with "1." keeps the indent of the following lines
-        let out = wrap("1. Dies ist ein ziemlich langer Satz, der über die Grenze hinausgeht und umgebrochen werden muss.", 40);
+        let out = wrap("1. This is a fairly long sentence that goes beyond the limit and must be wrapped around.", 40);
         let first_indent = out.lines().nth(1).map(|l| l.len() - l.trim_start().len()).unwrap_or(0);
         assert_eq!(first_indent, 3, "{out}");
     }

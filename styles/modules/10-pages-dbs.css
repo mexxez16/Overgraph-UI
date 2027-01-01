@@ -1,4 +1,4 @@
-/* ===== UX-Runde 2: Pages, Sidebar-Sektionen, DB-Tree, Library, Slash-Picker, Settings, Themes ===== */
+/* ===== UX round 2: pages, sidebar sections, DB tree, library, slash picker, settings, themes ===== */
 
 
 
@@ -19,7 +19,7 @@
   font-family: var(--font-display);
 }
 
-/* Sidebar-Sektionen (UX2) */
+/* Sidebar sections (UX2) */
 .sidebar-section {
   font-size: 0.7rem;
   text-transform: uppercase;
@@ -79,7 +79,7 @@
   background: var(--color-accent-sky);
 }
 
-/* Datenbanken-Seite */
+/* Databases page */
 .dbs-toolbar {
   display: flex;
   gap: 0.5rem;
@@ -99,8 +99,8 @@
   margin-top: 0.5rem;
 }
 
-/* Gruppen im Datenbank-Baum: eine Gruppe ist ein Ordner, eine Datenbank ein Graph.
-   Die Einrückung macht die Verzweigung lesbar, die Linie zeigt die Zugehörigkeit. */
+/* Groups in the database tree: a group is a folder, a database is a graph.
+   The indentation makes the branching readable, the line shows the membership. */
 .db-group {
   margin: 0.25rem 0 0.15rem 0;
 }
@@ -178,8 +178,8 @@
   color: var(--color-ink-secondary);
 }
 
-/* Gruppenzeile: Name, Anzahl, Aktionen. Die Aktionen sitzen innen rechts und werden vom
-   Klick auf die Zusammenfassung nicht geschluckt (preventDefault im Handler). */
+/* Group row: name, count, actions. The actions sit inside right and are not swallowed by the
+   click on the summary (preventDefault in the handler). */
 .db-group-name {
   font-family: var(--font-display);
   font-weight: 700;
@@ -202,7 +202,7 @@
   white-space: nowrap;
 }
 
-/* Dialog zum Anlegen / Übernehmen */
+/* Dialog for creating / adopting */
 .db-dialog {
   position: fixed;
   inset: 0;
@@ -280,8 +280,8 @@
   opacity: 0.8;
 }
 
-/* Breadcrumb im Ordner-Browser: jede Ebene ein Klick */
-/* Versionsanzeige in der Topbar (CARGO_PKG_VERSION) */
+/* Breadcrumb in the folder browser: each level one click */
+/* Version display in the topbar (CARGO_PKG_VERSION) */
 .app-version {
   font-family: var(--font-mono);
   font-size: 0.7rem;
@@ -316,7 +316,7 @@
   color: var(--color-ink-primary);
 }
 
-/* Kontextmenü im Baum (Rechtsklick) */
+/* Context menu in the tree (right-click) */
 .db-menu {
   position: fixed;
   z-index: 340;

@@ -523,7 +523,7 @@ pub mod web {
         }
         if let Some(btn) = document.get_element_by_id("theme-toggle") {
             // Increment 3.8: label = current theme (was: next theme, looked "desynced"
-            // next to the selects — user feedback "Möglichkeit 1").
+            // next to the selects — user feedback "option 1").
             btn.set_text_content(Some(super::theme_label(theme)));
         }
     }
@@ -662,7 +662,7 @@ mod tests {
             assistant_profiles: String::new(), assistant_remember_keys: false, icons_off: "query,edit".into(), icon_style: "emoji".into() };
         let back = Settings::from_json(&s.to_json()).unwrap();
         assert_eq!(back.assistant_api_key, ""); // Round 8: key is not persisted
-        assert_eq!(back.assistant_mode, "smart-approve", "Freigabemodus ueberlebt den Roundtrip");
+        assert_eq!(back.assistant_mode, "smart-approve", "approval mode survives the roundtrip");
         let mut expected = s.clone();
         expected.assistant_api_key = String::new();
         assert_eq!(expected, back);
@@ -820,7 +820,7 @@ mod tests {
         }
         // custom/unknown wrap to the first entry
         assert_eq!(next_theme_id("custom"), ids[0]);
-        assert_eq!(next_theme_id("gibts-nicht"), ids[0]);
+        assert_eq!(next_theme_id("does-not-exist"), ids[0]);
         assert_eq!(next_theme_id(""), ids[0]);
     }
 
@@ -830,6 +830,6 @@ mod tests {
             assert_eq!(theme_label(id), label);
         }
         assert_eq!(theme_label("custom"), "Custom");
-        assert_eq!(theme_label("gibts-nicht"), "Custom");
+        assert_eq!(theme_label("does-not-exist"), "Custom");
     }
 }

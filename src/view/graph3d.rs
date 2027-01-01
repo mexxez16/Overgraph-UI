@@ -325,7 +325,7 @@ mod tests {
     }
 
     #[test]
-    fn hervorhebung_bleibt_gleich_gross() {
+    fn highlighting_stays_the_same_size() {
         // 3 px * point_scale * highlight_scale == 14 * dpr — the ring around the selection is
         // thus 14 CSS pixels wide, independent of zoom and screen density.
         for zoom in [1.0, 2.5, 24.0, 100.0] {

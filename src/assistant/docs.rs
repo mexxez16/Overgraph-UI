@@ -262,7 +262,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn alle_dokumente_sind_eingebettet() {
+    fn all_documents_are_embedded() {
         for d in DOCS.iter() {
             assert!(d.text.len() > 1000, "{} is empty", d.id);
             assert!(index_doc(d).len() >= 5, "{} has almost no headings", d.id);
@@ -270,7 +270,7 @@ mod tests {
     }
 
     #[test]
-    fn herkunftskopf_wird_nicht_als_heading_gelesen() {
+    fn origin_header_is_not_read_as_heading() {
         // The copies carry an HTML comment at the top; it contains no `#` line, but must also
         // not appear as content of the first section.
         let api = doc("api").unwrap();
@@ -281,12 +281,12 @@ mod tests {
     }
 
     #[test]
-    fn abschnitt_wird_gefunden_und_gekuerzt() {
+    fn section_is_found_and_truncated() {
         let s = get("api", "Queries").unwrap();
         assert!(s.contains("Queries"), "{s}");
-        assert!(s.chars().count() <= SECTION_MAX_CHARS + 200, "{} Zeichen", s.chars().count());
-        assert!(get("api", "gibt-es-nicht").is_err());
-        assert!(get("nix", "Queries").is_err());
+        assert!(s.chars().count() <= SECTION_MAX_CHARS + 200, "{} chars", s.chars().count());
+        assert!(get("api", "does-not-exist").is_err());
+        assert!(get("none", "Queries").is_err());
         // without a doc ID all documents are searched
         assert!(get("", "Tech stack").unwrap().contains("Rust"));
     }
@@ -300,13 +300,13 @@ mod tests {
     }
 
     #[test]
-    fn suche_findet_zeilen_mit_abschnitt() {
+    fn search_finds_lines_with_section() {
         let hits = search("detach delete", 5);
         assert!(!hits.is_empty(), "no hits");
         assert!(hits.len() <= 5);
         assert!(!hits[0].section.is_empty(), "section not assigned");
         assert!(search_text("detach delete", 5).contains("[api]"));
         assert_eq!(search("   ", 5).len(), 0);
-        assert!(search_text("xyzzy-nicht-vorhanden", 5).starts_with("no matches"));
+        assert!(search_text("xyzzy-not-present", 5).starts_with("no matches"));
     }
 }

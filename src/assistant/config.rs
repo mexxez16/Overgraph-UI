@@ -534,7 +534,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn freigabe_und_gate_bleiben_konsistent() {
+    fn approval_and_gate_stay_consistent() {
         // Claude vocabulary
         let c = AssistantConfig { provider: "claude-cli".into(), approval: "plan".into(), ..Default::default() }.sanitize();
         assert_eq!(c.approval, "plan");
@@ -553,7 +553,7 @@ mod tests {
     }
 
     #[test]
-    fn modi_roundtrip_und_vorgabe() {
+    fn modes_roundtrip_and_default() {
         for m in Mode::ALL {
             assert_eq!(Mode::parse(m.id()), Some(m));
             assert_eq!(Mode::parse(m.label()), Some(m));
@@ -594,7 +594,7 @@ mod tests {
     }
 
     #[test]
-    fn einziger_eigentuemer_haelt_den_wert() {
+    fn single_owner_holds_the_value() {
         set(AssistantConfig { provider: "mistral-api".into(), model: "m1".into(), ..Default::default() });
         assert_eq!(current().provider, "mistral-api");
         update(|c| c.model = "m2".into());
@@ -605,7 +605,7 @@ mod tests {
     }
 
     #[test]
-    fn grants_sind_sitzungsgebunden_und_adressierbar() {
+    fn grants_are_session_bound_and_addressable() {
         revoke_all();
         assert!(!granted("p", "a"));
         grant("p", "a", Access::Read);
@@ -620,14 +620,14 @@ mod tests {
     }
 
     #[test]
-    fn freigabe_kennt_zwei_stufen_und_erweitert_nur() {
+    fn approval_knows_two_levels_and_only_extends() {
         revoke_all();
         grant("p", "a", Access::Read);
         assert!(!granted_write("p", "a"), "read is not write access");
         // Extend to editing
         grant("p", "a", Access::Write);
         assert_eq!(access("p", "a"), Some(Access::Write));
-        assert_eq!(grants().len(), 1, "Erweitern legt keinen zweiten Eintrag an");
+        assert_eq!(grants().len(), 1, "extending does not create a second entry");
         // A second read does not take back the write access — only revoke takes back
         grant("p", "a", Access::Read);
         assert_eq!(access("p", "a"), Some(Access::Write), "no silent downgrade");
@@ -636,16 +636,16 @@ mod tests {
     }
 
     #[test]
-    fn kopf_dichte_und_base_url_vorgabe() {
+    fn head_density_and_base_url_defaults() {
         let c = AssistantConfig { head: "riesig".into(), ..Default::default() }.sanitize();
-        assert_eq!(c.head, "default", "unbekannte Dichte faellt auf default");
+        assert_eq!(c.head, "default", "unknown density falls back to default");
         let c = AssistantConfig { head: "minimal".into(), ..Default::default() }.sanitize();
         assert_eq!(c.head, "minimal");
         assert_eq!(toggle_head("default"), "minimal");
         assert_eq!(toggle_head("minimal"), "hidden");
-        assert_eq!(toggle_head("hidden"), "default", "drei Varianten, dann wieder von vorn");
+        assert_eq!(toggle_head("hidden"), "default", "three variants, then back to the start");
         let c = AssistantConfig { head: "hidden".into(), ..Default::default() }.sanitize();
-        assert_eq!(c.head, "hidden", "die dritte Variante ist erlaubt");
+        assert_eq!(c.head, "hidden", "the third variant is allowed");
         // llama.cpp: address of the local server as default, no key
         let c = AssistantConfig { provider: "llama-cpp".into(), ..Default::default() }.sanitize();
         assert_eq!(c.base_url, crate::assistant::profiles::LLAMA_BASE);
@@ -656,7 +656,7 @@ mod tests {
     }
 
     #[test]
-    fn audit_ring_ist_begrenzt_und_nummeriert() {
+    fn audit_ring_is_bounded_and_numbered() {
         audit_clear();
         for i in 0..(AUDIT_CAP + 25) {
             audit_push("view_focus", &format!("{{\"id\":{i}}}"), "auto", "ok");
@@ -670,7 +670,7 @@ mod tests {
     }
 
     #[test]
-    fn audit_kuerzt_und_bleibt_einzeilig() {
+    fn audit_truncates_and_stays_single_line() {
         audit_clear();
         let long = "x\n".repeat(500);
         audit_push("t", &long, "auto", &long);

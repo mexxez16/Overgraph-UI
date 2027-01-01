@@ -1,5 +1,5 @@
-/* Overgraph UI — Standard-Theme "overgraph.io" (Neo-Brutalismus auf warmem Papier).
-   Tokens aus dem CSS von https://overgraph.io (siehe README.md, Abschnitt Standard-Theme). */
+/* Overgraph UI — default theme "overgraph.io" (neo-brutalism on warm paper).
+   Tokens taken from the CSS of https://overgraph.io (see README.md, section Default theme). */
 
 @font-face {
   font-family: "Space Grotesk";
@@ -48,7 +48,7 @@
   --color-accent-yuzu: #fdfd96;
   --color-shadow-yuzu: #9e9340;
 
-  /* Status & Interaktion */
+  /* Status & interaction */
   --color-state-success: #8bcf9b;
   --color-interactive: #2f6f54;
 
@@ -64,11 +64,11 @@
   /* color-scheme consolidated from the second :root block (phase 1, step 3) */
   color-scheme: light;
 
-  /* Icons (phase 2, increment 2.2): Emoji gemäß Mockup-Orientierung, als CSS-Escapes
-     (ASCII-Quelltext, Kommentare zeigen die Glyphe). \FE0F (VS16) erzwingt Emoji-
-     Darstellung bei Zeichen mit standardmäßiger Text-Präsentation (⚙ ✏ ▶ ⚛ 🗄 👁).
-     Increment 2.1 (Textglyphen) wurde im Review verworfen: zu klein, zu dünne Linien,
-     semantisch unklar. Pro-Icon-Toggles in Settings folgen in Increment 2.3. */
+  /* Icons (phase 2, increment 2.2): emoji according to the mockup orientation, as CSS escapes
+     (ASCII source, comments show the glyph). \FE0F (VS16) forces emoji
+     presentation for characters with default text presentation (⚙ ✏ ▶ ⚛ 🗄 👁).
+     Increment 2.1 (text glyphs) was discarded in review: too small, too thin lines,
+     semantically unclear. Per-icon toggles in Settings follow in increment 2.3. */
   --icon-query: "\1F50D";        /* 🔍 */
   --icon-schema: "\269B\FE0F";   /* ⚛️ */
   --icon-analysis: "\1F4C8";     /* 📈 */
@@ -88,12 +88,12 @@
   --icon-edit: "\270F\FE0F";     /* ✏️ */
 }
 
-/* Increment 3.9: "abgesenkte" Flaechen-Stufe fuer die Groups-Zeile der Graph-Toolbar
-   (17-icons.css: var(--color-surface-sunken, var(--color-surface-base))). Bewusst NICHT
-   in :root — :root gilt fuer alle Themes und wuerde die dunklen Themes mit dem hellen
-   Wert ueberschreiben (beim Messen aufgefallen). Nur Light und Classic White definieren
-   das Token; alle anderen fallen auf surface-base zurueck (dort ist base bereits
-   deutlich dunkler als elevated). Light war base vs. elevated zu subtil (Distanz 19). */
+/* Increment 3.9: "sunken" surface level for the groups row of the graph toolbar
+   (17-icons.css: var(--color-surface-sunken, var(--color-surface-base))). Deliberately NOT
+   in :root — :root applies to all themes and would override the dark themes with the bright
+   value (noticed while measuring). Only Light and Classic White define
+   the token; all others fall back to surface-base (where base is already
+   significantly darker than elevated). Light had base vs. elevated too subtle (distance 19). */
 [data-theme="light"] {
   --color-surface-sunken: #e8e2d6;
 }
@@ -319,8 +319,8 @@ textarea {
   --color-bg-page: #f2f2f0;
   --color-surface-base: #ffffff;
   --color-surface-elevated: #f7f7f5;
-  /* Increment 3.9: siehe :root — klare abgesenkte Stufe fuer die Groups-Zeile
-     (weiss gegen fast-weiss war zu subtil). */
+  /* Increment 3.9: see :root — clear sunken level for the groups row
+     (white against almost-white was too subtle). */
   --color-surface-sunken: #e6e6e4;
   --color-surface-dark: #1a1a1a;
   --color-surface-dark-elevated: #2a2a2a;

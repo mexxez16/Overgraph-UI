@@ -1,4 +1,4 @@
-/* ---- Step 10: Sidebar, Splits, Appearance (alles rem-basiert — Guard-Test appearance::) ---- */
+/* ---- Step 10: sidebar, splits, appearance (all rem-based — guard test appearance::) ---- */
 
 #app-body {
   display: flex;
@@ -107,7 +107,7 @@ body.sidebar-collapsed .sidebar-head strong {
   gap: 0.35rem;
 }
 
-/* Splits: Divider + Grid auf .query-panel */
+/* Splits: divider + grid on .query-panel */
 #split-divider {
   background: var(--color-accent-matcha);
   border: var(--border-strong);
@@ -155,15 +155,15 @@ body.zen .topbar {
   display: none;
 }
 
-/* Hoher Kontrast — zwei Blöcke konsolidiert (phase 1, step 3). Die doppelten Deklarationen
-   hatten identische Werte. F3: high contrast for surfaces too (dark: black text on dark
+/* High contrast — two blocks consolidated (phase 1, step 3). The duplicate declarations
+   had identical values. F3: high contrast for surfaces too (dark: black text on dark
    green would be unreadable). */
 [data-contrast="high"] {
   --color-bg-page: #ffffff;
   --color-surface-base: #ffffff;
-  /* Increment 3.9: sunken fuer helle High-Contrast-Themes (Light/Classic White) —
-     ueberschreibt deren sunken-Wert (gleiche Spezifitaet, spaeteres Modul).
-     Dunkle High-Contrast-Bloecke setzen eigenen Wert #0a0a0a (hoeher Spezifitaet). */
+  /* Increment 3.9: sunken for bright high-contrast themes (Light/Classic White) —
+     overrides their sunken value (same specificity, later module).
+     Dark high-contrast blocks set their own value #0a0a0a (higher specificity). */
   --color-surface-sunken: #ffffff;
   --color-surface-elevated: #f0f0f0;
   --color-ink-primary: #000000;

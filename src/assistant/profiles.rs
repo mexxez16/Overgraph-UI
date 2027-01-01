@@ -292,7 +292,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn jeder_anbieter_hat_ein_vollstaendiges_profil() {
+    fn every_provider_has_a_complete_profile() {
         assert_eq!(PROFILES.len(), 5);
         for p in &PROFILES {
             assert!(!p.approvals.is_empty(), "{} without approval levels", p.id);
@@ -312,7 +312,7 @@ mod tests {
     }
 
     #[test]
-    fn llama_cpp_ist_lokal_und_ohne_schluessel() {
+    fn llama_cpp_is_local_and_without_key() {
         let l = profile("llama-cpp").unwrap();
         assert!(!l.cli, "llama.cpp runs over HTTP");
         assert_eq!(l.base_url, Field::Optional);
@@ -324,7 +324,7 @@ mod tests {
     }
 
     #[test]
-    fn vokabulare_stimmen_mit_den_werkzeugen() {
+    fn vocabularies_match_the_tools() {
         // vibe --help: ask, accept-edits, smart-approve, auto-approve
         let vibe = profile("vibe-cli").unwrap();
         let ids: Vec<&str> = vibe.approvals.iter().map(|a| a.id).collect();
@@ -341,7 +341,7 @@ mod tests {
     }
 
     #[test]
-    fn gate_mapping_ist_konservativ() {
+    fn gate_mapping_is_conservative() {
         assert_eq!(gate_for("claude-cli", "manual"), Mode::Ask);
         assert_eq!(gate_for("claude-cli", "plan"), Mode::Ask, "Plan runs nothing");
         assert_eq!(gate_for("claude-cli", "bypassPermissions"), Mode::AutoApprove);
@@ -352,7 +352,7 @@ mod tests {
     }
 
     #[test]
-    fn hilfetext_wird_zu_auswahlliste() {
+    fn help_text_becomes_selection_list() {
         let help = "Options:\n  --model <model>   Model for the session (e.g. 'fable').\n  --permission-mode <mode>              Permission mode to use for the session\n                                        (choices: \"acceptEdits\", \"auto\", \"bypassPermissions\", \"manual\",\n                                        \"dontAsk\", \"plan\")\n  --plugin-dir <path>   Load plugins.\n";
         let modes = parse_choices(help, "--permission-mode");
         assert_eq!(modes, vec!["acceptEdits", "auto", "bypassPermissions", "manual", "dontAsk", "plan"]);
@@ -364,7 +364,7 @@ mod tests {
     }
 
     #[test]
-    fn flags_nur_fuer_cli_anbieter() {
+    fn flags_only_for_cli_providers() {
         assert_eq!(
             approval_flag("vibe-cli", "accept-edits"),
             Some(("--approval-policy", "accept-edits".to_string()))

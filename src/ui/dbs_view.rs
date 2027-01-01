@@ -140,7 +140,7 @@ pub fn render_dbs() {
                  <div id="db-dialog-attach" hidden>
                    <div class="dbs-row">
                      <label for="db-dialog-path" class="dbs-label">{source}</label>
-                     <input id="db-dialog-path" class="db-url" placeholder="/pfad/zur/datenbank">
+                     <input id="db-dialog-path" class="db-url" placeholder="{db_path_ph}">
                      <button id="db-browse" class="btn">{browse}</button>
                    </div>
                    <div id="db-browser" class="db-browser" hidden>
@@ -148,7 +148,7 @@ pub fn render_dbs() {
                        <button id="db-browser-up" class="btn btn-tiny" title="{up_title}">↑</button>
                        <button id="db-browser-root" class="btn btn-tiny" title="{root_title}">{root}</button>
                        <button id="db-browser-home" class="btn btn-tiny" title="{home_title}">{home}</button>
-                       <input id="db-browser-path" class="db-url" placeholder="/pfad/zum/ordner" title="{path_title}">
+                       <input id="db-browser-path" class="db-url" placeholder="{browser_path_ph}" title="{path_title}">
                        <button id="db-browser-use" class="btn btn-tiny" title="{use_title}">{use_folder}</button>
                      </div>
                      <span id="db-browser-crumbs" class="db-crumbs"></span>
@@ -217,12 +217,14 @@ pub fn render_dbs() {
         loading = tr("loading …"),
         name = tr("Name"),
         name_ph = tr("database name"),
+        db_path_ph = tr("/path/to/database"),
         source = tr("Folder"),
         browse = tr("Browse …"),
         up_title = tr("One folder up"),
         root_title = tr("Jump to the sidecar root"),
         home_title = tr("Jump to the home folder of the sidecar user"),
         path_title = tr("Type a path and press Enter"),
+        browser_path_ph = tr("/path/to/folder"),
         home = tr("Home"),
         use_folder = tr("Use this folder"),
         use_title = tr("Takes the folder shown in the browser as the source"),
@@ -290,7 +292,7 @@ fn close_dialog() {
     show("db-dialog", false);
 }
 
-// ---------------------------------------------------------------- Kontextmenü
+// ---------------------------------------------------------------- Context menu
 
 /// What the context menu was opened on: a database, a group, or nothing (empty area).
 #[derive(Clone, Default)]
@@ -446,7 +448,7 @@ fn parent_of(path: &str) -> String {
 }
 
 fn wire_dbs() {
-    // ---- Sidecar: Adresse verbinden / prüfen
+    // ---- Sidecar: connect / verify address
     if let Some(b) = document().get_element_by_id("dbs-connect") {
         let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
             let url = input_val("dbs-url").trim().to_string();
@@ -517,7 +519,7 @@ fn wire_dbs() {
         b.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
     }
-    // ---- Gruppe anlegen
+    // ---- Create group
     if let Some(b) = document().get_element_by_id("dbs-create-group") {
         let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
             let name = input_val("dbs-new-group").trim().to_string();
@@ -543,14 +545,14 @@ fn wire_dbs() {
         cb.forget();
     }
 
-    // ---- Baum: Klick auf Datenbank = Tab; Klick auf eine Gruppenaktion = Dialog.
-    // `closest` statt `e.target`: ein Klick auf den Text einer Zeile muss zählen, nicht nur
-    // der Rand — genau daran scheiterten die meisten Klicks.
+    // ---- Tree: click on database = tab; click on a group action = dialog.
+    // `closest` instead of `e.target`: a click on the text of a row must count, not only
+    // the edge — most clicks failed exactly because of that.
     if let Some(tree) = document().get_element_by_id("dbs-tree") {
         let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
             let Some(target) = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) else { return };
             if let Some(action) = target.closest("[data-action]").ok().flatten() {
-                e.prevent_default(); // ein Klick auf die Aktion darf die Gruppe nicht zuklappen
+                e.prevent_default(); // a click on the action must not collapse the group
                 let mode = action.get_attribute("data-action").unwrap_or_default();
                 let group = action.get_attribute("data-group").unwrap_or_default();
                 open_dialog(&mode, &group);
@@ -567,12 +569,12 @@ fn wire_dbs() {
         cb.forget();
     }
 
-    // ---- Kontextmenü
+    // ---- Context menu
     if let Some(page) = document().get_element_by_id("page-dbs") {
         let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
             let Some(ev) = e.dyn_ref::<web_sys::MouseEvent>() else { return };
             let Some(target) = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) else { return };
-            // In Eingabefeldern bleibt das native Menü (Kopieren/Einfügen).
+            // In input fields the native menu remains (copy/paste).
             if target.closest("input, textarea, select").ok().flatten().is_some() {
                 return;
             }
@@ -808,8 +810,8 @@ fn wire_dbs() {
         b.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
     }
-    // Sprungmarken: das Home-Verzeichnis des Sidecars ist selten das, was man sucht — der
-    // Root des Sidecars ist der Ort, an dem die Datenbanken liegen.
+    // Shortcuts: the sidecar's home directory is rarely what one is looking for — the
+    // sidecar's root is the place where the databases live.
     if let Some(b) = document().get_element_by_id("db-browser-root") {
         let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
             let root = TREE.with(|t| t.borrow().root.clone());
@@ -827,8 +829,8 @@ fn wire_dbs() {
         b.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
     }
-    // Ein Pfad lässt sich auch eintippen oder einfügen — sonst muss man sich zu einem tief
-    // liegenden Ordner durchklicken.
+    // A path can also be typed or pasted — otherwise one would have to click down to a deep
+    // folder by clicking.
     if let Some(inp) = document().get_element_by_id("db-browser-path") {
         let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
             let Some(ke) = e.dyn_ref::<web_sys::KeyboardEvent>() else { return };
@@ -856,8 +858,8 @@ fn wire_dbs() {
         crumbs.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
     }
-    // "Diesen Ordner übernehmen": ohne ihn war im Browser nur ein Ordner *mit* Datenbank
-    // auswählbar — der offene Ordner selbst ließ sich nicht als Quelle setzen.
+    // "Adopt this folder": without it, only a folder *with* a database was selectable
+    // in the browser — the open folder itself could not be set as source.
     if let Some(b) = document().get_element_by_id("db-browser-use") {
         let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
             let here = DIALOG.with(|d| d.borrow().path.clone());
@@ -876,7 +878,7 @@ fn wire_dbs() {
         cb.forget();
     }
 
-    // Auswahl im Browser: Ordner oeffnen oder als Quelle uebernehmen
+    // Selection in the browser: open folder or adopt as source
     if let Some(list) = document().get_element_by_id("db-browser-list") {
         let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
             let Some(target) = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) else { return };
@@ -1093,7 +1095,7 @@ fn render_tree(filter: &str) {
         if !sichtbar[i] {
             continue;
         }
-        // Gruppen schließen, die nicht mehr Vorfahr sind
+        // Close groups that are no longer ancestors
         while let Some(top) = stack.last() {
             if r.key.starts_with(&format!("{top}/")) {
                 break;

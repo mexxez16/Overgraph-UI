@@ -213,8 +213,8 @@ pub fn render_settings() {
     let icons_rows = {
         let off: Vec<&str> = s.icons_off.split(',').collect();
         let mut o = String::new();
-        // „Alle“-Checkbox (phase 2, increment 2.5): checked wenn kein Icon aus ist;
-        // der indeterminate-Zustand (Teilauswahl) wird im Wiring gesetzt.
+        // "All" checkbox (phase 2, increment 2.5): checked when no icon is off;
+        // the indeterminate state (partial selection) is set in the wiring.
         o.push_str(&format!(
             "<label class=\"row\"><span>{}</span><input id=\"icon-all\" type=\"checkbox\" data-icon-key=\"__all__\"{}></label>",
             esc(&tr("All icons")),
@@ -638,7 +638,7 @@ fn wire_settings() {
     // rebuild icons_off from all boxes, persist and apply live.
     if let Some(group) = document().get_element_by_id("icons-group") {
         let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
-            // „Alle“-Checkbox (increment 2.5): erst alle Einzel-Boxen auf ihren Zustand setzen.
+            // "All" checkbox (increment 2.5): first set all individual boxes to their state.
             if let Some(t) = e.target() {
                 let id = js_sys::Reflect::get(&t, &wasm_bindgen::JsValue::from_str("id"))
                     .ok()
@@ -672,7 +672,7 @@ fn wire_settings() {
                     }
                 }
             }
-            // „Alle“-Box nachführen: checked wenn nichts aus, indeterminate bei Teilauswahl.
+            // Follow the "All" box: checked when nothing is off, indeterminate on partial selection.
             if let Some(all) = document().get_element_by_id("icon-all") {
                 let n_off = off.len();
                 let _ = js_sys::Reflect::set(
@@ -693,7 +693,7 @@ fn wire_settings() {
         }) as Box<dyn FnMut(_)>);
         group.add_event_listener_with_callback("change", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
-        // Initialzustand der „Alle“-Box (indeterminate bei Teilauswahl).
+        // Initial state of the "All" box (indeterminate on partial selection).
         if let Some(all) = document().get_element_by_id("icon-all") {
             let n_off = appearance::web::load().icons_off.split(',').filter(|k| !k.is_empty()).count();
             let _ = js_sys::Reflect::set(

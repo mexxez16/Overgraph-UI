@@ -18,7 +18,7 @@
 //!   POST /db/open      {"key":"projekt/db"} -> {"opened":true,"stats":{..}}   (never creates)
 //!   POST /db/close     {"key":"projekt/db"} -> {"closed":true|false}
 //!   GET  /fs/list?path=/abs/dir -> {"path":..,"parent":..,"entries":[{name,path,database}]}
-//!   POST /db/attach    {"from":"/abs/pfad","group":"Test Group 1","name":"mydb"}
+//!   POST /db/attach    {"from":"/abs/path","group":"Test Group 1","name":"mydb"}
 //!                      -> symlink into <root>/<group>/<name> (data stays where it is)
 //!   X-OG-Db: projekt/db on every data request picks the database; without it `--db` answers.
 //!   POST /assistant/tool  {"name":..,"args":..,"project":..,"db":..} -> catalog Allowlist (403 otherwise), ro against the engine
@@ -336,8 +336,8 @@ mod imp {
             if !src.join("manifest.current").exists() {
                 return Err(tr("the source holds no Overgraph database (manifest.current missing)"));
             }
-            // Beide Sichten prüfen: der angegebene Pfad (ein Symlink im Root zeigt nach außen)
-            // und der aufgelöste. Sonst käme ein Link im Root als "außerhalb" durch.
+            // Check both views: the given path (a symlink in the root points outside)
+            // and the resolved one. Otherwise a link in the root would pass as "outside".
             let given = Path::new(from.trim().trim_end_matches('/'));
             if given.starts_with(&root) || src.starts_with(&root) {
                 return Err(tr("the source already lies under the sidecar root"));
@@ -417,7 +417,7 @@ mod imp {
                     tree(&p, &key, out);
                 }
             }
-            // Zähle die Datenbanken je Gruppe (rekursiv, nach dem Sammeln)
+            // Count the databases per group (recursively, after collecting)
             let dbs: Vec<String> = out.iter().filter(|n| n.is_db).map(|n| n.key.clone()).collect();
             for n in out.iter_mut().filter(|n| !n.is_db) {
                 let prefix = format!("{}/", n.key);
@@ -1134,7 +1134,7 @@ mod imp {
                     }
                 }
             }),
-            // Ein vorhandener Datenbank-Ordner wird als Symlink in eine Gruppe geholt.
+            // An existing database folder is pulled into a group as a symlink.
             ("POST", "/db/attach") => Some({
                 match json_body() {
                     Err(e) => ("400 Bad Request", "application/json", err_json(&format!("bad json: {e}"))),
@@ -1166,7 +1166,7 @@ mod imp {
                     host.open_keys().iter().map(|k| format!("\"{}\"", esc(k))).collect::<Vec<_>>().join(",")
                 ),
             )),
-            // Ordner-Browser für "Ordner übernehmen" / "Sidecar-Root wählen"
+            // Folder browser for "adopt folder" / "choose sidecar root"
             ("GET", "/fs/list") => {
                 let p = query_param(path, "path").unwrap_or_default();
                 Some(("200 OK", "application/json", list_dirs(&p)))
@@ -1890,7 +1890,7 @@ mod imp {
         use super::*;
 
         /// A host rooted in a fresh directory; cleaned up by the caller.
-        fn host_mit_root(root: &Path) -> EngineHost {
+        fn host_with_root(root: &Path) -> EngineHost {
             EngineHost {
                 root: root.to_path_buf(),
                 default_db: root.join("def"),
@@ -1910,16 +1910,16 @@ mod imp {
         }
 
         #[test]
-        fn pfade_duerfen_tiefer_als_projekt_db_sein() {
+        fn paths_may_be_deeper_than_project_db() {
             let root = temp_root("pfade");
-            let host = host_mit_root(&root);
+            let host = host_with_root(&root);
             assert!(host.db_path("default/mydb").is_ok());
             assert!(host.db_path("fach/sub/mydb").is_ok());
-            // Nichts darf aus dem Root heraus: absolute Pfade, "..", Sonderzeichen
+            // Nothing may escape the root: absolute paths, "..", special characters
             assert!(host.db_path("../etc").is_err());
             assert!(host.db_path("a/../../x").is_err());
             assert!(host.db_path("/etc/passwd").is_err());
-            // Leerzeichen sind erlaubt ("Test Group 1"), Pfadtrenner nicht
+            // Spaces are allowed ("Test Group 1"), path separators are not
             assert!(host.db_path("a/b c").is_ok());
             assert!(host.db_path("a/b\\c").is_err());
             assert!(host.db_path("").is_err());
@@ -1927,45 +1927,45 @@ mod imp {
         }
 
         #[test]
-        fn listing_findet_datenbanken_in_jeder_tiefe_und_steigt_nicht_in_sie_ab() {
+        fn listing_finds_databases_at_any_depth_without_descending_into_them() {
             let root = temp_root("listing");
-            // a/db1 ist eine DB, a/b/db2 eine tiefere, a/b ist nur eine Gruppe.
+            // a/db1 is a DB, a/b/db2 a deeper one, a/b is only a group.
             for (db, marker) in [("a/db1", true), ("a/b/db2", true), ("a/b", false)] {
                 let p = root.join(db);
                 std::fs::create_dir_all(&p).unwrap();
                 if marker {
                     std::fs::write(p.join("manifest.current"), b"x").unwrap();
-                    // segments/ ist Teil der DB und darf nicht als DB gelten
+                    // segments/ is part of the DB and must not count as a DB
                     std::fs::create_dir_all(p.join("segments")).unwrap();
                     std::fs::write(p.join("segments/segment_manifest.dat"), b"x").unwrap();
                 }
             }
-            let host = host_mit_root(&root);
+            let host = host_with_root(&root);
             let out = host.list_tree();
             assert!(out.contains("\"key\":\"a/db1\""), "{out}");
             assert!(out.contains("\"key\":\"a/b/db2\""), "{out}");
             assert!(out.contains("\"group\":\"a/b\""), "{out}");
             assert!(!out.contains("segments"), "{out}");
-            // a/b ist eine Gruppe (kein manifest) und erscheint als eigener Knoten
+            // a/b is a group (no manifest) and appears as its own node
             assert!(out.contains("\"key\":\"a/b\",\"name\":\"b\",\"group\":\"a\",\"kind\":\"group\""), "{out}");
-            // a hat zwei Datenbanken unter sich, a/b eine
+            // a has two databases beneath it, a/b one
             assert!(out.contains("\"databases\":2"), "{out}");
             let _ = std::fs::remove_dir_all(&root);
         }
 
         #[test]
-        fn engine_lru_haelt_hoechstens_max_open_datenbanken() {
+        fn engine_lru_holds_at_most_max_open_databases() {
             let _guard = ENGINE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
             let root = temp_root("lru");
-            let host = host_mit_root(&root);
+            let host = host_with_root(&root);
             for i in 0..(MAX_OPEN + 1) {
                 host.open(&format!("p/db{i}"), true).unwrap();
             }
             let keys = host.open_keys();
             assert_eq!(keys.len(), MAX_OPEN, "{keys:?}");
-            assert!(!keys.iter().any(|k| k == "p/db0"), "die aelteste wurde nicht geschlossen: {keys:?}");
+            assert!(!keys.iter().any(|k| k == "p/db0"), "the oldest was not closed: {keys:?}");
             assert!(keys.iter().any(|k| k == &format!("p/db{MAX_OPEN}")));
-            // Schliessen per Key
+            // Close per key
             assert!(host.close_key(&format!("p/db{MAX_OPEN}")));
             assert_eq!(host.open_keys().len(), MAX_OPEN - 1);
             let _ = std::fs::remove_dir_all(&root);
@@ -1973,7 +1973,7 @@ mod imp {
 
 
         #[test]
-        fn leerzeichen_und_umlaute_im_namen_bleiben_zulaessig() {
+        fn spaces_and_umlauts_in_names_remain_allowed() {
             assert!(sanitize_name("Test Group 1").is_ok());
             assert!(sanitize_name("Übungen 2026").is_ok());
             assert!(sanitize_name("a.b").is_ok());
@@ -1984,19 +1984,19 @@ mod imp {
         }
 
         #[test]
-        fn header_schluessel_wird_percent_dekodiert() {
+        fn header_key_is_percent_decoded() {
             assert_eq!(decode_key("Test%20Group%201/mydb"), "Test Group 1/mydb");
             assert_eq!(decode_key("%C3%9Cbungen/db"), "Übungen/db");
             assert_eq!(decode_key("plain/key"), "plain/key");
-            // ein einzelnes Prozentzeichen bleibt stehen, statt zu verschwinden
+            // a single percent sign stays, instead of disappearing
             assert_eq!(decode_key("100%/db"), "100%/db");
         }
 
         #[test]
-        fn ordner_uebernehmen_legt_einen_symlink_in_die_gruppe() {
+        fn adopt_folder_places_a_symlink_in_the_group() {
             let root = temp_root("attach");
-            let host = host_mit_root(&root);
-            // Quelle außerhalb des Roots: eine echte (leere) Overgraph-DB
+            let host = host_with_root(&root);
+            // Source outside the root: a real (empty) Overgraph DB
             let src = std::env::temp_dir().join(format!("ogui-src-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&src);
             std::fs::create_dir_all(&src).unwrap();
@@ -2005,9 +2005,9 @@ mod imp {
             assert!(out.contains("\"attached\":true"), "{out}");
             let link = root.join("Test Group 1").join("quelle");
             let meta = link.symlink_metadata().unwrap();
-            assert!(meta.file_type().is_symlink(), "kein Symlink angelegt");
+            assert!(meta.file_type().is_symlink(), "no symlink created");
             assert_eq!(link.canonicalize().unwrap(), src.canonicalize().unwrap());
-            // Die Quelle liegt nicht im Root: das wird abgelehnt, ebenso ein belegtes Ziel
+            // The source is not under the root: that is rejected, as is an occupied target
             let im_root = root.join("Test Group 1").join("quelle");
             assert!(host.attach(&im_root.to_string_lossy(), "g", "x").is_err());
             assert!(host.attach(&src.to_string_lossy(), "Test Group 1", "quelle").is_err());
@@ -2016,13 +2016,13 @@ mod imp {
         }
 
         #[test]
-        fn derselbe_ordner_wird_nicht_zweimal_geoeffnet() {
+        fn same_folder_is_not_opened_twice() {
             let _guard = ENGINE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
             let root = temp_root("alias");
-            let host = host_mit_root(&root);
+            let host = host_with_root(&root);
             host.open("g/db", true).unwrap();
-            // Ein zweiter Name auf dasselbe Verzeichnis (Symlink) muss abgelehnt werden —
-            // zwei Engines auf einem WAL zerstören die Daten.
+            // A second name for the same directory (symlink) must be rejected —
+            // two engines on one WAL destroy the data.
             let link = root.join("g").join("db2");
             std::os::unix::fs::symlink(root.join("g").join("db"), &link).unwrap();
             let err = host.open("g/db2", false).unwrap_err();
@@ -2031,11 +2031,11 @@ mod imp {
         }
 
         #[test]
-        fn unbekannte_datenbank_wird_nicht_angelegt() {
-            let root = temp_root("nicht-anlegen");
-            let host = host_mit_root(&root);
-            assert!(host.open("p/fehlt", false).is_err());
-            assert!(!root.join("p/fehlt").exists(), "ein Lesewunsch hat eine DB angelegt");
+        fn unknown_database_is_not_created() {
+            let root = temp_root("do-not-create");
+            let host = host_with_root(&root);
+            assert!(host.open("p/missing", false).is_err());
+            assert!(!root.join("p/missing").exists(), "a read request created a DB");
             let _ = std::fs::remove_dir_all(&root);
         }
 
@@ -2043,7 +2043,7 @@ mod imp {
         fn host_name_normalisiert_port_brackets_und_punkt() {
             assert_eq!(host_name("127.0.0.1:8091"), "127.0.0.1");
             assert_eq!(host_name("localhost:8090"), "localhost");
-            // Absoluter (FQDN) Name — rechtmäßig derselbe Host
+            // Absolute (FQDN) name — legitimately the same host
             assert_eq!(host_name("localhost.:8091"), "localhost");
             assert_eq!(host_name("[::1]:8091"), "::1");
             assert_eq!(host_name("http://localhost.:8090"), "localhost");
@@ -2052,7 +2052,7 @@ mod imp {
         }
 
         #[test]
-        fn nur_lokale_hosts_und_origins_erlaubt() {
+        fn only_local_hosts_and_origins_allowed() {
             assert!(is_local_host("127.0.0.1") && is_local_host("localhost") && is_local_host("::1"));
             assert!(!is_local_host("evil.example") && !is_local_host("localhost.evil.example"));
 
@@ -2063,14 +2063,14 @@ mod imp {
         }
 
         #[test]
-        fn origin_mit_punkt_und_ohne_port_wird_akzeptiert() {
-            let mit = |o: &str| origin_allowed(&format!("GET / HTTP/1.1\r\nOrigin: {o}\r\n"));
-            assert_eq!(mit("http://localhost:8090").as_deref(), Some("http://localhost:8090"));
-            assert_eq!(mit("http://localhost.:8090").as_deref(), Some("http://localhost.:8090"));
-            assert_eq!(mit("http://127.0.0.1:8090").as_deref(), Some("http://127.0.0.1:8090"));
-            assert!(mit("http://evil.example").is_none());
-            assert!(mit("http://localhost.evil.example").is_none());
-            assert!(mit("file://x").is_none());
+        fn origin_with_dot_and_without_port_is_accepted() {
+            let with_origin = |o: &str| origin_allowed(&format!("GET / HTTP/1.1\r\nOrigin: {o}\r\n"));
+            assert_eq!(with_origin("http://localhost:8090").as_deref(), Some("http://localhost:8090"));
+            assert_eq!(with_origin("http://localhost.:8090").as_deref(), Some("http://localhost.:8090"));
+            assert_eq!(with_origin("http://127.0.0.1:8090").as_deref(), Some("http://127.0.0.1:8090"));
+            assert!(with_origin("http://evil.example").is_none());
+            assert!(with_origin("http://localhost.evil.example").is_none());
+            assert!(with_origin("file://x").is_none());
         }
     }
 }

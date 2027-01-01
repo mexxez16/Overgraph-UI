@@ -1,13 +1,13 @@
-/* ===== Phase 2: Icon-Größen (modusunabhängig) + pro-Icon-Aus-Schalter =====
-   Increment 2.1/2.2 (Aktivierungs-Regeln für Textglyphen/Emoji) sind in Increment 2.4
-   nach Rust gewandert: icons.rs injiziert das Modus-Stylesheet (<style id="ogui-icon-style">)
-   mit BEWUSST niedriger Spezifität, damit die Aus-Regeln unten immer gewinnen.
-   Glyphen-Modus (Default): SVG-Masken via --glyph-* (ebenfalls aus icons.rs injiziert).
-   Emoji-Modus (Opt-in, Appearance): content: var(--icon-*) aus 01-base-tokens.css.
-   Panel-Labels (.tb-group) tragen bewusst kein Icon (Maske und Text können nicht
-   dasselbe Pseudo-Element teilen) — die Groups-Chips tragen die Toolbar-Icons. */
+/* ===== Phase 2: icon sizes (mode-independent) + per-icon off switches =====
+   Increment 2.1/2.2 (activation rules for text glyphs/emoji) moved to Rust in increment 2.4:
+   icons.rs injects the mode stylesheet (<style id="ogui-icon-style">)
+   with DELIBERATELY low specificity, so that the off rules below always win.
+   Glyph mode (default): SVG masks via --glyph-* (also injected from icons.rs).
+   Emoji mode (opt-in, Appearance): content: var(--icon-*) from 01-base-tokens.css.
+   Panel labels (.tb-group) deliberately carry no icon (mask and text cannot
+   share the same pseudo-element) — the groups chips carry the toolbar icons. */
 
-/* --- Größen (gelten in beiden Modi; als letztes Modul gewinnen sie per Reihenfolge) --- */
+/* --- Sizes (apply in both modes; as the last module they win by order) --- */
 .sidebar-item {
   min-height: 1.75rem;
   padding: 0.3rem 0.6rem;
@@ -27,7 +27,7 @@
   min-height: 1.6rem;
 }
 
-/* --- Increment 2.5: Header-Connection einheitlich (db-tab, Connect/Disconnect, Status) --- */
+/* --- Increment 2.5: header connection uniform (db-tab, Connect/Disconnect, status) --- */
 #db-tabs .db-tab,
 #db-connect,
 #conn-status {
@@ -37,18 +37,18 @@
   align-items: center;
 }
 
-/* --- Increment 2.5/3.3b/3.7: Groups-Zeile als Panel WIE die tb-groups darunter ---
-   Gleiche Optik wie .tb-group: Label-Spalte fett links (absolut positioniert, Spalte per
-   padding-left reserviert), Chips und Schalter fließen rechts davon; .tb-core (3D/
-   Fullscreen) haelt margin-left:auto und bleibt damit rechtsbuendig — auch wenn es auf
-   eine eigene Umbruchzeile umbricht (User-Review: Zeile war "nicht korrekt gestaltet").
-   Increment 3.7 (User-Wahl "Option A"): Hintergrund abgesetzt von den Panels
-   (elevated). Increment 3.9 (User-Review Classic White): helle Themes nutzen die
-   neue Stufe surface-sunken (01-base-tokens.css), weil base vs. elevated dort zu
-   subtil war; dunkle Themes/High Contrast/Custom fallen auf surface-base zurueck.
-   Richtung ist damit ueberall gleich: Zeile dunkler als Panels. Im 3D-Modus
-   überschreiben die tb3d-Regeln aus 13-graph-toolbar.css (höhere Spezifität)
-   weiterhin mit den dortigen drei Stufen. */
+/* --- Increment 2.5/3.3b/3.7: groups row as a panel LIKE the tb-groups below ---
+   Same look as .tb-group: label column bold left (absolutely positioned, column reserved per
+   padding-left), chips and switches flow to the right of it; .tb-core (3D/
+   fullscreen) keeps margin-left:auto and thus stays right-aligned — even when it wraps onto
+   its own line (user review: row was "not styled correctly").
+   Increment 3.7 (user choice "Option A"): background set off from the panels
+   (elevated). Increment 3.9 (user review Classic White): bright themes use the
+   new level surface-sunken (01-base-tokens.css), because base vs. elevated was too
+   subtle there; dark themes/high contrast/custom fall back to surface-base.
+   The direction is thus the same everywhere: row darker than panels. In 3D mode
+   the tb3d rules from 13-graph-toolbar.css (higher specificity)
+   continue to override with the three levels there. */
 .tb-groups {
   position: relative;
   display: flex;
@@ -71,7 +71,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  /* Wie die Gruppen-Labels: mono, klein, uppercase, fett, volle Deckkraft. */
+  /* Like the group labels: mono, small, uppercase, bold, full opacity. */
   font-size: 0.58rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -79,11 +79,11 @@
   opacity: 1;
 }
 
-/* --- Increment 3.3: Label als feste, fette Spalte links; Buttons fließen RECHTS davon.
-   Das Label (::before) ist absolut positioniert und die Spalte per padding-left reserviert.
-   Damit beginnen umbrechende Button-Zeilen rechts der Label-Spalte (unter den Buttons der
-   ersten Zeile) — vorher startete die zweite Zeile am Panel-Rand UNTER dem Label
-   (User-Review: "Axes unter View anstatt unter − 167% +"). */
+/* --- Increment 3.3: label as a fixed, bold column on the left; buttons flow to the RIGHT of it.
+   The label (::before) is absolutely positioned and the column reserved per padding-left.
+   This way wrapping button rows begin right of the label column (below the buttons of the
+   first row) — previously the second row started at the panel edge BELOW the label
+   (user review: "Axes under View instead of under − 167% +"). */
 .tb-group {
   position: relative;
   display: flex;
@@ -105,15 +105,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  /* fetter und volle Deckkraft (User-Review: "etwas fetterer Schrift"; opacity 0.8 aus
-     14-graph-extras.css wird hier überschrieben) */
+  /* bolder and full opacity (user review: "slightly bolder font"; opacity 0.8 from
+     14-graph-extras.css is overridden here) */
   font-weight: 700;
   opacity: 1;
 }
 
-/* Schmale Toolbar: Label als eigene Zeile über den Buttons. Seit 3.3b als CONTAINER-Query
-   (Toolbar-Breite, nicht Viewport) — greift damit auch bei schmaler Graph-Spalte, z.B.
-   bei offenem Assistant-Dock. Gilt für .tb-group und die Groups-Zeile gleichermaßen. */
+/* Narrow toolbar: label as its own row above the buttons. Since 3.3b as a CONTAINER query
+   (toolbar width, not viewport) — thus also applies with a narrow graph column, e.g.
+   with an open assistant dock. Applies to .tb-group and the groups row alike. */
 @container toolbar (max-width: 640px) {
   .tb-group {
     padding-left: 0.45rem;
@@ -135,11 +135,11 @@
   }
 }
 
-/* --- Increment 2.3: pro-Icon-Toggles aus Settings ---
-   apply() (appearance.rs) setzt icon-off-<key>-Klassen aufs <html>; diese Regeln
-   unterdrücken den ::before-Inhalt. Spezifität (html + Klasse + Attribut-Selektor)
-   schlägt die injizierten Aktivierungs-Regeln aus icons.rs, content: none entfernt
-   die Pseudo-Box komplett — in beiden Modi (Maske wie Emoji). */
+/* --- Increment 2.3: per-icon toggles from Settings ---
+   apply() (appearance.rs) sets icon-off-<key> classes on the <html>; these rules
+   suppress the ::before content. Specificity (html + class + attribute selector)
+   beats the injected activation rules from icons.rs, content: none removes
+   the pseudo box completely — in both modes (mask like emoji). */
 html.icon-off-query .sidebar-item[data-page="query"]::before       { content: none; }
 html.icon-off-schema .sidebar-item[data-page="schema"]::before     { content: none; }
 html.icon-off-analysis .sidebar-item[data-page="analyse"]::before  { content: none; }

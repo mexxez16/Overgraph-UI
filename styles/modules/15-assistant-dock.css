@@ -1,4 +1,4 @@
-/* --- Assistant-Dock: Zustands-Render, Freigabekarten, Protokoll (Runde 37) --- */
+/* --- Assistant dock: state render, approval cards, protocol (round 37) --- */
 .assistant-head-top {
   display: flex;
   align-items: center;
@@ -71,7 +71,7 @@
   gap: 0.15rem;
 }
 .assistant-head-minimal #assistant-mode-hint {
-  display: none; /* keine beschreibenden Texte */
+  display: none; /* no descriptive texts */
 }
 
 /* Third density (three-way switch): the header keeps only its control row — one line, and the

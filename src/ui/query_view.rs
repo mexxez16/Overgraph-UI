@@ -37,8 +37,8 @@ pub fn render(panel: &web_sys::Element) {
                    <button class="btn tb-group-chip active" data-tb-group="kette">{t_g_chain}</button>
                    <button class="btn tb-group-chip active" data-tb-group="analyse">{t_g_analysis}</button>
                    <button class="btn tb-group-chip active" data-tb-group="bearbeiten">{t_g_edit}</button>
-                   <!-- Increment 2.5: zweiter Toolbar-Schalter in der Groups-Zeile (auffindbarer);
-                        bleibt mit dem VIEW-Zeilen-Schalter synchron (set_toolbar_hidden). -->
+                   <!-- Increment 2.5: second toolbar switch in the groups row (more discoverable);
+                        stays in sync with the VIEW row switch (set_toolbar_hidden). -->
                    <button id="toolbar-toggle-groups" class="btn tb-all" title="{t_tb_toggle_title}">{t_tb_off}</button>
                    <!-- Mode + Fullscreen: one unit on the right of the group row, no group of its own (F6) -->
                    <div class="tb-core" id="tb-core">
@@ -955,7 +955,7 @@ pub fn render_selection_pub() {
     if let Some((idx, label, from, to)) = &sel.edge {
         let detail = crate::view::canvas::edge_info_table(*idx, false).unwrap_or_default();
         let triplet = crate::view::canvas::edge_info_table(*idx, true).unwrap_or_else(|| {
-            format!("<tr><th>von</th><td>{from}</td></tr><tr><th>edge</th><td>{}</td></tr><tr><th>nach</th><td>{to}</td></tr>", html_escape(label))
+            format!("<tr><th>{}</th><td>{from}</td></tr><tr><th>edge</th><td>{}</td></tr><tr><th>{}</th><td>{to}</td></tr>", tr("from"), html_escape(label), tr("to"))
         });
         html.push_str(&format!(
             "<h4>{}</h4><table class=\"result-table\"><tbody>{detail}</tbody></table>\

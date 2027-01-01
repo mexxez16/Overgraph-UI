@@ -769,7 +769,7 @@ fn datenbanken(h: &mut Harness) {
 
         // 2) A group with a space in its name — the case that used to be refused.
         const feld = document.getElementById('dbs-new-group');
-        const gruppe = 'Check Gruppe 1';
+        const gruppe = 'Check Group 1';
         let gruppeImBaum = false, gruppeStatus = '';
         if (feld) {
           feld.value = gruppe;
@@ -849,17 +849,17 @@ fn datenbanken(h: &mut Harness) {
       })()"#,
     );
     let fehler = s(&r, "err");
-    h.check(fehler.is_empty(), "Databases page exists and opens", if fehler.is_empty() { "Seite offen" } else { &fehler });
+    h.check(fehler.is_empty(), "Databases page exists and opens", if fehler.is_empty() { "page open" } else { &fehler });
     h.check(
         n(&r, "anzahl") > 0.0,
         "Databases page lists the databases under the sidecar root",
-        &format!("{} Einträge: {}", n(&r, "anzahl"), s(&r, "keys")),
+        &format!("{} entries: {}", n(&r, "anzahl"), s(&r, "keys")),
     );
     h.check(
         flag(&r, "hatAdresse") && flag(&r, "hatModus") && n(&r, "erklaerungLaenge") > 200.0,
         "the Sidecar block carries the address, the port mode and an explanation",
         &format!(
-            "Adresse {}, Modus {}, Erklärtext {} Zeichen",
+            "Address {}, mode {}, explainer text {} chars",
             flag(&r, "hatAdresse"),
             flag(&r, "hatModus"),
             n(&r, "erklaerungLaenge")
@@ -869,47 +869,47 @@ fn datenbanken(h: &mut Harness) {
     h.check(
         modus_hinweis.contains("--port 0"),
         "choosing the dynamic port explains how the sidecar reports its address",
-        &format!("Hinweis: {modus_hinweis}"),
+        &format!("Hint: {modus_hinweis}"),
     );
     h.check(
         flag(&r, "connOk"),
         "Check reports the sidecar as reachable",
         &format!("Statuszeile \"{}\"", s(&r, "connText")),
     );
-    // Der gemeldete Defekt: "Test Group 1" scheiterte an der Namensprüfung, und eine leere
-    // Gruppe erschien gar nicht im Baum.
+    // The reported defect: "Check Group 1" failed the name check, and an empty
+    // group did not appear in the tree at all.
     let gruppe = s(&r, "gruppe");
     h.check(
         flag(&r, "gruppeImBaum"),
         "a group with a space in its name is created and appears in the tree",
-        &format!("\"{gruppe}\" im Baum {}, Status \"{}\", Gruppen: {}", flag(&r, "gruppeImBaum"), s(&r, "gruppeStatus"), s(&r, "gruppen")),
+        &format!("\"{gruppe}\" in tree {}, status \"{}\", groups: {}", flag(&r, "gruppeImBaum"), s(&r, "gruppeStatus"), s(&r, "gruppen")),
     );
-    // Der zweite Defekt: `btn btn-tiny db-group-add` lag teilweise außerhalb des sichtbaren Baums.
+    // The second defect: `btn btn-tiny db-group-add` partially lay outside the visible tree.
     h.check(
         n(&r, "aktionenAnzahl") == 2.0 && flag(&r, "aktionenSichtbar"),
         "both group actions sit visible inside the tree",
-        &format!("{} Aktionen, vollständig sichtbar {}", n(&r, "aktionenAnzahl"), flag(&r, "aktionenSichtbar")),
+        &format!("{} actions, fully visible {}", n(&r, "aktionenAnzahl"), flag(&r, "aktionenSichtbar")),
     );
     h.check(
         flag(&r, "createSichtbar") && flag(&r, "createName") && !flag(&r, "createAttach"),
         "+ Database opens a dialog that asks for a name",
-        &format!("Dialog offen {}, Titel \"{}\", Namensfeld {}, Ordnerfeld {}", flag(&r, "createSichtbar"), s(&r, "createTitel"), flag(&r, "createName"), flag(&r, "createAttach")),
+        &format!("Dialog open {}, title \"{}\", name field {}, folder field {}", flag(&r, "createSichtbar"), s(&r, "createTitel"), flag(&r, "createName"), flag(&r, "createAttach")),
     );
     h.check(
         flag(&r, "attachSichtbar") && flag(&r, "attachFeld") && !flag(&r, "attachCreate"),
         "+ Folder opens a dialog with the folder field",
-        &format!("Dialog offen {}, Ordnerfeld {}, Namensfeld {}", flag(&r, "attachSichtbar"), flag(&r, "attachFeld"), flag(&r, "attachCreate")),
+        &format!("Dialog open {}, folder field {}, name field {}", flag(&r, "attachSichtbar"), flag(&r, "attachFeld"), flag(&r, "attachCreate")),
     );
     h.check(
         n(&r, "browserZeilen") > 0.0 && s(&r, "browserPfad") == "/tmp",
         "Browse reads a directory through the sidecar",
-        &format!("{} Zeilen für \"{}\"", n(&r, "browserZeilen"), s(&r, "browserPfad")),
+        &format!("{} rows for \"{}\"", n(&r, "browserZeilen"), s(&r, "browserPfad")),
     );
     let klick_key = s(&r, "klickKey");
     h.check(
         !klick_key.is_empty() && s(&r, "klickAktiv") == klick_key,
         "a click on the text of a database opens its tab",
-        &format!("angeklickt \"{klick_key}\", aktiv \"{}\", {} Tabs", s(&r, "klickAktiv"), n(&r, "tabs")),
+        &format!("clicked \"{klick_key}\", active \"{}\", {} tabs", s(&r, "klickAktiv"), n(&r, "tabs")),
     );
     let manage = s(&r, "manageLabel");
     h.check(
@@ -935,7 +935,7 @@ fn kontextmenue_dbs(h: &mut Harness) {
       const rechtsklick = (el, x, y) => {
         el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x || 120, clientY: y || 200 }));
       };
-      // 1) Gruppe
+      // 1) Group
       const gruppe = Array.from(document.querySelectorAll('#dbs-tree .db-group')).find((g) => g.getAttribute('data-key') === 'default');
       let gruppenMenue = [], menueOffen = false;
       if (gruppe) {
@@ -945,7 +945,7 @@ fn kontextmenue_dbs(h: &mut Harness) {
         menueOffen = !menu.hidden;
         gruppenMenue = items();
       }
-      // 2) "+ Datenbank" aus dem Menü öffnet den Dialog für genau diese Gruppe
+      // 2) "+ Database" from the menu opens the dialog for exactly this group
       let dialogTitel = '', dialogOffen = false;
       const eintrag = document.querySelector('#db-menu [data-menu="create"]');
       if (eintrag) {
@@ -956,7 +956,7 @@ fn kontextmenue_dbs(h: &mut Harness) {
         document.getElementById('db-dialog-cancel').click();
         await wait(250);
       }
-      // 3) Datenbank: Menü mit "Öffnen"
+      // 3) Database: menu with "Open"
       const db = document.querySelector('#dbs-tree .db-item[data-key="__DBKEY__"]');
       let dbMenue = [], dbMenueOffen = false;
       if (db) {
@@ -974,8 +974,8 @@ fn kontextmenue_dbs(h: &mut Harness) {
         aktivNachKlick = aktiv ? aktiv.textContent.trim() : '';
       }
       const menueNachKlick = menu.hidden;
-      // 4) Escape schließt das Menü — das Element neu holen: der Tab hat den Baum neu
-      //    gerendert, das alte ist abgehängt und blubbert nicht mehr zum Seiten-Listener.
+      // 4) Escape closes the menu — re-fetch the element: the tab re-rendered the tree,
+      //    the old one is detached and no longer bubbles to the page listener.
       const dbFrisch = document.querySelector('#dbs-tree .db-item[data-key="__DBKEY__"]');
       rechtsklick(dbFrisch || document.getElementById('dbs-tree'), 140, 260);
       await wait(150);
@@ -996,30 +996,30 @@ fn kontextmenue_dbs(h: &mut Harness) {
     h.check(
         flag(&r, "menueOffen") && s(&r, "gruppenMenue").contains("create") && s(&r, "gruppenMenue").contains("attach"),
         "right-click on a group offers its actions",
-        &format!("Menü offen {}, Einträge \"{}\"", flag(&r, "menueOffen"), s(&r, "gruppenMenue")),
+        &format!("Menu open {}, entries \"{}\"", flag(&r, "menueOffen"), s(&r, "gruppenMenue")),
     );
     h.check(
         flag(&r, "dialogOffen") && s(&r, "dialogTitel").contains("default"),
         "the menu entry opens the create dialog for that group",
-        &format!("Dialog offen {}, Titel \"{}\"", flag(&r, "dialogOffen"), s(&r, "dialogTitel")),
+        &format!("Dialog open {}, title \"{}\"", flag(&r, "dialogOffen"), s(&r, "dialogTitel")),
     );
     h.check(
         flag(&r, "dbMenueOffen") && s(&r, "dbMenue").contains("open") && s(&r, "dbMenue").contains("browse"),
         "right-click on a database offers open and show-folder",
-        &format!("Menü offen {}, Einträge \"{}\"", flag(&r, "dbMenueOffen"), s(&r, "dbMenue")),
+        &format!("Menu open {}, entries \"{}\"", flag(&r, "dbMenueOffen"), s(&r, "dbMenue")),
     );
     h.check(
         s(&r, "aktivNachKlick") == DB_KEY && flag(&r, "menueNachKlick"),
         "the menu entry opens the database tab and closes the menu",
-        &format!("aktiv \"{}\", Menü zu {}", s(&r, "aktivNachKlick"), flag(&r, "menueNachKlick")),
+        &format!("active \"{}\", menu closed {}", s(&r, "aktivNachKlick"), flag(&r, "menueNachKlick")),
     );
     h.check(
         flag(&r, "vorEscape") && flag(&r, "nachEscape"),
         "Escape closes the context menu",
-        &format!("offen vorher {}, zu danach {}", flag(&r, "vorEscape"), flag(&r, "nachEscape")),
+        &format!("open before {}, closed after {}", flag(&r, "vorEscape"), flag(&r, "nachEscape")),
     );
 
-    // 5) Der Ordner-Browser: den offenen Ordner als Quelle nehmen und per Breadcrumb springen
+    // 5) The folder browser: take the open folder as source and jump via breadcrumb
     let b = h.eval(
         r#"(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1036,8 +1036,8 @@ fn kontextmenue_dbs(h: &mut Harness) {
       await wait(1800);
       const browserPfad = document.getElementById('db-browser-path').value.trim();
       const crumbs = document.querySelectorAll('#db-browser-crumbs .db-crumb').length;
-      // Der Browser startet im Home des Sidecar-Nutzers; "Root" springt dorthin, wo die
-      // Datenbanken liegen.
+      // The browser starts in the sidecar user's home; "Root" jumps to where the
+      // databases live.
       const rootText = document.getElementById('dbs-root').textContent.trim();
       document.getElementById('db-browser-root').click();
       await wait(1500);
@@ -1045,20 +1045,20 @@ fn kontextmenue_dbs(h: &mut Harness) {
       document.getElementById('db-browser-home').click();
       await wait(1500);
       const homePfad = document.getElementById('db-browser-path').value.trim();
-      // Pfad tippen statt klicken
+      // Type path instead of clicking
       const feld = document.getElementById('db-browser-path');
       feld.value = rootText;
       feld.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       await wait(1500);
       const getipptPfad = document.getElementById('db-browser-path').value.trim();
-      // Erst hier den Stand lesen: die Sprünge oben haben den Ordner gewechselt, ein früher
-      // gelesener Pfad wäre veraltet.
+      // Only read the state here: the jumps above changed the folder, a path read
+      // earlier would be stale.
       const vorUse = document.getElementById('db-browser-path').value.trim();
       document.getElementById('db-browser-use').click();
       await wait(300);
       const uebernommen = document.getElementById('db-dialog-path').value;
       const nameNach = document.getElementById('db-dialog-name').value;
-      // Breadcrumb: erster Eintrag führt zur obersten Ebene
+      // Breadcrumb: first entry leads to the topmost level
       const erste = document.querySelector('#db-browser-crumbs .db-crumb');
       let crumbZiel = '', crumbPfad = '';
       if (erste) {
@@ -1077,7 +1077,7 @@ fn kontextmenue_dbs(h: &mut Harness) {
         !browsed.is_empty() && s(&b, "uebernommen") == browsed && !s(&b, "nameNach").is_empty(),
         "the folder shown in the browser can be taken as the source",
         &format!(
-            "Browser \"{}\", übernommen \"{}\", Name \"{}\"",
+            "Browser \"{}\", adopted \"{}\", name \"{}\"",
             browsed,
             s(&b, "uebernommen"),
             s(&b, "nameNach")
@@ -1086,7 +1086,7 @@ fn kontextmenue_dbs(h: &mut Harness) {
     h.check(
         !s(&b, "rootText").is_empty() && s(&b, "rootPfad") == s(&b, "rootText"),
         "the Root button jumps to the sidecar root",
-        &format!("Root \"{}\", im Browser \"{}\"", s(&b, "rootText"), s(&b, "rootPfad")),
+        &format!("Root \"{}\", in browser \"{}\"", s(&b, "rootText"), s(&b, "rootPfad")),
     );
     h.check(
         !s(&b, "homePfad").is_empty() && s(&b, "homePfad") != s(&b, "rootText") && s(&b, "getipptPfad") == s(&b, "rootText"),
@@ -1101,7 +1101,7 @@ fn kontextmenue_dbs(h: &mut Harness) {
         n(&b, "crumbs") > 0.0 && !s(&b, "crumbZiel").is_empty() && s(&b, "crumbPfad") == s(&b, "crumbZiel"),
         "the breadcrumb jumps to the level it names",
         &format!(
-            "{} Ebenen, Klick auf \"{}\" landet in \"{}\"",
+            "{} levels, click on \"{}\" lands in \"{}\"",
             n(&b, "crumbs"),
             s(&b, "crumbZiel"),
             s(&b, "crumbPfad")
@@ -1178,7 +1178,7 @@ fn import_in_db(h: &mut Harness, connect: &str) {
         flag(&r, "menueEintrag") && flag(&r, "dialogOffen") && s(&r, "titel").contains(db_name),
         "a database offers \"Add data\" and opens the import dialog for it",
         &format!(
-            "Menüeintrag {}, Dialog offen {}, Titel \"{}\"",
+            "Menu entry {}, dialog open {}, title \"{}\"",
             flag(&r, "menueEintrag"),
             flag(&r, "dialogOffen"),
             s(&r, "titel")
@@ -1260,7 +1260,7 @@ fn leerer_sidecar(h: &mut Harness, connect: &str) {
     let root_text = root.to_string_lossy().to_string();
     // Unique per run: the scratch root is fresh, but the *suite's* root is not — a fixed name
     // would collide with a database of an earlier run and make the tab count meaningless.
-    let gruppe = format!("Leer Gruppe {}", std::process::id());
+    let gruppe = format!("Empty Group {}", std::process::id());
     let key = format!("{gruppe}/db1");
 
     // Phase A: connect to the empty root, follow the action, create a group, open the dialog.
@@ -1335,7 +1335,7 @@ fn leerer_sidecar(h: &mut Harness, connect: &str) {
     h.check(
         flag(&a, "aufDbSeite"),
         "that action leads to the Databases page",
-        &format!("Datenbanken-Seite aktiv {}", flag(&a, "aufDbSeite")),
+        &format!("databases page active {}", flag(&a, "aufDbSeite")),
     );
     h.check(
         s(&a, "gruppen").contains(&gruppe),
@@ -1344,12 +1344,12 @@ fn leerer_sidecar(h: &mut Harness, connect: &str) {
     );
     // The page must act on the address in its field, not on the address of a tab that is
     // still open on another Sidecar — otherwise the group lands on the wrong one.
-    let gruppen_auf_anderem = s(&a, "gruppen").contains("Check Gruppe 1");
+    let gruppen_auf_anderem = s(&a, "gruppen").contains("Check Group 1");
     h.check(
         flag(&a, "dialogOffen") && !gruppen_auf_anderem,
         "the create database dialog opens from the group of *this* sidecar",
         &format!(
-            "Dialog offen {}, Gruppen \"{}\", Tabs \"{}\"",
+            "Dialog open {}, groups \"{}\", tabs \"{}\"",
             flag(&a, "dialogOffen"),
             s(&a, "gruppen"),
             s(&a, "tabs")
@@ -1390,7 +1390,7 @@ fn leerer_sidecar(h: &mut Harness, connect: &str) {
         n(&b, "gleich") == 1.0 && !flag(&b, "dialogOffen") && posts_dbs.len() == 1,
         "one click creates one database, closes the dialog and opens exactly one tab",
         &format!(
-            "Tabs: {tabs} (davon Ziel {}), Titel: {}, Dialog offen {}, POST /dbs: {} ({:?}), Status \"{}\"",
+            "Tabs: {tabs} (of which target {}), title: {}, dialog open {}, POST /dbs: {} ({:?}), status \"{}\"",
             n(&b, "gleich"),
             s(&b, "titel"),
             flag(&b, "dialogOffen"),
@@ -2693,8 +2693,8 @@ fn popup_platzierung(h: &mut Harness) {
             hidden: p.hidden,
             imPopup,
             imBereich: pr.left >= cr.left - 1 && pr.right <= cr.right + 1 && pr.top >= cr.top - 1 && pr.bottom <= cr.bottom + 1,
-            // Der Popup darf aus der Canvas herausragen (der Wrapper klippt nicht mehr),
-            // muss aber vollständig im Fenster liegen.
+            // The popup may protrude from the canvas (the wrapper no longer clips),
+            // but must lie completely within the window.
             imFenster: pr.left >= -1 && pr.top >= -1 && pr.right <= window.innerWidth + 1 && pr.bottom <= window.innerHeight + 1,
             popup: [Math.round(pr.left), Math.round(pr.top), Math.round(pr.width), Math.round(pr.height)],
             punkt: [Math.round(sx), Math.round(sy)],
@@ -2724,7 +2724,7 @@ fn popup_platzierung(h: &mut Harness) {
             punkt.get(1).copied().unwrap_or(0)
         ),
     );
-    // Anforderung geändert: Popups dürfen die Canvas verlassen und nur das Fenster nicht.
+    // Requirement changed: popups may leave the canvas but not the window.
     h.check(
         flag(&info, "imFenster"),
         "popup stays inside the window (may leave the canvas)",
@@ -3523,7 +3523,7 @@ fn destruktiv(h: &mut Harness) {
     h.eval(r#"(() => { const p = document.getElementById('node-popup'); if (p) p.hidden = true; return true; })()"#);
 }
 
-// ---------------------------------------------------------------- Batch 7: Robustheit
+// ---------------------------------------------------------------- Batch 7: Robustness
 
 fn batch7(h: &mut Harness) {
     // 12a) Chunking: LIMIT 400 first returns 200 rows and a load-more button.
@@ -3755,11 +3755,11 @@ fn thema_ueber_url(h: &mut Harness) {
     );
 }
 
-// ---------------------------------------------------------------- Kontrast & Editor
+// ---------------------------------------------------------------- Contrast & Editor
 
-/// Min-WCAG-Kontrast (WCAG 2.1) über alle Textträger eines Selektors: effektiver Hintergrund
-/// wird über die Ahnenkette aufgelöst, halbtransparente Flächen werden verrechnet.
-/// Gibt {ratio, text, sel} des schlechtesten Elements zurück.
+/// Min WCAG contrast (WCAG 2.1) over all text carriers of a selector: effective background
+/// is resolved via the ancestor chain, semi-transparent surfaces are blended.
+/// Returns {ratio, text, sel} of the worst element.
 fn min_kontrast_js(sel: &str) -> String {
     format!(
         r#"(() => {{
@@ -3794,8 +3794,8 @@ fn min_kontrast_js(sel: &str) -> String {
     )
 }
 
-/// Bringt die Query-Seite nach vorne und blendet die Graph-Toolbar ein, wenn ein früherer
-/// Check sie ausgeblendet hat (sonst haben alle Toolbar-Elemente keine Box).
+/// Brings the query page to the front and shows the graph toolbar if an earlier
+/// check hid it (otherwise all toolbar elements have no box).
 fn graph_in_den_vordergrund(h: &mut Harness) {
     h.eval("(() => { const b = document.querySelector('[data-page=\"query\"]'); if (b) b.click(); return !!b; })()");
     h.frames(2);
@@ -3806,9 +3806,9 @@ fn graph_in_den_vordergrund(h: &mut Harness) {
     }
 }
 
-/// Increment 3.1: Theme deterministisch über das Settings-Select setzen. Der Topbar-Toggle
-/// zyklisch durch ALLE predefined Themes — blinde Toggle-Klicks wären von der
-/// Registry-Reihenfolge abhängig und damit fragil.
+/// Increment 3.1: set the theme deterministically via the settings select. The topbar toggle
+/// cycles through ALL predefined themes — blind toggle clicks would depend on the
+/// registry order and thus be fragile.
 fn theme_setzen(h: &mut Harness, id: &str) {
     h.eval(&format!(
         "(() => {{ const s = document.getElementById('set-theme'); if (!s) return false; s.value = {id:?}; s.dispatchEvent(new Event('change', {{bubbles: true}})); return true; }})()"
@@ -3816,11 +3816,11 @@ fn theme_setzen(h: &mut Harness, id: &str) {
     h.frames(2);
 }
 
-/// Increment 3.1: der Topbar-Toggle zyklisch durch ALLE predefined Themes in
-/// Registry-Reihenfolge und synchronisiert sb-theme, set-theme und das Toggle-Label
-/// (zentral über appearance::web::apply). Die erwartete Reihenfolge wird aus den
-/// sb-theme-Optionen gelesen — die werden aus appearance::PREDEFINED_THEMES generiert,
-/// bleibt also single source.
+/// Increment 3.1: the topbar toggle cycles through ALL predefined themes in
+/// registry order and synchronizes sb-theme, set-theme and the toggle label
+/// (centrally via appearance::web::apply). The expected order is read from the
+/// sb-theme options — they are generated from appearance::PREDEFINED_THEMES,
+/// so it remains single source.
 fn theme_toggle_zyklus(h: &mut Harness) {
     theme_setzen(h, "dark");
     let roh = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value + '=' + o.textContent).filter(p => !p.startsWith('custom=')).join('|'))()");
@@ -3836,7 +3836,7 @@ fn theme_toggle_zyklus(h: &mut Harness) {
     let mut details = Vec::new();
     for schritt in 1..=n {
         let idx = (start + schritt) % n;
-        let (erwartet_id, erwartet_label) = paare[idx]; // Increment 3.8: Label zeigt das AKTUELLE Theme
+        let (erwartet_id, erwartet_label) = paare[idx]; // Increment 3.8: label shows the CURRENT theme
         let _ = klick(h, "theme-toggle");
         h.frames(2);
         let ist = h.text("(() => document.documentElement.dataset.theme || '')()");
@@ -3844,7 +3844,7 @@ fn theme_toggle_zyklus(h: &mut Harness) {
         let st = h.text("(() => { const s = document.getElementById('set-theme'); return s ? s.value : 'missing'; })()");
         let label = h.text("(() => { const b = document.getElementById('theme-toggle'); return b ? (b.textContent || '').trim() : 'missing'; })()");
         ok = ok && ist == erwartet_id && sb == erwartet_id && st == erwartet_id && label == erwartet_label;
-        details.push(format!("{erwartet_id}: theme={ist} sb={sb} set={st} label={label} (Label erwartet: {erwartet_label})"));
+        details.push(format!("{erwartet_id}: theme={ist} sb={sb} set={st} label={label} (label expected: {erwartet_label})"));
     }
     h.check(
         ok,
@@ -3853,7 +3853,7 @@ fn theme_toggle_zyklus(h: &mut Harness) {
     );
 }
 
-/// Increment 3.2: Kontrast setzen über das Sidebar-Select (sb-contrast).
+/// Increment 3.2: set contrast via the sidebar select (sb-contrast).
 fn kontrast_setzen(h: &mut Harness, wert: &str) {
     h.eval(&format!(
         "(() => {{ const s = document.getElementById('sb-contrast'); if (!s) return false; s.value = {wert:?}; s.dispatchEvent(new Event('change', {{bubbles: true}})); return true; }})()"
@@ -3861,11 +3861,11 @@ fn kontrast_setzen(h: &mut Harness, wert: &str) {
     h.frames(2);
 }
 
-/// Increment 3.2: Kontrast-Audit im Dark-Theme über einen erweiterten Selektor-Set
-/// (u.a. .sidebar-section, .hint, .stats-bar — sie nutzen --color-ink-secondary, das im
-/// High-Contrast-Fall bisher fast schwarz auf fast schwarz rendete, gemessen ~1.1:1,
-/// weil der generische [data-contrast="high"]-Block in 09-sidebar-appearance.css mit
-/// #1a1a1a gewann). Gemessen wird normal und mit High Contrast; danach zurück.
+/// Increment 3.2: contrast audit in the dark theme over an extended selector set
+/// (among others .sidebar-section, .hint, .stats-bar — they use --color-ink-secondary, which
+/// in the high-contrast case previously rendered almost black on almost black, measured ~1.1:1,
+/// because the generic [data-contrast="high"] block in 09-sidebar-appearance.css won with
+/// #1a1a1a). Measured normally and with high contrast; afterwards back.
 fn dark_kontrast_audit(h: &mut Harness) {
     let sel = ".btn, .status-pill, .sidebar-item, .db-tab, .card, .stats-bar, .conn-status, .sidebar-section, .hint, .tb-groups-label, .badge, .app-version";
     theme_setzen(h, "dark");
@@ -3892,15 +3892,15 @@ fn dark_kontrast_audit(h: &mut Harness) {
     theme_setzen(h, "dark");
 }
 
-/// Increment 3.3: Toolbar-Layout — jede .tb-group auf eigener Zeile (niemals nebeneinander),
-/// Label fett (font-weight >= 700) und alle Buttons RECHTS der Label-Spalte (auch umbrechende
-/// Zeilen; vorher startete die zweite Zeile unter dem Label).
+/// Increment 3.3: toolbar layout — each .tb-group on its own row (never side by side),
+/// label bold (font-weight >= 700) and all buttons RIGHT of the label column (also wrapping
+/// rows; previously the second row started under the label).
 fn toolbar_layout(h: &mut Harness) {
     graph_in_den_vordergrund(h);
     let messung = h.eval(r#"(() => {
       const groups = Array.from(document.querySelectorAll('#graph-toolbar .tb-group'));
       const sicht = groups.filter(g => g.getClientRects().length);
-      if (sicht.length < 2) return { ok: false, grund: 'zu wenige sichtbare Gruppen: ' + sicht.length };
+      if (sicht.length < 2) return { ok: false, grund: 'too few visible groups: ' + sicht.length };
       let untereinander = true;
       for (let i = 1; i < sicht.length; i++) {
         if (sicht[i].getBoundingClientRect().top < sicht[i-1].getBoundingClientRect().bottom - 1) untereinander = false;
@@ -3925,15 +3925,15 @@ fn toolbar_layout(h: &mut Harness) {
     );
 }
 
-/// Increment 3.3b: Groups-Zeile (tb-groups) wie die Gruppen-Panels gestaltet — Label-Spalte
-/// fett links, Chips rechts davon, .tb-core (3D/Fullscreen) rechtsbuendig. Geprueft bei
-/// breiter Toolbar und nach Viewport-Wechsel auf 500px (Container-Query-Fallback:
-/// Label eigene Zeile, fuer .tb-groups UND .tb-group).
+/// Increment 3.3b: groups row (tb-groups) styled like the group panels — label column
+/// bold left, chips right of it, .tb-core (3D/fullscreen) right-aligned. Checked at
+/// wide toolbar and after viewport switch to 500px (container query fallback:
+/// label own row, for .tb-groups AND .tb-group).
 fn toolbar_groups_row(h: &mut Harness) {
     graph_in_den_vordergrund(h);
     let breit = h.eval(r#"(() => {
       const row = document.getElementById('tb-groups');
-      if (!row) return { ok: false, grund: 'tb-groups fehlt' };
+      if (!row) return { ok: false, grund: 'tb-groups missing' };
       const style = getComputedStyle(row);
       const rl = row.getBoundingClientRect();
       const label = row.querySelector('.tb-groups-label');
@@ -3957,7 +3957,7 @@ fn toolbar_groups_row(h: &mut Harness) {
         &format!("{:?}", breit),
     );
 
-    // Schmal: Viewport auf 500px — der Container-Query-Fallback muss greifen.
+    // Narrow: viewport to 500px — the container query fallback must kick in.
     let _ = h.cdp.call(
         "Emulation.setDeviceMetricsOverride",
         serde_json::json!({"width": 500, "height": 800, "deviceScaleFactor": 1, "mobile": false}),
@@ -3965,7 +3965,7 @@ fn toolbar_groups_row(h: &mut Harness) {
     h.frames(3);
     let schmal = h.eval(r#"(() => {
       const row = document.getElementById('tb-groups');
-      if (!row) return { ok: false, grund: 'tb-groups fehlt' };
+      if (!row) return { ok: false, grund: 'tb-groups missing' };
       const label = row.querySelector('.tb-groups-label');
       const cs = getComputedStyle(label);
       const lr = label.getBoundingClientRect();
@@ -3986,11 +3986,11 @@ fn toolbar_groups_row(h: &mut Harness) {
     h.frames(3);
 }
 
-/// Increment 3.7/3.9 (Option A + surface-sunken): In 2D hebt sich die Groups-Zeile per
-/// Hintergrund von den Gruppen-Panels ab (Zeile surface-sunken mit Fallback surface-base,
-/// Panels surface-elevated). Geprueft in ALLEN predefined Themes: RGB-Distanz Zeile vs.
-/// Panel >= 24 (seit 3.9 ist Navy mit 26 die knappste Stufe; Light/Classic White liegen
-/// durch surface-sunken bei 51). Defensive: vorher sicher in den 2D-Modus wechseln.
+/// Increment 3.7/3.9 (Option A + surface-sunken): in 2D the groups row stands out per
+/// background from the group panels (row surface-sunken with fallback surface-base,
+/// panels surface-elevated). Checked in ALL predefined themes: RGB distance row vs.
+/// panel >= 24 (since 3.9 Navy with 26 is the tightest level; Light/Classic White are
+/// at 51 through surface-sunken). Defensive: safely switch to 2D mode beforehand.
 fn toolbar_2d_zeile(h: &mut Harness) {
     graph_in_den_vordergrund(h);
     let _ = h.eval("(() => { const b = document.getElementById('dim-toggle'); const tb = document.getElementById('graph-toolbar'); if (b && tb && tb.classList.contains('graph-toolbar-3d')) b.click(); return true; })()");
@@ -4026,10 +4026,10 @@ fn toolbar_2d_zeile(h: &mut Harness) {
     theme_setzen(h, "dark");
 }
 
-/// Increment 3.6: 3D-Toolbar in ALLEN predefined Themes — jede Theme hat eine eigene
-/// Palette (User-freigegeben). Geprueft wird pro Theme: (a) Textkontrast >= 4.5 in der
-/// 3D-Leiste, (b) Groups-Zeile und Gruppen-Panels haben messbar unterschiedliche
-/// Hintergruende (Stufen-Distanz >= 24 über die RGB-Kanäle). Danach 2D + dark.
+/// Increment 3.6: 3D toolbar in ALL predefined themes — each theme has its own
+/// palette (user-approved). Checked per theme: (a) text contrast >= 4.5 in the
+/// 3D bar, (b) groups row and group panels have measurably different
+/// backgrounds (level distance >= 24 across the RGB channels). Afterwards 2D + dark.
 fn toolbar_3d_themes(h: &mut Harness) {
     graph_in_den_vordergrund(h);
     let tb_sel = "#graph-toolbar .btn, #graph-toolbar .badge, #graph-toolbar .tb-group-chip, #graph-toolbar .conn-status, #graph-toolbar .tb-groups-label";
@@ -4069,11 +4069,11 @@ fn toolbar_3d_themes(h: &mut Harness) {
     theme_setzen(h, "dark");
 }
 
-/// Increment 3.4: ALLE predefined Themes (Registry — gelesen aus den sb-theme-Optionen,
-/// die aus appearance::PREDEFINED_THEMES generiert werden) sind über das Settings-Select
-/// live wählbar, schlechter Textkontrast >= 4.5 (WCAG) je Theme, danach zurück nach dark —
-/// die folgenden Checks setzen den ?theme=dark-Zustand voraus.
-/// Ersetzt den früheren Space-only-Check (space_theme).
+/// Increment 3.4: ALL predefined themes (registry — read from the sb-theme options,
+/// which are generated from appearance::PREDEFINED_THEMES) are live selectable via the
+/// settings select, text contrast >= 4.5 (WCAG) per theme, afterwards back to dark —
+/// the following checks assume the ?theme=dark state.
+/// Replaces the earlier space-only check (space_theme).
 fn predefined_themes_kontrast(h: &mut Harness) {
     let roh = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value).filter(v => v !== 'custom').join(','))()");
     let ids: Vec<&str> = roh.split(',').filter(|s| !s.is_empty()).collect();
@@ -4102,9 +4102,9 @@ fn predefined_themes_kontrast(h: &mut Harness) {
     h.check(zurueck == "dark", "theme check returns to the dark theme", &zurueck);
 }
 
-/// Increment 2.3: die Icon-Toggles in Settings schalten das ::before-Icon aus und
-/// wieder an. Der Checkbox-Change bubbelt zur Gruppe, der Handler baut icons_off neu,
-/// speichert und wendet an; gemessen wird der berechnete ::before-Inhalt.
+/// Increment 2.3: the icon toggles in Settings switch the ::before icon off and
+/// on again. The checkbox change bubbles to the group, the handler rebuilds icons_off,
+/// saves and applies it; measured is the computed ::before content.
 fn icon_toggles(h: &mut Harness) {
     let setzen = |h: &mut Harness, an: bool| {
         h.eval(&format!(
@@ -4129,7 +4129,7 @@ fn icon_toggles(h: &mut Harness) {
         "icon toggle on restores the ::before icon",
         &format!("content = {an}"),
     );
-    // Persistenz: icons_off muss in den Settings gelandet sein (und nach dem Re-Aktivieren leer).
+    // Persistence: icons_off must have landed in the settings (and be empty after re-activating).
     let gespeichert = h.text("(() => { try { const s = JSON.parse(localStorage.getItem('ogui-settings') || '{}'); return String(s.icons_off === undefined ? 'missing' : s.icons_off); } catch (e) { return 'error'; } })()");
     h.check(
         gespeichert.is_empty(),
@@ -4138,9 +4138,9 @@ fn icon_toggles(h: &mut Harness) {
     );
 }
 
-/// Increment 2.4: der Appearance-Schalter wechselt zwischen Glyphen-Modus (Default,
-/// SVG-Maske aus der Rust-Injektion) und Emoji-Modus (Opt-in). Gemessen werden
-/// mask-image bzw. content des Sidebar-Query-Icons und die Persistenz.
+/// Increment 2.4: the appearance switch changes between glyph mode (default,
+/// SVG mask from the Rust injection) and emoji mode (opt-in). Measured are
+/// mask-image resp. content of the sidebar query icon and the persistence.
 fn icon_style_mode(h: &mut Harness) {
     let maske = |h: &mut Harness| {
         h.text("(() => { const el = document.querySelector('.sidebar-item[data-page=\"query\"]'); if (!el) return 'missing'; const cs = getComputedStyle(el, '::before'); return String(cs.maskImage || cs.webkitMaskImage || 'none'); })()")
@@ -4154,14 +4154,14 @@ fn icon_style_mode(h: &mut Harness) {
         ));
         h.frames(2);
     };
-    // Default: Glyphen-Modus — SVG-Maske, kein Emoji-Content.
+    // Default: glyph mode — SVG mask, no emoji content.
     let m0 = maske(h);
     h.check(
         m0.contains("data:image/svg+xml"),
         "default icon mode is SVG glyphs (mask-image data-uri from the Rust injection)",
         &m0.chars().take(90).collect::<String>(),
     );
-    // Wechsel auf Emoji über den Appearance-Schalter.
+    // Switch to emoji via the appearance switch.
     klicken(h, "emoji");
     let i1 = inhalt(h);
     h.check(
@@ -4171,7 +4171,7 @@ fn icon_style_mode(h: &mut Harness) {
     );
     let gespeichert = h.text("(() => { try { const s = JSON.parse(localStorage.getItem('ogui-settings') || '{}'); return String(s.icon_style || 'missing'); } catch (e) { return 'error'; } })()");
     h.check(gespeichert == "emoji", "icon style persists in ogui-settings", &gespeichert);
-    // Zurück auf Glyphen (Default für alle folgenden Checks).
+    // Back to glyphs (default for all following checks).
     klicken(h, "glyphs");
     let m2 = maske(h);
     h.check(
@@ -4181,13 +4181,13 @@ fn icon_style_mode(h: &mut Harness) {
     );
 }
 
-/// Kontrast in beiden Themes, Canvas-Hintergrund im dunklen Theme, Editor-Drag und
-/// Einklapp-Schalter. Diese vier waren gemeldet und von keinem Check abgedeckt:
-/// im dunklen Theme stand near-white Tinte auf den Pastellflächen (1.05:1), die 3D-Toolbar
-/// erbte Theme-Tokens (dunkle Tinte auf dunklen Chips, 1.25:1), der Canvas blieb hell und
-/// der Editor-Höhengriff klemmte am Minimum.
+/// Contrast in both themes, canvas background in the dark theme, editor drag and
+/// collapse switch. These four were reported and covered by no check:
+/// in the dark theme near-white ink stood on the pastel surfaces (1.05:1), the 3D toolbar
+/// inherited theme tokens (dark ink on dark chips, 1.25:1), the canvas stayed bright and
+/// the editor height grip stuck at the minimum.
 fn kontrast_und_editor(h: &mut Harness) {
-    // thema_ueber_url hat die App mit ?theme=dark laufen lassen
+    // thema_ueber_url left the app running with ?theme=dark
     let thema = h.text("(() => document.documentElement.dataset.theme || '')()");
 
     let akzent = ".btn, .status-pill, .sidebar-item.active, .db-tab.active";
@@ -4198,7 +4198,7 @@ fn kontrast_und_editor(h: &mut Harness) {
         &format!("{thema}: {} - {}", n(&dunkel, "ratio"), dunkel["text"].as_str().unwrap_or("")),
     );
 
-    // Canvas malt seine Fläche selbst — im dunklen Theme muss sie dunkel sein
+    // Canvas paints its surface itself — in the dark theme it must be dark
     let pixel = h.eval(
         "(() => { const c = document.getElementById('graph-canvas'); if (!c || !c.getContext) return -1;          const ctx = c.getContext('2d'); if (!ctx) return -1; const d = ctx.getImageData(2, 2, 1, 1).data;          return Math.round((d[0] + d[1] + d[2]) / 3); })()",
     );
@@ -4208,10 +4208,10 @@ fn kontrast_und_editor(h: &mut Harness) {
         &format!("mean brightness at (2,2): {} (light theme was 248)", pixel),
     );
 
-    // 3D-Toolbar ist ein dunkles Instrumentenbrett — in BEIDEN Themes mit eigenem Ink.
-    // Nach dem Theme-Reload kann eine andere Seite vorne stehen oder die Toolbar per
-    // Schalter ausgeblendet sein: erst den Graphen in den Vordergrund holen, sonst misst
-    // der Kontrast-Check nur unsichtbare Elemente.
+    // 3D toolbar is a dark instrument panel — in BOTH themes with its own ink.
+    // After the theme reload another page may be in front or the toolbar hidden via
+    // switch: first bring the graph to the foreground, otherwise the contrast check
+    // measures only invisible elements.
     graph_in_den_vordergrund(h);
     let tb_sel = "#graph-toolbar .btn, #graph-toolbar .badge, #graph-toolbar .tb-group-chip, #graph-toolbar .conn-status";
     let im_3d = h.eval("(() => { const b = document.getElementById('dim-toggle'); if (!b) return false; b.click(); return true; })()");
@@ -4223,9 +4223,9 @@ fn kontrast_und_editor(h: &mut Harness) {
         &format!("{} - {}", n(&tb_dunkel, "ratio"), tb_dunkel["sel"].as_str().unwrap_or("")),
     );
 
-    // helles Theme: gleiche Leiste, gleiche Anforderung
-    // Increment 3.1: der Toggle zyklisch jetzt durch ALLE Themes — das Theme hier
-    // deterministisch über das Settings-Select setzen statt blind zu klicken.
+    // bright theme: same bar, same requirement
+    // Increment 3.1: the toggle now cycles through ALL themes — set the theme here
+    // deterministically via the settings select instead of clicking blindly.
     theme_setzen(h, "light");
     let hell = h.text("(() => document.documentElement.dataset.theme || '')()");
     let tb_hell = h.eval(&min_kontrast_js(tb_sel));
@@ -4245,11 +4245,11 @@ fn kontrast_und_editor(h: &mut Harness) {
         "light theme: text on the pastel accent surfaces stays readable",
         &format!("{}", n(&akzent_hell, "ratio")),
     );
-    let _ = klick(h, "dim-toggle"); // zurück auf 2D
+    let _ = klick(h, "dim-toggle"); // back to 2D
     h.frames(2);
 
-    // Editor: Höhengriff zieht wirklich (er klemmte am Minimum) und der Schalter klappt ein/aus
-    theme_setzen(h, "dark"); // zurück ins dunkle Theme wie am Blockanfang
+    // Editor: height grip really drags (it stuck at the minimum) and the switch collapses/expands
+    theme_setzen(h, "dark"); // back to the dark theme as at the block start
     let seite = h.eval("(() => { const b = document.querySelector('[data-page=\"query\"]'); if (!b) return false; b.click(); return true; })()");
     h.frames(3);
     let h0 = h.num("(() => { const a = document.getElementById('editor-area'); return a ? a.getBoundingClientRect().height : -1; })()");
@@ -4292,14 +4292,14 @@ fn kontrast_und_editor(h: &mut Harness) {
 
 // ---------------------------------------------------------------- Zoom & Layout
 
-/// Der UI-Zoom (root font-size) muss alles Layout-Relevante mitnehmen, und die drei
-/// Spalten (Graph, Editor, Results) müssen links auf derselben Kante stehen.
-/// Gemeldet waren: Tabs/Sidebar-Leiste blieben bei 13.33px (Formularelemente erben die
-/// Schrift nicht), Sidebar-Breite und Minimap standen in px, und die Result-Tabelle stand
-/// 1rem links von Graph und Editor.
+/// The UI zoom (root font-size) must take along everything layout-relevant, and the three
+/// columns (graph, editor, results) must stand on the same left edge.
+/// Reported were: tabs/sidebar bar stayed at 13.33px (form elements do not inherit the
+/// font), sidebar width and minimap stood in px, and the result table stood
+/// 1rem left of graph and editor.
 fn zoom_und_layout(h: &mut Harness) {
     graph_in_den_vordergrund(h);
-    // Die Zoom-Knöpfe sitzen in der Sidebar — ggf. erst aufklappen
+    // The zoom buttons sit in the sidebar — expand first if needed
     if !klick_probe(h, "sb-zoom-in") {
         let _ = klick(h, "sidebar-toggle");
         h.frames(2);
@@ -4320,7 +4320,7 @@ fn zoom_und_layout(h: &mut Harness) {
     let k = n(&b, "root") / n(&a, "root").max(0.01);
     let verhaeltnis = |key: &str| {
         let v = n(&a, key);
-        if v <= 0.0 { return k; } // nicht sichtbar (z. B. Minimap aus) — nicht bewerten
+        if v <= 0.0 { return k; } // not visible (e.g. minimap off) — do not rate
         n(&b, key) / v
     };
     let (rs, rm, rt, rn) = (verhaeltnis("sb"), verhaeltnis("mini"), verhaeltnis("tab"), verhaeltnis("nav"));
@@ -4336,8 +4336,8 @@ fn zoom_und_layout(h: &mut Harness) {
     }
     h.frames(2);
 
-    // Linke Kante: Graph, Editor und die Result-Tabelle. Die Results sind zugeklappt,
-    // solange niemand eine Query gefahren hat — hier aufklappen, sonst prüft der Check nichts.
+    // Left edge: graph, editor and the result table. The results are collapsed
+    // as long as nobody ran a query — expand here, otherwise the check verifies nothing.
     let auf = h.eval("(() => { const b = document.getElementById('results-body'); const t = document.getElementById('results-toggle'); if (b && b.hidden && t) { t.click(); return true; } return false; })()");
     if auf.as_bool() == Some(true) {
         h.frames(2);
@@ -4359,10 +4359,10 @@ fn zoom_und_layout(h: &mut Harness) {
     h.check(
         n(&kanten, "table") < 0.0 || n(&kanten, "table") == n(&kanten, "graph"),
         "result table lines up with the graph on the left border",
-        &format!("table {} vs graph {} (ungemessen, wenn Results zu)", n(&kanten, "table"), n(&kanten, "graph")),
+        &format!("table {} vs graph {} (not measured when results are closed)", n(&kanten, "table"), n(&kanten, "graph")),
     );
 
-    // Griff unter der Editor-Fläche; die Pane wächst mit
+    // Grip below the editor surface; the pane grows along
     let griff = h.eval(
         r#"(() => {
         const r = document.getElementById('editor-resize').getBoundingClientRect();
@@ -4397,7 +4397,7 @@ fn zoom_und_layout(h: &mut Harness) {
     );
 }
 
-/// Klickt nur, wenn das Element existiert (für optionale Schalter wie die Sidebar).
+/// Clicks only if the element exists (for optional switches like the sidebar).
 fn klick_probe(h: &mut Harness, id: &str) -> bool {
     let da = h.eval(&format!("(() => !!document.getElementById({id:?}))()"));
     if da.as_bool() != Some(true) {
@@ -4408,13 +4408,13 @@ fn klick_probe(h: &mut Harness, id: &str) -> bool {
 
 // ---------------------------------------------------------------- Overlays & Edit
 
-/// Popups und Edit-Karte lagen hinter Canvas/Toolbar: `.node-popup` war ein absolut
-/// positioniertes Kind der klippenden Canvas-Wrapper (abgeschnitten), `.edit-dialog` hatte
-/// z-index 60 und lag damit unter `.graph-area.graph-fullscreen` (200) sowie unter den
-/// Resize-Griffen (65/66). Dieser Block prüft beides, in Fenster- und Vollbildmodus.
+/// Popups and edit card lay behind canvas/toolbar: `.node-popup` was an absolutely
+/// positioned child of the clipping canvas wrappers (cut off), `.edit-dialog` had
+/// z-index 60 and thus lay below `.graph-area.graph-fullscreen` (200) as well as below the
+/// resize grips (65/66). This block checks both, in window and fullscreen mode.
 fn overlay_und_edit(h: &mut Harness) {
     graph_in_den_vordergrund(h);
-    // Node-Menü per Kontextmenü öffnen und prüfen, dass es über die Canvas hinausragen darf
+    // Open node menu via context menu and verify that it may protrude beyond the canvas
     let menu = h.eval(
         r#"(() => {
         const c = document.getElementById('graph-canvas');
@@ -4435,14 +4435,14 @@ fn overlay_und_edit(h: &mut Harness) {
     h.check(
         flag(&menu, "open") && s(&menu, "pos") == "fixed" && flag(&menu, "inViewport"),
         "node menu is fixed-positioned and stays inside the window",
-        &format!("pos {}, size {}, im Fenster {}", s(&menu, "pos"), s(&menu, "size"), flag(&menu, "inViewport")),
+        &format!("pos {}, size {}, in window {}", s(&menu, "pos"), s(&menu, "size"), flag(&menu, "inViewport")),
     );
-    // Der geometrische Beweis ("ragt über die Canvas hinaus") hing davon ab, wo Node 1 gerade
-    // liegt: ein 229x302 px großes Menü passt in eine 770x500-Canvas, wenn der Node mittig
-    // sitzt — grün nur am Rand, also zufällig. Geprüft wird deshalb die Eigenschaft, die den
-    // Ausschlag gibt: die Canvas clippt (overflow: hidden), das Menü ist `fixed` und zwischen
-    // beiden liegt kein Containing-Block (transform/filter/contain/will-change), der das
-    // `fixed` wieder an die Canvas binden und damit abschneiden würde.
+    // The geometric proof ("protrudes beyond the canvas") depended on where node 1 currently
+    // lies: a 229x302 px menu fits into a 770x500 canvas when the node sits centered
+    // — green only at the edge, thus random. Therefore checked is the property that is
+    // decisive: the canvas clips (overflow: hidden), the menu is `fixed` and between
+    // both lies no containing block (transform/filter/contain/will-change) that would
+    // bind the `fixed` back to the canvas and thus cut it off.
     let clip = h.eval(
         r#"(() => {
         const m = document.getElementById('node-menu');
@@ -4470,7 +4470,7 @@ fn overlay_und_edit(h: &mut Harness) {
         flag(&clip, "open") && flag(&clip, "fixed") && flag(&clip, "wrapClip") && s(&clip, "blockiert").is_empty(),
         "node menu is not clipped by the wrapper (fixed, no containing block in between)",
         &format!(
-            "fixed {}, offsetParent null {}, Canvas clippt {}, Blocker [{}], ragt gerade über die Canvas: {}",
+            "fixed {}, offsetParent null {}, canvas clips {}, blockers [{}], currently protrudes beyond the canvas: {}",
             flag(&clip, "fixed"),
             flag(&clip, "offsetParent"),
             flag(&clip, "wrapClip"),
@@ -4479,7 +4479,7 @@ fn overlay_und_edit(h: &mut Harness) {
         ),
     );
 
-    // Edit-Karte im Fenster: offen, über allem, anklickbar
+    // Edit card in window: open, above everything, clickable
     let edit_js = r#"(() => {
         const btn = document.querySelector('#node-menu [data-menu="edit"]');
         if (!btn) return null;
@@ -4502,7 +4502,7 @@ fn overlay_und_edit(h: &mut Harness) {
     let _ = klick(h, "edit-cancel-btn");
     h.frames(2);
 
-    // Dasselbe im Vollbild: dort lag die Karte unter der Canvas (z-index 200)
+    // Same in fullscreen: there the card lay under the canvas (z-index 200)
     let _ = klick(h, "fs-toggle");
     h.frames(3);
     let _ = h.eval(
@@ -4530,7 +4530,7 @@ fn overlay_und_edit(h: &mut Harness) {
     h.frames(2);
 }
 
-/// Zustand der Edit-Karte: offen, oberstes Element an der Kartenmitte, Größe, Vollbild.
+/// State of the edit card: open, topmost element at the card center, size, fullscreen.
 const JS_EDIT_CARD: &str = r#"(() => {
   const d = document.getElementById('edit-dialog');
   const card = d ? d.querySelector('.edit-card') : null;

@@ -1,4 +1,4 @@
-/* ===== Runde 4 Fixes ===== */
+/* ===== Round 4 fixes ===== */
 
 /* the hidden attribute must win — otherwise the 3D canvas (display:block) covers the toolbar */
 .graph-canvas[hidden] {
@@ -30,7 +30,7 @@
   background: var(--color-accent-yuzu);
 }
 
-/* Popup passt sich dem Tabellen-Inhalt an (Runde 4) */
+/* Popup adapts to the table content (round 4) */
 .node-popup {
   width: max-content;
   max-width: 28rem;
@@ -46,14 +46,14 @@
   word-break: break-all;
 }
 
-/* Aktiver Toolbar-Toggle (z. B. Nur Kanten) — increment 2.5: klar grün wie im Mockup
-   (vorher yuzu); die Tinte kommt aus 16-accent-ink.css (.btn.active im :is-Block). */
+/* Active toolbar toggle (e.g. edges only) — increment 2.5: clear green as in the mockup
+   (previously yuzu); the ink comes from 16-accent-ink.css (.btn.active in the :is block). */
 .btn.active {
   background: var(--color-accent-matcha);
   box-shadow: var(--shadow-brutal);
 }
 
-/* ===== Runde 5: 2D/3D-Toolbar-Trennung ===== */
+/* ===== Round 5: 2D/3D toolbar separation ===== */
 
 /* 3D toggle at the far left, set off in color (Sky instead of Matcha) */
 #dim-toggle {
@@ -76,14 +76,14 @@
   display: none;
 }
 
-/* 3D-Toolbar: eigenes Farbset mit drei Stufen — Toolbar (bg, dunkel) /
-   Groups-Zeile (surface, mittel) / Gruppen-Panels (raised, hell), damit sich die
-   Zeile von den Panels abhebt (User-Review). Increment 3.6 hat JEDES Theme eine
-   eigene Palette aus seiner Farbfamilie (Blöcke direkt darunter, vom User freigegeben);
-   der Block hier ist die Light-Variante und der Fallback. Weiter gelten keine Theme-
-   Tokens (--color-*) innerhalb der 3D-Regeln: im hellen Theme wurde daraus dunkle
-   Tinte auf dunklen Chips (gemessen 1.25:1). Helle Themes behalten ein dunkles
-   Instrumentenpanel mit heller Schrift. */
+/* 3D toolbar: own color set with three levels — toolbar (bg, dark) /
+   groups row (surface, medium) / group panels (raised, bright), so that the
+   row stands out from the panels (user review). Increment 3.6 gives EVERY theme its
+   own palette from its color family (blocks directly below, approved by the user);
+   the block here is the light variant and the fallback. No theme
+   tokens (--color-*) apply within the 3D rules: in the bright theme this produced dark
+   ink on dark chips (measured 1.25:1). Bright themes keep a dark
+   instrument panel with bright text. */
 #graph-toolbar.graph-toolbar-3d {
   --tb3d-bg: #0f281e;
   --tb3d-surface: #1e4534;
@@ -95,7 +95,7 @@
   border-color: var(--tb3d-ink);
 }
 
-/* Pro-Theme-3D-Paletten (increment 3.6). Spezifitaet (1,2,0) schlaegt den Basis-Block. */
+/* Per-theme 3D palettes (increment 3.6). Specificity (1,2,0) beats the base block. */
 [data-theme="dark"] #graph-toolbar.graph-toolbar-3d {
   --tb3d-bg: #08130d; --tb3d-surface: #122a1c; --tb3d-raised: #1b3d2b;
   --tb3d-ink: #f6f3ec; --tb3d-ink-dim: #c3ddc8;
@@ -118,7 +118,7 @@
 }
 
 #graph-toolbar.graph-toolbar-3d .tb-group {
-  /* Dritte Stufe (3.6): Panels hell, Groups-Zeile mittel, Toolbar dunkel. */
+  /* Third level (3.6): panels bright, groups row medium, toolbar dark. */
   background: var(--tb3d-raised);
   border-color: var(--tb3d-ink);
   box-shadow: 2px 2px 0 var(--tb3d-ink);
@@ -131,9 +131,9 @@
   box-shadow: 4px 4px 0 #000000;
 }
 
-/* Buttons auf der Groups-Zeile (z.B. "Toolbar off"): dunkle Stufe, damit sie sich von
-   der Zeile (surface) abheben. #fs-toggle/#dim-toggle haben hoehere Spezifitaet und
-   behalten ihr Yuzu; Chips sind via :not ausgenommen (die bleiben transparent). */
+/* Buttons on the groups row (e.g. "Toolbar off"): dark level, so that they stand out from
+   the row (surface). #fs-toggle/#dim-toggle have higher specificity and
+   keep their yuzu; chips are excluded via :not (they stay transparent). */
 #graph-toolbar.graph-toolbar-3d .tb-groups .btn:not(.tb-group-chip) {
   background: var(--tb3d-bg);
 }
@@ -172,10 +172,10 @@
   box-shadow: 2px 2px 0 var(--color-shadow-matcha);
 }
 
-/* Increment 3.3b/3.6: die Groups-Zeile traegt seit dem Panel-Redesign Theme-Tokens
-   (surface-elevated, ink-primary) — im themenunabhaengigen 3D-Instrumentenbrett
-   brauchen sie die tb3d-Farben, genau wie .tb-group. Seit 3.6: mittlere Stufe
-   (surface), damit sie sich von den Panels (raised) abhebt. */
+/* Increment 3.3b/3.6: the groups row has carried theme tokens since the panel redesign
+   (surface-elevated, ink-primary) — in the theme-independent 3D instrument panel
+   they need the tb3d colors, exactly like .tb-group. Since 3.6: medium level
+   (surface), so that it stands out from the panels (raised). */
 #graph-toolbar.graph-toolbar-3d .tb-groups {
   background: var(--tb3d-surface);
   border-color: var(--tb3d-ink);

@@ -1,9 +1,9 @@
 <!--
-  Overgraph GQL — kompakte Syntaxreferenz (Dialekt-Karte)
-  Kopie aus dem Upstream-Clone: overgraph/docs/gql-subset.md
-  Upstream-Commit: 57a31ff · gespiegelt am 2026-12-08 (UTC)
-  Diese Datei ist eine Kopie, keine Quelle. Aenderungen gehoeren upstream.
-  Erzeugen/aktualisieren: scripts/sync-docs.sh
+  Overgraph GQL — compact syntax reference (dialect map)
+  Copy from the upstream clone: overgraph/docs/gql-subset.md
+  Upstream commit: 57a31ff · mirrored on 2027-01-01 (UTC)
+  This file is a copy, not a source. Changes belong upstream.
+  Generate/update: scripts/sync-docs.sh
 -->
 
 # GQL

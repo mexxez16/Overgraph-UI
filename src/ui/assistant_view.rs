@@ -1543,7 +1543,7 @@ async fn api_post(endpoint: &str, api_key: &str, body: &str, ms: i32) -> Result<
         .map_err(|e| format!("{e:?}"))?;
     let text = text.as_string().ok_or("body not string")?;
     if !resp.ok() {
-        return Err(format!("HTTP {} von {endpoint}: {}", resp.status(), preview(&text, 300)));
+        return Err(format!("HTTP {} from {endpoint}: {}", resp.status(), preview(&text, 300)));
     }
     Ok(text)
 }

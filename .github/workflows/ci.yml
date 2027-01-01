@@ -4,8 +4,8 @@ on:
   push:
   pull_request:
 
-# Hinweis: .cargo/config.toml pinnt build.target = wasm32-unknown-unknown (für trunk).
-# Host-Schritte (test/clippy nativ) müssen daher den Host-Triple explizit übergeben.
+# Note: .cargo/config.toml pins build.target = wasm32-unknown-unknown (for trunk).
+# Host steps (test/clippy native) must therefore pass the host triple explicitly.
 jobs:
   build-test:
     runs-on: ubuntu-latest

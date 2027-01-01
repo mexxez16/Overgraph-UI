@@ -42,7 +42,7 @@ pub fn render_shell(root: &web_sys::Element) {
         crate::i18n::Lang::En => "DE",
         crate::i18n::Lang::De => "EN",
     };
-    // Increment 3.8 (User-Feedback "Möglichkeit 1"): the toggle shows the CURRENT theme —
+    // Increment 3.8 (user feedback "option 1"): the toggle shows the CURRENT theme —
     // button and sidebar select (sb-theme) always display the same name, so the linkage
     // reads as consistent. The click still cycles to the next theme (next_theme_id, app.rs).
     // apply_theme_early has already set data-theme, so the label is correct on first paint;
@@ -216,7 +216,7 @@ fn start_connect(document: &web_sys::Document, url: &str) {
             crate::db::connect::Target::Db(key) => open_db_tab(&base, &key),
             // The address answered — there is simply nothing to open yet. That is a state, not
             // an error: green pill, the root it looked at, and the way out next to it.
-            crate::db::connect::Target::Empty { root } => verbunden_ohne_datenbank(&base, &root),
+            crate::db::connect::Target::Empty { root } => connected_without_database(&base, &root),
         }
     });
 }
@@ -224,7 +224,7 @@ fn start_connect(document: &web_sys::Document, url: &str) {
 /// Connected, but nothing to open: state it as connected, name the root, and offer the page
 /// where the first database is created. Without the action the UI was a dead end — a Sidecar
 /// with an empty root could not be filled, because every action needed an open database.
-fn verbunden_ohne_datenbank(base: &str, root: &str) {
+fn connected_without_database(base: &str, root: &str) {
     let Some(doc) = web_sys::window().and_then(|w| w.document()) else { return };
     if let Some(status) = doc.get_element_by_id("conn-status") {
         set_status_state(&status, "ok");
@@ -316,7 +316,7 @@ pub fn open_db_tab(base: &str, key: &str) {
                 // Round 32: re-render the open page — previously "not connected" stayed
                 // in the schema view even though the connection had just been established.
                 crate::ui::pages::refresh_current_page();
-                // Der Graph gehört zur Datenbank: beim Öffnen ihre Daten zeigen.
+                // The graph belongs to the database: show its data on open.
                 crate::ui::query_view::show_active_db();
             }
             Err(e) => melde_fehler(&format!("{}: {e}", crate::i18n::t("Error"))),

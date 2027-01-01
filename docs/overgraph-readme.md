@@ -1,9 +1,9 @@
 <!--
-  Overgraph Readme (Upstream-Projektüberblick)
-  Kopie aus dem Upstream-Clone: overgraph/README.md
-  Upstream-Commit: 57a31ff · gespiegelt am 2026-12-08 (UTC)
-  Diese Datei ist eine Kopie, keine Quelle. Aenderungen gehoeren upstream.
-  Erzeugen/aktualisieren: scripts/sync-docs.sh
+  Overgraph Readme (upstream project overview)
+  Copy from the upstream clone: overgraph/README.md
+  Upstream commit: 57a31ff · mirrored on 2027-01-01 (UTC)
+  This file is a copy, not a source. Changes belong upstream.
+  Generate/update: scripts/sync-docs.sh
 -->
 
 <p align="center">

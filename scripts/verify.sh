@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Full verification before every "done": compile gates + real browser check.
 #
-#   ./scripts/verify.sh            # alles
-#   ./scripts/verify.sh --fast     # nur Compile-Gates, ohne Browser
+#   ./scripts/verify.sh            # everything
+#   ./scripts/verify.sh --fast     # compile gates only, no browser
 #
 # The browser part needs DISPLAY (real browser, otherwise headless with a warning).
 # ogsmoke starts its own sidecar with a synthetic graph on a scratch root — no external

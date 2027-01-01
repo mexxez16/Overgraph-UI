@@ -125,6 +125,8 @@ static DE: &[(&str, &str)] = &[
     ("+ Node", "+ Node"),
     ("+ Node rule", "+ Node-Regel"),
     ("+ Property", "+ Property"),
+    ("/path/to/database", "/Pfad/zur/Datenbank"),
+    ("/path/to/folder", "/Pfad/zum/Ordner"),
     ("2 Hops", "2 Hops"),
     ("2D error", "2D-Fehler"),
     ("3D = 2D in three-dimensional space (frontal like 2D) · Drag rotates · Wheel zooms · Auto-Rot via button · \\\"2D\\\" switches back", "3D = 2D im dreidimensionalen Raum (frontal wie 2D) · Drag rotiert · Rad zoomt · Auto-Rot per Button · \\\"2D\\\" schaltet zurück"),

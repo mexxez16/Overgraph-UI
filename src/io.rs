@@ -1042,8 +1042,8 @@ mod tests {
 
     fn sample_graph() -> GraphData {
         let mut props = BTreeMap::new();
-        props.insert("name".to_string(), Val::Str("Knoten \"eins\"; mit Komma\nund Zeile".into()));
-        props.insert("alter".to_string(), Val::Int(-42));
+        props.insert("name".to_string(), Val::Str("Node \"one\"; with comma\nand line".into()));
+        props.insert("age".to_string(), Val::Int(-42));
         props.insert("big".to_string(), Val::UInt(u64::MAX));
         props.insert("pi".to_string(), Val::Float(std::f64::consts::PI));
         props.insert("nan".to_string(), Val::Float(f64::NAN));
@@ -1170,7 +1170,7 @@ mod tests {
         };
         let e1 = DatabaseEngine::open(&dir1, &vec_opts).unwrap();
         let mut props = std::collections::BTreeMap::new();
-        props.insert("name".to_string(), overgraph::PropValue::String("Knoten \"1\"; x".into()));
+        props.insert("name".to_string(), overgraph::PropValue::String("Node \"1\"; x".into()));
         props.insert("n".to_string(), overgraph::PropValue::Int(-7));
         props.insert("u".to_string(), overgraph::PropValue::UInt(99));
         props.insert("f".to_string(), overgraph::PropValue::Float(2.5));

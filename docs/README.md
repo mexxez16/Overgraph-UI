@@ -1,25 +1,25 @@
-# docs/ — lokale Referenz für den Assistant
+# docs/ — local reference for the assistant
 
-Die Dateien hier sind **Kopien** aus dem read-only Upstream-Clone unter
-`../Sources/Github Repos/overgraph/`. Sie sind nicht Teil des Produkts, sondern Referenzmaterial:
-`src/assistant/docs.rs` bettet sie per `include_str!` in das WASM-Binary ein und stellt sie dem
-Overgraph Assistant über die Werkzeuge `docs_index`, `docs_get` und `docs_search` zur Verfügung.
-Der System-Prompt selbst enthält nur den Index, nie den Volltext — 350 KB Referenz würden jedes
-Kontextfenster sprengen, ein Abschnitt auf Abruf nicht.
+The files here are **copies** from the read-only upstream clone under
+`../Sources/Github Repos/overgraph/`. They are not part of the product but reference material:
+`src/assistant/docs.rs` embeds them into the WASM binary via `include_str!` and makes them
+available to the Overgraph assistant through the tools `docs_index`, `docs_get` and `docs_search`.
+The system prompt itself contains only the index, never the full text — 350 KB of reference would
+burst any context window; one section on demand does not.
 
-| Datei | Quelle | Inhalt |
-|-------|--------|--------|
-| `api-reference.md` | `overgraph/docs/api-reference.md` | GQL-Dialekt, Node-/Edge-Modell, Engine-API |
-| `overgraph-readme.md` | `overgraph/README.md` | Overgraph Readme (Projektüberblick, Features, Beispiele) |
+| File | Source | Content |
+|-------|--------|---------|
+| `api-reference.md` | `overgraph/docs/api-reference.md` | GQL dialect, node/edge model, engine API |
+| `overgraph-readme.md` | `overgraph/README.md` | Overgraph readme (project overview, features, examples) |
 
-Das **Overgraph UI Readme** (`../README.md`) wird nicht kopiert: es liegt bereits im Repo und wird
-direkt per `include_str!("../README.md")` eingebettet — dadurch kann es nicht veralten.
+The **Overgraph UI readme** (`../README.md`) is not copied: it already lives in the repo and is
+embedded directly via `include_str!("../README.md")` — so it cannot go stale.
 
-## Aktualisieren
+## Updating
 
 ```bash
 ./scripts/sync-docs.sh
 ```
 
-Das Skript setzt den Kopf-Kommentar mit Upstream-Commit und Spiegelungsdatum neu. Der Upstream
-selbst bleibt unverändert (AGENT.md §5.3).
+The script rewrites the header comment with the upstream commit and mirroring date. The upstream
+itself stays unchanged (AGENT.md §5.3).

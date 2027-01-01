@@ -166,7 +166,7 @@ pub fn render_sidebar_dbs() {
                             }
                             let name = n.get("name").and_then(|v| v.as_str()).unwrap_or(key);
                             let is_group = n.get("kind").and_then(|v| v.as_str()) == Some("group");
-                            // Offene Gruppen schließen, die nicht mehr Vorfahr sind
+                            // Close open groups that are no longer ancestors
                             while let Some(top) = offen.last() {
                                 let prefix = format!("{top}/");
                                 if key.starts_with(&prefix) {
@@ -289,7 +289,7 @@ pub fn wire() {
     // DB quicklist (delegation)
     if let Some(box_el) = document().get_element_by_id("sidebar-dbs") {
         let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
-            // `closest` statt `e.target`: ein Klick auf den Text der Zeile muss zählen.
+            // `closest` instead of `e.target`: a click on the row text must count.
             let Some(target) = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) else { return };
             let Some(item) = target.closest(".db-item[data-key]").ok().flatten() else { return };
             let Some(key) = item.get_attribute("data-key") else { return };

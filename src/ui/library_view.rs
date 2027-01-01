@@ -36,7 +36,7 @@ pub fn seed_items() -> Vec<LibItem> {
 }
 
 /// Stored items whose GQL is a seed keep the seed's English name: earlier builds persisted
-/// translated titles ("Top 10 nach Grad") and those must not survive a reload.
+/// localized titles and those must not survive a reload.
 fn english_seed_names(items: &mut [LibItem]) {
     let seeds = seed_items();
     for it in items.iter_mut() {

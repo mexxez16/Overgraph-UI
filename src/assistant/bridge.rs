@@ -646,7 +646,7 @@ mod tests {
     }
 
     #[test]
-    fn katalog_ist_eindeutig_und_vollstaendig_verdrahtet() {
+    fn catalog_is_unambiguous_and_fully_wired() {
         let mut seen = Vec::new();
         for t in TOOLS {
             assert!(!seen.contains(&t.name), "duplicate: {}", t.name);
@@ -661,7 +661,7 @@ mod tests {
     }
 
     #[test]
-    fn schema_json_ist_gueltig_und_deckt_den_katalog() {
+    fn schema_json_is_valid_and_covers_the_catalog() {
         let s = schema_json();
         let j = crate::query::json::parse(&s).unwrap();
         let arr = j.as_arr().unwrap();
@@ -674,7 +674,7 @@ mod tests {
     }
 
     #[test]
-    fn validierung_lehnt_unbekannte_und_falsch_typisierte_argumente_ab() {
+    fn validation_rejects_unknown_and_wrongly_typed_arguments() {
         assert!(validate("view_focus", &args(r#"{"id":1}"#)).is_ok());
         assert!(validate("view_focus", &args(r#"{"id":1,"shell":"rm -rf /"}"#)).is_err());
         assert!(validate("view_focus", &args(r#"{"id":"1"}"#)).is_err());
@@ -703,7 +703,7 @@ mod tests {
     }
 
     #[test]
-    fn find_nodes_lehnt_label_property_und_operator_injection_ab() {
+    fn find_nodes_rejects_label_property_and_operator_injection() {
         assert!(gql_for("find_nodes", &args(r#"{"label":"Person) DETACH DELETE (n"}"#)).is_err());
         assert!(gql_for("find_nodes", &args(r#"{"where":[{"prop":"a b","value":1}]}"#)).is_err());
         assert!(gql_for("find_nodes", &args(r#"{"where":[{"prop":"x","op":"OR 1=1","value":1}]}"#)).is_err());
@@ -713,7 +713,7 @@ mod tests {
     }
 
     #[test]
-    fn neighbors_richtungen_und_typen() {
+    fn neighbors_directions_and_types() {
         assert_eq!(
             gql_for("neighbors", &args(r#"{"id":42}"#)).unwrap().gql,
             "MATCH (a)-[r]-(b) WHERE id(a) = $id RETURN r, b LIMIT $limit"
@@ -744,7 +744,7 @@ mod tests {
     }
 
     #[test]
-    fn risiko_wird_durch_mitgebrachten_text_angehoben() {
+    fn risk_is_raised_by_included_text() {
         assert_eq!(risk_of("run_gql", &args(r#"{"gql":"MATCH (n) RETURN n"}"#)), Risk::Read);
         assert_eq!(risk_of("run_gql", &args(r#"{"gql":"MATCH (n) SET n.x = 1"}"#)), Risk::GraphMutation);
         assert_eq!(
@@ -756,7 +756,7 @@ mod tests {
     }
 
     #[test]
-    fn schreibrecht_haengt_am_werkzeug_und_am_statement() {
+    fn write_permission_depends_on_tool_and_statement() {
         // Read: no write approval needed
         assert!(!is_write_call("graph_stats", &args("{}")));
         assert!(!is_write_call("find_nodes", &args(r#"{"label":"concept"}"#)));
@@ -773,13 +773,13 @@ mod tests {
     }
 
     #[test]
-    fn die_vier_modi_verhalten_sich_wie_beschrieben() {
+    fn the_four_modes_behave_as_described() {
         use Decision::{Ask, Auto};
         let f = Facts { rows: 1 };
         // Ask asks for everything except documentation
         assert_eq!(decide_call(Mode::Ask, Surface::Db, Risk::Read, f), Ask);
         assert_eq!(decide_call(Mode::Ask, Surface::Ui, Risk::UiMutation, f), Ask);
-        assert_eq!(decide_call(Mode::Ask, Surface::Docs, Risk::Read, f), Auto, "Doku laeuft immer");
+        assert_eq!(decide_call(Mode::Ask, Surface::Docs, Risk::Read, f), Auto, "docs always run");
         // Accept edits: reading and view run
         assert_eq!(decide_call(Mode::AcceptEdits, Surface::Db, Risk::Read, f), Auto);
         assert_eq!(decide_call(Mode::AcceptEdits, Surface::Ui, Risk::UiMutation, f), Ask);

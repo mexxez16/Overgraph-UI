@@ -1,9 +1,9 @@
 <!--
-  Overgraph API Reference (GQL, Node-/Edge-Modell, Engine-API)
-  Kopie aus dem Upstream-Clone: overgraph/docs/api-reference.md
-  Upstream-Commit: 57a31ff · gespiegelt am 2026-12-08 (UTC)
-  Diese Datei ist eine Kopie, keine Quelle. Aenderungen gehoeren upstream.
-  Erzeugen/aktualisieren: scripts/sync-docs.sh
+  Overgraph API Reference (GQL, node/edge model, engine API)
+  Copy from the upstream clone: overgraph/docs/api-reference.md
+  Upstream commit: 57a31ff · mirrored on 2027-01-01 (UTC)
+  This file is a copy, not a source. Changes belong upstream.
+  Generate/update: scripts/sync-docs.sh
 -->
 
 # OverGraph API Reference
