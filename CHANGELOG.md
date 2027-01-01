@@ -17,6 +17,42 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Dependabot for cargo and GitHub Actions.
 - Version display in the topbar (`v` + `CARGO_PKG_VERSION`).
 
+## [0.0.2] - 2027-01-01
+
+### Added
+
+- Theme system: cyclic theme toggle, central registry sync, three new themes
+  (Midnight, Navy, Classic White), per-theme 3D toolbar palettes, dark-theme
+  contrast fixes, groups row set off as its own panel.
+- Toolbar rework: grouped rows with bold label column and right-aligned buttons,
+  max-nodes cap, label filter, edge search, nodes on/off toggles.
+- Icons: emoji opt-in, settings toggles, Rust SVG glyphs as default.
+- Analysis view: expand button, isolate operability, `/analysis` quick access.
+- Edit/chain: redo, delete, stable undo identity.
+
+### Changed
+
+- Smoke test (`ogsmoke`) starts its own sidecar on a scratch root and imports a
+  synthetic graph (3,000 nodes, `KNOWS`/`LINKS`); `scripts/verify.sh` no longer
+  needs an external sidecar or test data. `--connect`/`OGUI_CONNECT` remains as
+  an override for an external sidecar.
+- Title image and CSS module split (theme consolidation checkpoints).
+
+### Fixed
+
+- Edit functions now respect the read-only gate (gate-bypass fix).
+- Toolbar review fixes #2-#5: search, expand hops, layout badge, isolate status;
+  11 review points across toolbar, header, settings and glyphs.
+- README and Intended Features described an embedded in-browser database that
+  does not exist; corrected to the real native-sidecar architecture.
+- Library seed query used comma-separated MATCH patterns, which the engine
+  rejects; replaced with a verified count query.
+
+### Removed
+
+- All Mathua references from code, comments, test fixtures, library seeds,
+  `.gitignore` and documentation.
+
 ## [0.0.1] - 2026-12-21
 
 Initial public version.
