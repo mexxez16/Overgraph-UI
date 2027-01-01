@@ -6,11 +6,16 @@
 //!
 //! Usage:  cargo run --release --features smoke --bin ogsmoke -- [--dist target/verify-dist]
 //!         [--connect http://127.0.0.1:8091]
+//! Without `--connect`/`OGUI_CONNECT`, ogsmoke starts its own sidecar (`overgraphd` next to
+//! this binary) on a scratch root and imports a synthetic graph — no external sidecar and
+//! no external test data needed. An explicit `--connect` uses that sidecar as-is; it must
+//! then provide the smoke dataset `default/ogui-smoke` itself.
 //! Exit code 0 = all green, 1 = finding.
 
 mod cdp;
 mod checks;
 mod harness;
+mod provision;
 mod serve;
 
 use harness::Harness;
@@ -26,7 +31,33 @@ fn arg_of(name: &str, fallback: &str) -> String {
 
 fn main() {
     let dist = PathBuf::from(arg_of("--dist", "dist"));
-    let connect = arg_of("--connect", &std::env::var("OGUI_CONNECT").unwrap_or_else(|_| "http://127.0.0.1:8091".to_string()));
+    // Sidecar: an explicit --connect / OGUI_CONNECT uses an external sidecar as-is;
+    // otherwise ogsmoke starts its own on a scratch root and provisions a synthetic graph.
+    let external = std::env::args().any(|a| a == "--connect") || std::env::var("OGUI_CONNECT").is_ok();
+    let (_sidecar, connect) = if external {
+        (
+            None,
+            arg_of(
+                "--connect",
+                &std::env::var("OGUI_CONNECT").unwrap_or_else(|_| "http://127.0.0.1:8091".to_string()),
+            ),
+        )
+    } else {
+        let sc = match provision::start() {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("ERROR: sidecar: {e}");
+                std::process::exit(1);
+            }
+        };
+        if let Err(e) = provision::provision(&sc.base) {
+            eprintln!("ERROR: provision: {e}");
+            drop(sc); // exit() runs no destructors — stop the sidecar explicitly
+            std::process::exit(1);
+        }
+        let base = sc.base.clone();
+        (Some(sc), base)
+    };
     let dist = match dist.canonicalize() {
         Ok(d) => d,
         Err(e) => {

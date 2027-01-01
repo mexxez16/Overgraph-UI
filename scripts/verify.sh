@@ -4,8 +4,10 @@
 #   ./scripts/verify.sh            # alles
 #   ./scripts/verify.sh --fast     # nur Compile-Gates, ohne Browser
 #
-# The browser part needs: DISPLAY (real browser, otherwise headless with a warning) and a
-# sidecar running on 8091 (see README). It is a Rust binary (`ogsmoke`), not Node.
+# The browser part needs DISPLAY (real browser, otherwise headless with a warning).
+# ogsmoke starts its own sidecar with a synthetic graph on a scratch root — no external
+# sidecar or test data needed (OGUI_CONNECT overrides with an external sidecar).
+# It is a Rust binary (`ogsmoke`), not Node.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

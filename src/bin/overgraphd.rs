@@ -2,7 +2,7 @@
 //!
 //! Runs on the host, not in the browser (Spike 3-a: the engine does compile for
 //! wasm32-unknown-unknown, but std::fs is a runtime stub there — persistence
-//! needs a WASI/OPFS layer; hence the Sidecar architecture as in the mathua reference project).
+//! needs a WASI/OPFS layer; hence the Sidecar architecture: a native process next to the WASM UI).
 //!
 //! Endpoints:
 //!   GET  /stats          -> {"nodes":N,"edges":M,"segments":S,...}
@@ -18,7 +18,7 @@
 //!   POST /db/open      {"key":"projekt/db"} -> {"opened":true,"stats":{..}}   (never creates)
 //!   POST /db/close     {"key":"projekt/db"} -> {"closed":true|false}
 //!   GET  /fs/list?path=/abs/dir -> {"path":..,"parent":..,"entries":[{name,path,database}]}
-//!   POST /db/attach    {"from":"/abs/pfad","group":"Test Group 1","name":"mathua"}
+//!   POST /db/attach    {"from":"/abs/pfad","group":"Test Group 1","name":"mydb"}
 //!                      -> symlink into <root>/<group>/<name> (data stays where it is)
 //!   X-OG-Db: projekt/db on every data request picks the database; without it `--db` answers.
 //!   POST /assistant/tool  {"name":..,"args":..,"project":..,"db":..} -> catalog Allowlist (403 otherwise), ro against the engine
@@ -85,7 +85,7 @@ mod imp {
     /// Databases currently held open, in use order (last = most recently used).
     #[derive(Default)]
     struct OpenEngines {
-        /// Logical keys (`Test Group 1/mathua`), least recently used first.
+        /// Logical keys (`Test Group 1/mydb`), least recently used first.
         order: Vec<String>,
         /// Key → (engine, canonical path). The canonical path is what the alias guard compares:
         /// two keys can point at the same directory (a symlink), and one directory must never
@@ -676,7 +676,7 @@ mod imp {
             let (k, v) = l.split_once(':')?;
             if k.trim().eq_ignore_ascii_case("x-og-db") {
                 let v = v.trim();
-                // Percent-encoded: a key may contain spaces ("Test Group 1/mathua") and
+                // Percent-encoded: a key may contain spaces ("Test Group 1/mydb") and
                 // non-ASCII, and a header value must stay a byte string.
                 if v.is_empty() { None } else { Some(decode_key(v)) }
             } else {
@@ -1913,8 +1913,8 @@ mod imp {
         fn pfade_duerfen_tiefer_als_projekt_db_sein() {
             let root = temp_root("pfade");
             let host = host_mit_root(&root);
-            assert!(host.db_path("default/mathua").is_ok());
-            assert!(host.db_path("fach/sub/mathua").is_ok());
+            assert!(host.db_path("default/mydb").is_ok());
+            assert!(host.db_path("fach/sub/mydb").is_ok());
             // Nichts darf aus dem Root heraus: absolute Pfade, "..", Sonderzeichen
             assert!(host.db_path("../etc").is_err());
             assert!(host.db_path("a/../../x").is_err());
@@ -1985,7 +1985,7 @@ mod imp {
 
         #[test]
         fn header_schluessel_wird_percent_dekodiert() {
-            assert_eq!(decode_key("Test%20Group%201/mathua"), "Test Group 1/mathua");
+            assert_eq!(decode_key("Test%20Group%201/mydb"), "Test Group 1/mydb");
             assert_eq!(decode_key("%C3%9Cbungen/db"), "Übungen/db");
             assert_eq!(decode_key("plain/key"), "plain/key");
             // ein einzelnes Prozentzeichen bleibt stehen, statt zu verschwinden

@@ -7,11 +7,14 @@ pub struct Harness {
     pub cdp: super::cdp::Cdp,
     pub results: Vec<(bool, String)>,
     pub problems: Vec<String>,
+    /// Node count of the initial graph (default query on connect). Checks that expect the
+    /// initial graph back compare against this instead of a hard-coded number.
+    pub initial_nodes: f64,
 }
 
 impl Harness {
     pub fn new(cdp: super::cdp::Cdp) -> Self {
-        Self { cdp, results: Vec::new(), problems: Vec::new() }
+        Self { cdp, results: Vec::new(), problems: Vec::new(), initial_nodes: 0.0 }
     }
 
     pub fn check(&mut self, ok: bool, label: &str, detail: &str) {

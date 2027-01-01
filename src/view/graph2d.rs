@@ -1152,12 +1152,12 @@ mod tests {
 
     #[test]
     fn bench_layout_9k_nodes() {
-        // 9045 nodes / 5567 edges (Mathua test graph order of magnitude)
+        // 9045 nodes / 5567 edges (large-graph order of magnitude)
         let mut g = Graph::default();
         for i in 0..9045u64 {
             g.nodes.push(GNode {
                 id: i,
-                label: "concept".into(),
+                label: "node".into(),
                 key: format!("k{i}"),
                 props: Vec::new(),
                 x: (i as f64 * 0.7) % 1200.0,
@@ -1168,7 +1168,7 @@ mod tests {
             });
         }
         for i in 0..5567u64 {
-            g.edges.push(GEdge { id: i + 1, from: i % 9045, to: (i * 7 + 13) % 9045, label: "PREREQUISITE".into(), props: Vec::new() });
+            g.edges.push(GEdge { id: i + 1, from: i % 9045, to: (i * 7 + 13) % 9045, label: "LINK".into(), props: Vec::new() });
         }
         let p = LayoutParams::default();
         let t0 = std::time::Instant::now();

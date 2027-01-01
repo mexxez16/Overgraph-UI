@@ -6,6 +6,7 @@
 #![allow(dead_code)]
 
 use crate::harness::{capture_num, Harness};
+use crate::provision::DB_KEY;
 use regex::Regex;
 use serde_json::Value;
 
@@ -23,6 +24,11 @@ fn cap<'a>(c: &'a regex::Captures<'a>, i: usize) -> &'a str {
 
 fn flag(v: &Value, key: &str) -> bool {
     v.get(key).and_then(|x| x.as_bool()).unwrap_or(false)
+}
+
+/// Node count from a `#graph-counts` text ("102 nodes · 91 edges" -> 102).
+fn nodes_in(counts: &str) -> Option<f64> {
+    Regex::new(r"(\d+)\s*nodes").ok()?.captures(counts)?.get(1)?.as_str().parse().ok()
 }
 
 /// Waits for a JSON result that satisfies `done`, forcing frames in the process.
@@ -188,7 +194,7 @@ const JS_PATH: &str = r#"(async () => {
   if (from) { from.click(); await wait(300); }
   const startBadge = txt('badge-path');
   const search = document.getElementById('graph-search');
-  search.value = 'rings';
+  search.value = 'smoke';
   // Enter cycles through the hits (toolbar review fix #2: Enter only, first Enter takes the
   // first hit). The first hit can be the start node itself or a node without a connection,
   // so cycle until a chain computes (success status names the arrow "from → to") — the way
@@ -230,7 +236,7 @@ pub fn run(h: &mut Harness, connect: &str) {
     popup_platzierung(h);
     batch5(h);
     hoehe_und_vollbild(h);
-    weitere_panels(h);
+    weitere_panels(h, connect);
     aggregation_und_export(h);
     batch3(h);
     destruktiv(h);
@@ -248,7 +254,7 @@ pub fn run(h: &mut Harness, connect: &str) {
     icon_style_mode(h);
     zoom_und_layout(h);
     overlay_und_edit(h);
-    assistant(h);
+    assistant(h, connect);
     datenbanken(h);
     kontextmenue_dbs(h);
     import_in_db(h, connect);
@@ -261,7 +267,7 @@ pub fn run(h: &mut Harness, connect: &str) {
 /// Assistant: state, Dropdowns, approval mode, tool catalog, docs, prompt, DB gate.
 /// These checks are new because the Assistant did not appear in any check before (F10) and the
 /// Dropdown bugs (F1/F2/F3/F12) went unnoticed for exactly that reason.
-fn assistant(h: &mut Harness) {
+fn assistant(h: &mut Harness, connect: &str) {
     let opened = klick(h, "assistant-toggle");
     h.check(opened, "Assistant dock opens via toggle", "");
     h.frames(2);
@@ -611,12 +617,13 @@ fn assistant(h: &mut Harness) {
     let name = db.trim_matches('"').split('/').nth(1).unwrap_or("").to_string();
     if !proj.is_empty() && !name.is_empty() {
         let no_db = h.eval(
-            r#"(async () => {
-                 const r = await fetch('http://127.0.0.1:8091/assistant/tool', { method: 'POST',
+            &r#"(async () => {
+                 const r = await fetch('__BASE__/assistant/tool', { method: 'POST',
                    headers: { 'Content-Type': 'application/json' },
                    body: JSON.stringify({ name: 'graph_stats', args: '{}' }) });
                  return { status: r.status };
-               })()"#,
+               })()"#
+                .replace("__BASE__", connect),
         );
         let status = n(&no_db, "status");
         h.check(
@@ -626,7 +633,7 @@ fn assistant(h: &mut Harness) {
         );
         let with_db = h.eval(&format!(
             r#"(async () => {{
-                 const r = await fetch('http://127.0.0.1:8091/assistant/tool', {{ method: 'POST',
+                 const r = await fetch('{connect}/assistant/tool', {{ method: 'POST',
                    headers: {{ 'Content-Type': 'application/json' }},
                    body: JSON.stringify({{ name: 'graph_stats', args: '{{}}', project: '{proj}', db: '{name}' }}) }});
                  const t = await r.text();
@@ -919,7 +926,7 @@ fn datenbanken(h: &mut Harness) {
 /// nothing at all on a database.
 fn kontextmenue_dbs(h: &mut Harness) {
     let r = h.eval(
-        r#"(async () => {
+        &r#"(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const seite = document.querySelector('[data-page="dbs"]');
       if (seite) { seite.click(); await wait(1500); }
@@ -950,7 +957,7 @@ fn kontextmenue_dbs(h: &mut Harness) {
         await wait(250);
       }
       // 3) Datenbank: Menü mit "Öffnen"
-      const db = document.querySelector('#dbs-tree .db-item[data-key="default/mathua"]');
+      const db = document.querySelector('#dbs-tree .db-item[data-key="__DBKEY__"]');
       let dbMenue = [], dbMenueOffen = false;
       if (db) {
         rechtsklick(db, 140, 260);
@@ -969,7 +976,7 @@ fn kontextmenue_dbs(h: &mut Harness) {
       const menueNachKlick = menu.hidden;
       // 4) Escape schließt das Menü — das Element neu holen: der Tab hat den Baum neu
       //    gerendert, das alte ist abgehängt und blubbert nicht mehr zum Seiten-Listener.
-      const dbFrisch = document.querySelector('#dbs-tree .db-item[data-key="default/mathua"]');
+      const dbFrisch = document.querySelector('#dbs-tree .db-item[data-key="__DBKEY__"]');
       rechtsklick(dbFrisch || document.getElementById('dbs-tree'), 140, 260);
       await wait(150);
       const vorEscape = !menu.hidden;
@@ -983,7 +990,8 @@ fn kontextmenue_dbs(h: &mut Harness) {
         aktivNachKlick, menueNachKlick,
         vorEscape, nachEscape,
       };
-    })()"#,
+    })()"#
+        .replace("__DBKEY__", DB_KEY),
     );
     h.check(
         flag(&r, "menueOffen") && s(&r, "gruppenMenue").contains("create") && s(&r, "gruppenMenue").contains("attach"),
@@ -1001,7 +1009,7 @@ fn kontextmenue_dbs(h: &mut Harness) {
         &format!("Menü offen {}, Einträge \"{}\"", flag(&r, "dbMenueOffen"), s(&r, "dbMenue")),
     );
     h.check(
-        s(&r, "aktivNachKlick") == "default/mathua" && flag(&r, "menueNachKlick"),
+        s(&r, "aktivNachKlick") == DB_KEY && flag(&r, "menueNachKlick"),
         "the menu entry opens the database tab and closes the menu",
         &format!("aktiv \"{}\", Menü zu {}", s(&r, "aktivNachKlick"), flag(&r, "menueNachKlick")),
     );
@@ -1107,6 +1115,7 @@ fn kontextmenue_dbs(h: &mut Harness) {
 /// menu into an existing database and proves with `/stats` that the data arrived — before,
 /// there was no way at all to put data into an existing database from this page.
 fn import_in_db(h: &mut Harness, connect: &str) {
+    let db_name = DB_KEY.rsplit('/').next().unwrap_or(DB_KEY);
     // Property values are tagged (`{"t":"s","v":"A"}`) — the format of the Overgraph export;
     // without `t` the Sidecar rejects the file with "val: missing t".
     // `key` is the elementKey (required, it makes the import idempotent), property values are
@@ -1117,7 +1126,7 @@ fn import_in_db(h: &mut Harness, connect: &str) {
         .replace("__PID__", &std::process::id().to_string());
     let js = r#"(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const schluessel = 'default/ogui-smoke';
+      const schluessel = '__DBKEY__';
       const kodiert = schluessel.split('/').map(encodeURIComponent).join('/');
       const statistik = async () => {
         const r = await fetch('__BASE__/stats', { headers: { 'X-OG-Db': kodiert } });
@@ -1160,12 +1169,13 @@ fn import_in_db(h: &mut Harness, connect: &str) {
       };
     })()"#
         .replace("__TEXT__", &serde_json::to_string(&datei).unwrap_or_else(|_| "\"\"".to_string()))
-        .replace("__BASE__", connect);
+        .replace("__BASE__", connect)
+        .replace("__DBKEY__", DB_KEY);
     let r = h.eval(&js);
     let v = n(&r, "vorher");
     let nach = n(&r, "nachher");
     h.check(
-        flag(&r, "menueEintrag") && flag(&r, "dialogOffen") && s(&r, "titel").contains("ogui-smoke"),
+        flag(&r, "menueEintrag") && flag(&r, "dialogOffen") && s(&r, "titel").contains(db_name),
         "a database offers \"Add data\" and opens the import dialog for it",
         &format!(
             "Menüeintrag {}, Dialog offen {}, Titel \"{}\"",
@@ -1431,6 +1441,7 @@ fn grundlagen(h: &mut Harness, connect: &str) {
         }
         Harness::sleep(250);
     }
+    h.initial_nodes = nodes_in(&counts).unwrap_or(0.0);
     let detail = if counts.is_empty() {
         // Say what actually happened: a missing result is not the same as an unreachable
         // Sidecar — the connection status and the tab count tell them apart.
@@ -1824,7 +1835,7 @@ fn batch4a(h: &mut Harness) {
     let search = h.eval(
         r#"(async () => {
           const inp = document.getElementById('graph-search');
-          inp.value = 'abstract';
+          inp.value = 'smoke';
           inp.dispatchEvent(new Event('input', { bubbles: true }));
           await new Promise((r) => setTimeout(r, 500));
           const box = document.getElementById('search-hits');
@@ -1868,7 +1879,7 @@ fn batch4a(h: &mut Harness) {
         r#"(async () => {
           const inp = document.getElementById('graph-search');
           const before = document.getElementById('run-status').textContent.trim();
-          inp.value = 'abstract';
+          inp.value = 'smoke';
           inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
           await new Promise((r) => setTimeout(r, 400));
           const afterKey = document.getElementById('run-status').textContent.trim();
@@ -1905,6 +1916,7 @@ fn batch4a(h: &mut Harness) {
 // ---------------------------------------------------------------- Batch 6: merge and expand
 
 fn batch6(h: &mut Harness) {
+    let initial = h.initial_nodes;
     h.eval(r#"(() => { document.getElementById('merge-toggle').click(); return true; })()"#);
     h.eval(
         r#"(() => {
@@ -1927,7 +1939,7 @@ fn batch6(h: &mut Harness) {
         None => (0.0, 0.0),
     };
     h.check(
-        added > 0.0 && graph_nodes > 102.0 && graph_nodes < 1000.0,
+        added > 0.0 && graph_nodes > initial && graph_nodes <= initial + 800.0,
         "merge unions new results instead of replacing (A12)",
         &format!("{} · {}", s(&merged, "status"), s(&merged, "counts")),
     );
@@ -1951,8 +1963,8 @@ fn batch6(h: &mut Harness) {
           return true;
         })()"#,
     );
-    let back = wait_text(h, 20000, GRAPH_COUNTS, |c| c.contains("102 nodes"));
-    h.check(back.contains("102 nodes"), "merge off replaces the graph again", &back);
+    let back = wait_text(h, 20000, GRAPH_COUNTS, |c| nodes_in(c) == Some(initial));
+    h.check(nodes_in(&back) == Some(initial), "merge off replaces the graph again", &back);
 
     // Double-click expand with 1 hop — target point via the renderer's hit test,
     // not via guessed candidate points (Round 32).
@@ -1963,7 +1975,7 @@ fn batch6(h: &mut Harness) {
           hop.value = '1';
           hop.dispatchEvent(new Event('change', { bubbles: true }));
           const inp = document.getElementById('graph-search');
-          inp.value = 'abstract';
+          inp.value = 'smoke-201';
           inp.dispatchEvent(new Event('input', { bubbles: true }));
           await wait(400);
           const hit = document.querySelector('#search-hits [data-search-id]');
@@ -2086,7 +2098,7 @@ fn fokus_und_pfad(h: &mut Harness) {
           if (txt('dim-toggle') === '2D') { document.getElementById('dim-toggle').click(); await wait(400); }
           const tab = document.querySelector('[data-rtab="auswahl"]');
           if (tab) { tab.click(); await wait(300); }
-          document.getElementById('graph-search').value = 'abstract';
+          document.getElementById('graph-search').value = 'smoke';
           document.getElementById('graph-search').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
           await wait(800);
           return {
@@ -2278,7 +2290,7 @@ fn batch5(h: &mut Harness) {
     h.check(
         n(&iso_group, "nodes") == group_size,
         "isolate shows exactly the selection",
-        &format!("{} of 102 nodes, selection {group_size}", n(&iso_group, "nodes")),
+        &format!("{} of {} nodes, selection {group_size}", n(&iso_group, "nodes"), h.initial_nodes),
     );
     h.eval(r#"(() => { document.getElementById('isolate-toggle').click(); return true; })()"#);
     h.frames(1);
@@ -2305,7 +2317,7 @@ fn batch5(h: &mut Harness) {
         r#"(async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           const inp = document.getElementById('graph-search');
-          inp.value = 'abstract';
+          inp.value = 'smoke';
           inp.dispatchEvent(new Event('input', { bubbles: true }));
           await wait(400);
           const hit = document.querySelector('#search-hits [data-search-id]');
@@ -2395,8 +2407,8 @@ fn kontextmenue(h: &mut Harness) {
             await wait(800);
             return id;
           };
-          const ziel = await springe('abstract');
-          if (ziel === null) return { err: 'no hit for abstract' };
+          const ziel = await springe('smoke-1');
+          if (ziel === null) return { err: 'no hit for smoke-1' };
           // order deliberately reversed: target first, then start
           if (!rechts(ziel)) return { err: 'no node at the position' };
           await wait(200);
@@ -2409,8 +2421,8 @@ fn kontextmenue(h: &mut Harness) {
           await wait(500);
           const statusZiel = document.getElementById('run-status').textContent.trim();
 
-          const start = await springe('rings');
-          if (start === null) return { err: 'no hit for rings' };
+          const start = await springe('smoke-5');
+          if (start === null) return { err: 'no hit for smoke-5' };
           if (!rechts(start)) return { err: 'no node at the second position' };
           await wait(200);
           const startBtn = menu.querySelector('[data-menu="start"]');
@@ -2548,7 +2560,7 @@ fn ketten_modus(h: &mut Harness) {
         r#"(async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           const inp = document.getElementById('chain-pattern');
-          inp.value = 'PREREQUISITE';
+          inp.value = 'KNOWS';
           document.getElementById('chain-search').click();
           await wait(1500);
           const sel = document.getElementById('chain-hits');
@@ -2641,7 +2653,7 @@ fn popup_platzierung(h: &mut Harness) {
         r#"(async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           const inp = document.getElementById('graph-search');
-          inp.value = 'abstract';
+          inp.value = 'smoke';
           inp.dispatchEvent(new Event('input', { bubbles: true }));
           await wait(500);
           const hit = document.querySelector('#search-hits [data-search-id]');
@@ -2965,11 +2977,18 @@ fn hoehe_und_vollbild(h: &mut Harness) {
 
 // ---------------------------------------------------------------- Panels
 
-fn weitere_panels(h: &mut Harness) {
+fn weitere_panels(h: &mut Harness, connect: &str) {
     // Round 32: connecting repeatedly to the same address stacked tabs, and the open page
     // stayed on "not connected" because it was not re-rendered after connecting.
+    // The "different address" is the same sidecar via localhost — a different URL string
+    // opens a new tab, which is what this check pins down.
+    let port = connect
+        .rsplit_once(':')
+        .and_then(|(_, p)| p.parse::<u16>().ok())
+        .map(|p| p.to_string())
+        .unwrap_or_else(|| "8091".to_string());
     let hw = h.eval(
-        r#"(async () => {
+        &r#"(async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           const tabsAnzahl = () => document.querySelectorAll('#db-tabs .db-tab').length;
           const aktiv = () => {
@@ -2995,7 +3014,7 @@ fn weitere_panels(h: &mut Harness) {
           if (dbPage) { dbPage.click(); await wait(600); }
           const url = document.getElementById('dbs-url');
           if (url) {
-            url.value = 'http://localhost:8091';
+            url.value = 'http://localhost:__PORT__';
             url.dispatchEvent(new Event('input', { bubbles: true }));
           }
           const dbsConnect = document.getElementById('dbs-connect');
@@ -3013,7 +3032,7 @@ fn weitere_panels(h: &mut Harness) {
           const schemaZurueck = schemaText();
           const statsZurueck = document.getElementById('stats-bar').textContent.trim();
           const store = localStorage.getItem('ogui-settings') || '';
-          const dbUrlSaved = store.includes('"db_url":"http://localhost:8091"') || store.includes('"db_url":"http://127.0.0.1:8091"');
+          const dbUrlSaved = store.includes('"db_url":"http://localhost:__PORT__"') || store.includes('"db_url":"http://127.0.0.1:__PORT__"');
           const item = document.querySelector('#lib-list .lib-item');
           const before = document.getElementById('editor').value;
           let want = null;
@@ -3031,7 +3050,8 @@ fn weitere_panels(h: &mut Harness) {
             after: document.getElementById('editor').value,
             status: document.getElementById('run-status').textContent.trim(),
           };
-        })()"#,
+        })()"#
+            .replace("__PORT__", &port),
     );
     h.check(
         n(&hw, "tabsDoppelt") == n(&hw, "tabsVorher"),
@@ -3139,7 +3159,7 @@ fn aggregation_und_export(h: &mut Harness) {
           if (txt('dim-toggle') === '2D') { document.getElementById('dim-toggle').click(); await wait(400); }
           const tab = document.querySelector('[data-rtab="auswahl"]');
           if (tab) { tab.click(); await wait(300); }
-          document.getElementById('graph-search').value = 'abstract';
+          document.getElementById('graph-search').value = 'smoke';
           document.getElementById('graph-search').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
           await wait(900);
           const pinBtn = document.querySelector('[data-popup-action="pin-node"]');
@@ -3441,8 +3461,9 @@ fn batch3(h: &mut Harness) {
           return true;
         })()"#,
     );
-    let klein = wait_text(h, 20000, GRAPH_COUNTS, |t| t.contains("102 nodes"));
-    h.check(klein.contains("102 nodes"), "initial graph loaded again", &klein);
+    let initial = h.initial_nodes;
+    let klein = wait_text(h, 20000, GRAPH_COUNTS, |t| nodes_in(t) == Some(initial));
+    h.check(nodes_in(&klein) == Some(initial), "initial graph loaded again", &klein);
 }
 
 // ---------------------------------------------------------------- Destructive Query
@@ -3682,9 +3703,10 @@ fn batch7(h: &mut Harness) {
           return true;
         })()"#,
     );
-    let zurueck = wait_text(h, 20000, GRAPH_COUNTS, |t| t.contains("102 nodes"));
+    let initial = h.initial_nodes;
+    let zurueck = wait_text(h, 20000, GRAPH_COUNTS, |t| nodes_in(t) == Some(initial));
     h.check(
-        zurueck.contains("102 nodes"),
+        nodes_in(&zurueck) == Some(initial),
         "after the GEXF test the DB graph is back",
         &zurueck,
     );

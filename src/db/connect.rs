@@ -81,10 +81,10 @@ mod tests {
     #[test]
     fn default_wins_only_when_present() {
         let j = projects(
-            r#"{"root":"/r","default":"default/mathua","open":[],
-                "nodes":[{"key":"a/one","kind":"db"},{"key":"default/mathua","kind":"db"}]}"#,
+            r#"{"root":"/r","default":"default/mydb","open":[],
+                "nodes":[{"key":"a/one","kind":"db"},{"key":"default/mydb","kind":"db"}]}"#,
         );
-        assert_eq!(default_key(&j), "default/mathua");
+        assert_eq!(default_key(&j), "default/mydb");
 
         let j = projects(
             r#"{"root":"/r","default":"overgraph-db","open":[],

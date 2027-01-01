@@ -3,13 +3,12 @@
 Funktionskatalog für **Overgraph UI**: grafische UI für die embedded Graph Database
 **OverGraph** ([overgraph.io](https://overgraph.io),
 [github.com/bhensley5/overgraph](https://github.com/bhensley5/overgraph)).
-Tech-Stack: **Rust + Rust WASM** — UI und Datenbank laufen embedded als WebAssembly im Browser
-(kein Server, keine Netzwerk-Calls).
+Tech-Stack: **Rust + Rust WASM** — die UI läuft als WebAssembly im Browser, die OverGraph-Engine
+als nativer Sidecar (`overgraphd`) auf localhost (HTTP, nur 127.0.0.1).
 
 Referenzen: Funktionsumfang orientiert am Memgraph-Lab-Beispiel (Query Execution, Graph-Ansicht,
 Sidebar), Engine-Features aus dem Upstream-Repo unter `../Sources/Github Repos/overgraph`,
-Standard-Theme von overgraph.io, Testdatensatz und Assistenten-Absicherung aus dem
-Mathua-AI-Tutor-Fork (`tutor/graph/README.md`, `docs/ai-tutor-integration.md`).
+Standard-Theme von overgraph.io.
 
 ## 1. Verbindung & Datenbank
 
@@ -99,15 +98,14 @@ Mathua-AI-Tutor-Fork (`tutor/graph/README.md`, `docs/ai-tutor-integration.md`).
 - Tech-Stack: Rust, kompiliert zu WebAssembly
 - **Privacy**: WASM läuft voll lokal — Graph-Daten verlassen die Maschine nicht
   (Ausnahme: LLM-Provider-Calls des Assistenten)
-- Testdatensatz: Mathua AI Tutor Knowledge Graph — 9.045 Nodes / 11.861 Edges
-  (Node-Labels `concept`/`lesson`/`quiz_item`; Edge-Labels `PREREQUISITE`/`EXAMPLE_OF`/
-  `ASSESSED_BY`/`RELATED`), abfragbar via `graphd` (HTTP, Port 8091) — Details siehe
-  `README.md` Abschnitt „Testdaten"
+- Testdatensatz: Der Smoke-Test (`ogsmoke`) erzeugt seinen eigenen synthetischen Graphen
+  (3.000 Nodes, Kanten-Labels `KNOWS`/`LINKS`) auf einem Scratch-Root — keine externen
+  Testdaten nötig
 
 ## 9. Overgraph Assistant (Chatbot)
 
-Persona: **Overgraph-Assistent** (kein Math-Tutor). Architektur & Absicherung orientieren sich an
-`docs/ai-tutor-integration.md` im mathua-ai-tutor-Fork.
+Persona: **Overgraph-Assistent**. Architektur & Absicherung sind in `src/assistant*` umgesetzt
+(Provider-Pinning, Tool-Allowlist, Audit-Ring).
 
 - **Provider**: Mistral API, OpenAI-kompatible APIs sowie CLI-Subprozess-Adapter für
   **Mistral Vibe** (`vibe -p --output text --trust`) und **Claude Code**; striktes

@@ -21,7 +21,7 @@ pub fn gql_str(s: &str) -> String {
 
 /// Property map for CREATE: `elementKey: 'k', name: 'v', n: 42`.
 /// `raw` = false -> string literal; raw = true -> value taken over 1:1 (number/bool).
-/// The elementKey is mirrored as a `key` property (project convention, cf. the mathua
+/// The elementKey is mirrored as a `key` property (project convention, same as the JSON
 /// import): the sidecar node JSON does not carry elementKey itself, and the graph loader
 /// reads node keys from props.key — without the mirror UI-created nodes would be
 /// key-less in the graph (search, popups, delete/undo identity).

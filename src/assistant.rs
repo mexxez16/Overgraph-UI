@@ -10,7 +10,7 @@ pub mod prompt;
 
 pub mod providers {
     //! Providers with strict pinning: unknown provider -> Err (Sidecar answers 400),
-    //! no silent failover (reference: mathua ai-tutor-integration.md §2.1).
+    //! no silent failover.
 
     #[derive(Clone, Debug, PartialEq)]
     pub enum Provider {
@@ -129,7 +129,7 @@ pub mod providers {
     /// Allowed thinking levels (vibe --thinking: off, low, medium, high, xhigh, max).
     pub const THINKING_LEVELS: [&str; 6] = ["off", "low", "medium", "high", "xhigh", "max"];
 
-    /// Whitelist check as in the mathua tutor (validThinking): unknown -> None (provider Default).
+    /// Whitelist check (validThinking): unknown -> None (provider Default).
     pub fn valid_thinking(t: &str) -> Option<&'static str> {
         let l = t.to_ascii_lowercase();
         THINKING_LEVELS.iter().find(|x| **x == l).copied()
@@ -834,7 +834,7 @@ pub fn bin_json_value(v: &overgraph::types::GqlValue) -> String {
 
 /// Vibe model catalog (host-only, Sidecar): reads $VIBE_HOME/model_catalog_cache.json
 /// (shape {<fingerprint>: {payload: {models: [{id, label, aliases}]}}}) + config.toml
-/// (active_model, [[models]] name/alias) — mirrored from the mathua-ai-tutor (VibeModelCatalog).
+/// (active_model, [[models]] name/alias).
 #[cfg(not(target_arch = "wasm32"))]
 pub mod vibe_catalog {
     use crate::query::json::{self, Json};

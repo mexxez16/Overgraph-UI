@@ -29,9 +29,9 @@ pub fn seed_items() -> Vec<LibItem> {
         LibItem { name: "all Nodes (limit)".into(), gql: "MATCH (n) RETURN n LIMIT 100".into(), tags: vec!["basics".into()] },
         LibItem { name: "Count labels".into(), gql: "MATCH (n) RETURN labels(n) AS labels, count(n) AS c ORDER BY c DESC".into(), tags: vec!["schema".into()] },
         LibItem { name: "Top 10 by degree".into(), gql: "MATCH (n)-[e]-() RETURN n, count(e) AS grad ORDER BY grad DESC LIMIT 10".into(), tags: vec!["analysis".into()] },
-        LibItem { name: "PREREQUISITE chain".into(), gql: "MATCH (a:concept)-[e:PREREQUISITE]->(b:concept) RETURN a, e, b LIMIT 100".into(), tags: vec!["mathua".into()] },
-        LibItem { name: "Shortest path".into(), gql: "MATCH (a), (b) WHERE id(a) = 1 AND id(b) = 1016 RETURN a, b".into(), tags: vec!["analysis".into()] },
-        LibItem { name: "Fulltext properties".into(), gql: "MATCH (n) WHERE n.label CONTAINS 'group' RETURN n LIMIT 50".into(), tags: vec!["search".into()] },
+        LibItem { name: "Edge sample".into(), gql: "MATCH (a)-[e]->(b) RETURN a, e, b LIMIT 100".into(), tags: vec!["basics".into()] },
+        LibItem { name: "Count nodes".into(), gql: "MATCH (n) RETURN count(n) AS c".into(), tags: vec!["basics".into()] },
+        LibItem { name: "Fulltext properties".into(), gql: "MATCH (n) WHERE n.name CONTAINS 'Node' RETURN n LIMIT 50".into(), tags: vec!["search".into()] },
     ]
 }
 

@@ -8,7 +8,7 @@
 /.overgraphd-port
 *.overgraphd-port
 
-# Local graph databases (test data, e.g. a mathua copy under the sidecar root)
+# Local graph databases (test data under a sidecar root)
 /overgraph-db/
-mathua*
+/sidecar-root/
 *.wal

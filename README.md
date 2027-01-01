@@ -1,5 +1,5 @@
 # Overgraph UI
-RUST WASM // Knowledge Graph UI // v0.0.1
+RUST WASM // Knowledge Graph UI // v0.0.2
                              
 ![Overgraph UI — Title image](Images/Overgraph%20UI%20Title%20Image%201.webp)
 
@@ -7,10 +7,10 @@ Graphical user interface for **OverGraph** — the "absurdly fast" embedded grap
 ([overgraph.io](https://overgraph.io) ·
 [github.com/bhensley5/overgraph](https://github.com/bhensley5/overgraph)).
 
-**Overgraph UI** is written entirely in **Rust** and runs as **Rust WASM**
-(WebAssembly) in the browser. The OverGraph database runs embedded directly in the
-UI process: no server, no network calls — you open a directory and have a full
-graph database.
+**Overgraph UI** is written entirely in **Rust**; the UI runs as **Rust WASM**
+(WebAssembly) in the browser. The OverGraph engine runs as a native **sidecar**
+process on localhost (`127.0.0.1`): the UI talks to it via HTTP — no remote
+server, everything stays on your machine.
 
 ## Features
 
@@ -131,12 +131,13 @@ Logo: rounded square `#0f281e` with a "G" in matcha `#c1e1c1` (32×32, rx 6).
 - Graph rendering 2D/3D as well as table and editor components as WASM UI.
 - Verification with `scripts/verify.sh`: Clippy (wasm32 + host), tests, `trunk build --release`
   and a real-browser smoke test that is also a Rust binary (`src/bin/ogsmoke`, feature
-  `smoke`, host target) and drives Chrome via the DevTools protocol.
+  `smoke`, host target) and drives Chrome via the DevTools protocol. The smoke test starts
+  its own sidecar with a synthetic graph — no external test data needed.
 
 ## Quick start
 
 ```bash
-# Terminal 1 — sidecar (engine + HTTP on 127.0.0.1:8091); demo data see below
+# Terminal 1 — sidecar (engine + HTTP on 127.0.0.1:8091)
 cd overgraph-ui
 cargo run --target x86_64-unknown-linux-gnu --bin overgraphd -- --root ./sidecar-root --port 8091
 
@@ -147,15 +148,8 @@ trunk serve --port 8090 --no-sri
 
 Browser: **http://127.0.0.1:8090/?connect=http://127.0.0.1:8091**
 
-Test data (Mathua graph, **not a default** — every database under `--root` works; the copy
-only serves to have a real graph in the UI): copy it into the sidecar root, then in the UI
-"Databases" → click `default/mathua` (it opens in its own tab; several databases can be open at
-once). `default` here is only the folder level, not an application default:
-
-```bash
-mkdir -p ./sidecar-root/default
-cp -r /path/to/mathua-ai-tutor/tutor/graph/db ./sidecar-root/default/mathua
-```
+Any OverGraph database directory placed under the sidecar `--root` can be opened in the
+UI under "Databases" (each in its own tab; several databases can be open at once).
 
 Tests/build (host target explicitly, the default is wasm32):
 
@@ -166,64 +160,24 @@ cargo clippy --target wasm32-unknown-unknown -- -D warnings
 trunk build
 ```
 
-## Test data: Mathua AI Tutor knowledge graph
+## HTTP API
 
-For tentatively displaying a real graph in the UI, a ready-made knowledge graph is available
-(source: `tutor/graph/README.md` in the fork **mathua-ai-tutor**):
-
-- **Path:** `/path/to/mathua-ai-tutor/` (clone of the fork)
-  - Graph DB (Overgraph binary format: `manifest.current`, `segments/`, `wal_1.wal`): `tutor/graph/db/`
-  - Node source data: `data/concepts/*.json`, `data/lessons/lessons.json`, `data/lessons/kp/<concept_id>.json`
-  - Schema (node/edge types): `tutor/graph/edge-types.json`
-  - Rust sidecar `graphd` (HTTP + index build): `tutor/graphd/`
-
-**Size (live verified via `GET /stats`):** 9,045 nodes, 11,861 edges
-
-| Label | Count |
-|---|---|
-| `concept` (node) | 3,015 |
-| `lesson` (node) | 3,015 |
-| `quiz_item` (node) | 3,015 |
-| `PREREQUISITE` (concept → concept, DAG) | 5,567 |
-| `EXAMPLE_OF` (lesson → concept) | 3,015 |
-| `ASSESSED_BY` (concept → quiz_item) | 3,015 |
-| `RELATED` (concept ↔ concept) | 264 |
-
-- Concept properties: `key`, `label`, `domain`, `subdomain`, `grading_type`, `path`
-  (repo-relative path to the source file, e.g. `abstract.group.def` → `data/concepts/abstract_algebra.json`).
-- Node labels **lowercase**, edge labels **uppercase**. No full scans without an anchor (label or
-  property filter), otherwise `FullScanNotAllowed`; `label()` is not supported.
-
-**Query interfaces** (sidecar `overgraphd` on 8091 — Origin header required, otherwise 403).
-`X-OG-Db` picks the database; without it the sidecar answers for its `--db`:
+The sidecar `overgraphd` serves HTTP/JSON on `127.0.0.1:8091` (Origin header required,
+otherwise 403). `X-OG-Db` picks the database; without it the sidecar answers for its `--db`:
 
 ```bash
 curl -s -H 'Origin: http://127.0.0.1:8090' http://127.0.0.1:8091/projects
-curl -s -H 'Origin: http://127.0.0.1:8090' -H 'X-OG-Db: default/mathua' http://127.0.0.1:8091/stats
-curl -s -H 'Origin: http://127.0.0.1:8090' -H 'X-OG-Db: default/mathua' \
+curl -s -H 'Origin: http://127.0.0.1:8090' -H 'X-OG-Db: myproject/mydb' http://127.0.0.1:8091/stats
+curl -s -H 'Origin: http://127.0.0.1:8090' -H 'X-OG-Db: myproject/mydb' \
   -X POST http://127.0.0.1:8091/query \
-  -H 'Content-Type: application/json' -d '{"gql":"MATCH (c:concept) RETURN count(c) AS n"}'
+  -H 'Content-Type: application/json' -d '{"gql":"<GQL query>"}'
 ```
 
 Host-level endpoints (no database): `GET /projects` (root, default, open, all databases),
 `POST /db/open`, `POST /db/close`, `POST /dbs` (create), `POST /projects` (create a group folder).
 
-**Example queries for UI tests** (the first three verified live):
-
-```gql
-MATCH (c:concept) RETURN count(c) AS n
--- → 3015
-
-MATCH (c:concept {key: "abstract.group.def"})
-RETURN c.key AS key, c.label AS label, c.domain AS domain, c.path AS path LIMIT 2
--- → ["abstract.group.def","Definition of a group","abstract_algebra","data/concepts/abstract_algebra.json"]
-
-MATCH (a:concept {key: "abstract.group.def"})-[e:PREREQUISITE]->(b:concept)
-RETURN a.key AS from, b.key AS to, b.label AS label LIMIT 3
-
--- Suggestion for the graph view (label anchor present, hence no full scan):
-MATCH (a:concept)-[e:PREREQUISITE]->(b:concept) RETURN a, e, b LIMIT 100
-```
+The engine rejects full scans without an anchor (label or property filter) with
+`FullScanNotAllowed`; dynamic `label()` is not supported.
 
 ## License
 
