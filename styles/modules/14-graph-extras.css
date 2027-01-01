@@ -357,16 +357,16 @@
 
 /* Hiding a group hides the whole panel; the per-element rule stays as a fallback for
    elements that live outside a wrapper (chips, core, status). */
-#graph-toolbar.tb-off-ansicht .tb-group[data-group="ansicht"],
-#graph-toolbar.tb-off-zeigen .tb-group[data-group="zeigen"],
-#graph-toolbar.tb-off-kette .tb-group[data-group="kette"],
-#graph-toolbar.tb-off-analyse .tb-group[data-group="analyse"],
-#graph-toolbar.tb-off-bearbeiten .tb-group[data-group="bearbeiten"],
-#graph-toolbar.tb-off-ansicht [data-tb="ansicht"],
-#graph-toolbar.tb-off-zeigen [data-tb="zeigen"],
-#graph-toolbar.tb-off-kette [data-tb="kette"],
-#graph-toolbar.tb-off-analyse [data-tb="analyse"],
-#graph-toolbar.tb-off-bearbeiten [data-tb="bearbeiten"] {
+#graph-toolbar.tb-off-view .tb-group[data-group="view"],
+#graph-toolbar.tb-off-show .tb-group[data-group="show"],
+#graph-toolbar.tb-off-chain .tb-group[data-group="chain"],
+#graph-toolbar.tb-off-analysis .tb-group[data-group="analysis"],
+#graph-toolbar.tb-off-edit .tb-group[data-group="edit"],
+#graph-toolbar.tb-off-view [data-tb="view"],
+#graph-toolbar.tb-off-show [data-tb="show"],
+#graph-toolbar.tb-off-chain [data-tb="chain"],
+#graph-toolbar.tb-off-analysis [data-tb="analysis"],
+#graph-toolbar.tb-off-edit [data-tb="edit"] {
   display: none;
 }
 

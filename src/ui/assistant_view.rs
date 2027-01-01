@@ -1379,7 +1379,7 @@ fn exec_ui(name: &str, a: &Json) -> Result<String, String> {
         },
         "ui_page" => {
             let page = str_arg(a, "page");
-            if !["query", "schema", "analyse", "io", "library", "dbs", "settings", "appearance"].contains(&page.as_str()) {
+            if !["query", "schema", "analysis", "io", "library", "dbs", "settings", "appearance"].contains(&page.as_str()) {
                 return Err(format!("400 ui_page: unknown page {page}"));
             }
             crate::ui::pages::show_page(&page);

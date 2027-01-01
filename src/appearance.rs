@@ -66,10 +66,10 @@ pub fn theme_label(id: &str) -> &'static str {
 }
 
 /// Icon keys that can be switched off in Settings (phase 2, increment 2.3).
-/// "analysis" = sidebar chart icon, "analyse" = toolbar microscope icon.
+/// "analysis" = sidebar chart icon, "flask" = toolbar microscope icon.
 pub const ICON_KEYS: &[&str] = &[
     "query", "schema", "analysis", "io", "library", "dbs", "settings", "appearance",
-    "theme", "assistant", "connect", "disconnect", "view", "show", "chain", "analyse", "edit",
+    "theme", "assistant", "connect", "disconnect", "view", "show", "chain", "flask", "edit",
     "fullscreen",
 ];
 
@@ -95,7 +95,7 @@ pub struct Settings {
     pub split: String,      // "none" | "h" | "v"
     pub frac: f64,          // Split position in percent (10..90)
     // UX round 2:
-    pub page: String,              // active page: query|schema|analyse|io|library|dbs|settings|appearance
+    pub page: String,              // active page: query|schema|analysis|io|library|dbs|settings|appearance
     pub assistant_open: bool,      // Assistant column on the right visible
     pub dock_width: f64,           // Assistant width in px (240..900)
     pub physics_default: bool,     // physics in the graph on by default (Round 9: off = Layout stays a spiral, 3D looks like a ring)
@@ -211,7 +211,7 @@ impl Settings {
         if !["none", "h", "v"].contains(&self.split.as_str()) {
             self.split = "none".into();
         }
-        if !["query", "schema", "analyse", "io", "library", "dbs", "settings", "appearance"].contains(&self.page.as_str()) {
+        if !["query", "schema", "analysis", "io", "library", "dbs", "settings", "appearance"].contains(&self.page.as_str()) {
             self.page = "query".into();
         }
         if !self.sidebar_width.is_finite() {

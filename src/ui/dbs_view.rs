@@ -187,7 +187,7 @@ pub fn render_dbs() {
                  <p>{guide_1}</p>
                  <p><code>overgraphd --root &lt;root&gt; --port 8091</code> · {guide_2}</p>
                  <p><code>overgraphd --root &lt;root&gt; --port 0</code> · {guide_port}</p>
-                 <p><code>&lt;root&gt;/&lt;gruppe&gt;/&lt;db&gt;</code> · {guide_3}</p>
+                 <p><code>&lt;root&gt;/&lt;group&gt;/&lt;db&gt;</code> · {guide_3}</p>
                  <p>{guide_4}</p>
                </div>
              </details>
@@ -1077,7 +1077,7 @@ fn render_tree(filter: &str) {
     });
     let f = filter.trim().to_lowercase();
     let hit = |r: &Row| f.is_empty() || r.key.to_lowercase().contains(&f);
-    let sichtbar: Vec<bool> = rows
+    let visible: Vec<bool> = rows
         .iter()
         .map(|r| {
             if hit(r) {
@@ -1092,7 +1092,7 @@ fn render_tree(filter: &str) {
     let mut stack: Vec<String> = Vec::new();
     let mut gezeigt = 0usize;
     for (i, r) in rows.iter().enumerate() {
-        if !sichtbar[i] {
+        if !visible[i] {
             continue;
         }
         // Close groups that are no longer ancestors

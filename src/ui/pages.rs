@@ -4,14 +4,14 @@
 use crate::appearance::{self, Settings};
 use wasm_bindgen::JsCast;
 
-pub const PAGES: [&str; 8] = ["query", "schema", "analyse", "io", "library", "dbs", "settings", "appearance"];
+pub const PAGES: [&str; 8] = ["query", "schema", "analysis", "io", "library", "dbs", "settings", "appearance"];
 
 /// Page keys with their (English) label keys — resolved through `i18n::t()` so the
 /// sidebar follows the UI language.
 pub const PAGE_LABELS: [(&str, &str); 8] = [
     ("query", "Query"),
     ("schema", "Schema"),
-    ("analyse", "Analysis"),
+    ("analysis", "Analysis"),
     ("io", "Import / Export"),
     ("library", "Query Library"),
     ("dbs", "Databases"),
@@ -86,7 +86,7 @@ pub fn show_page(name: &str) {
             if first { crate::ui::schema_view::render_page(); }
             crate::ui::schema_view::render_schema(); // only fills #schema-content
         }
-        "analyse" => {
+        "analysis" => {
             if first { crate::ui::analysis_view::render_page(); }
             crate::ui::analysis_view::render_explain_pub();
         }

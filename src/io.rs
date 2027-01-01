@@ -1048,9 +1048,9 @@ mod tests {
         props.insert("pi".to_string(), Val::Float(std::f64::consts::PI));
         props.insert("nan".to_string(), Val::Float(f64::NAN));
         props.insert("ok".to_string(), Val::Bool(true));
-        props.insert("nichts".to_string(), Val::Null);
+        props.insert("nothing".to_string(), Val::Null);
         props.insert("blob".to_string(), Val::Bytes(vec![0, 1, 2, 250, 255]));
-        props.insert("liste".to_string(), Val::Arr(vec![Val::Int(1), Val::Str("zwei".into())]));
+        props.insert("list".to_string(), Val::Arr(vec![Val::Int(1), Val::Str("two".into())]));
         props.insert("map".to_string(), Val::Map(BTreeMap::from([("x".to_string(), Val::Int(7))])));
         let mut eprops = BTreeMap::new();
         eprops.insert("rel".to_string(), Val::Str("a<b>&\"c\"".into()));

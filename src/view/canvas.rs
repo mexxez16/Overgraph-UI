@@ -248,7 +248,7 @@ pub fn path_from() -> Option<u64> {
 /// the chain is computed — regardless of the order in which they were chosen.
 pub fn set_path_to(id: Option<u64>) -> Option<(usize, usize)> {
     PATH_TO.with(|f| f.set(id.unwrap_or(0)));
-    berechne_kette()
+    compute_chain()
 }
 
 pub fn path_to() -> Option<u64> {
@@ -259,10 +259,10 @@ pub fn path_to() -> Option<u64> {
 /// Sets the start (Round 35) and computes the chain as soon as a target exists too.
 pub fn set_path_start(id: Option<u64>) -> Option<(usize, usize)> {
     PATH_FROM.with(|f| f.set(id.unwrap_or(0)));
-    berechne_kette()
+    compute_chain()
 }
 
-fn berechne_kette() -> Option<(usize, usize)> {
+fn compute_chain() -> Option<(usize, usize)> {
     match (path_from(), path_to()) {
         (Some(a), Some(b)) if a != b => set_path(a, b),
         _ => None,
@@ -383,12 +383,12 @@ pub fn chain_rows() -> Vec<(usize, u64, String, String)> {
                     .find(|n| n.id == *id)
                     .map(|n| if n.key.is_empty() { n.label.clone() } else { n.key.clone() })
                     .unwrap_or_else(|| id.to_string());
-                let kante = edges
+                let edge_label = edges
                     .get(i)
                     .and_then(|ei| r.graph.edges.get(*ei))
                     .map(|e| e.label.clone())
                     .unwrap_or_default();
-                (i + 1, *id, name, kante)
+                (i + 1, *id, name, edge_label)
             })
             .collect()
     })
@@ -1153,21 +1153,21 @@ pub(crate) fn show_popup(x: f64, y: f64, html: String) {
     // side with room (right/bottom first, then mirrored).
     const GAP: f64 = 16.0;
     const RAND: f64 = 4.0;
-    let rechts = x + GAP + pw <= wrap_w - RAND;
-    let links = x - GAP - pw >= RAND;
-    let unten = y + GAP + ph <= wrap_h - RAND;
-    let oben = y - GAP - ph >= RAND;
-    let px = if rechts {
+    let right = x + GAP + pw <= wrap_w - RAND;
+    let left = x - GAP - pw >= RAND;
+    let below = y + GAP + ph <= wrap_h - RAND;
+    let above = y - GAP - ph >= RAND;
+    let px = if right {
         x + GAP
-    } else if links {
+    } else if left {
         x - GAP - pw
     } else {
         // No room at the sides: centered above/below the point, but clamped within the wrapper.
         (x - pw / 2.0).clamp(RAND, (wrap_w - pw - RAND).max(RAND))
     };
-    let py = if unten {
+    let py = if below {
         y + GAP
-    } else if oben {
+    } else if above {
         y - GAP - ph
     } else {
         (y - ph / 2.0).clamp(RAND, (wrap_h - ph - RAND).max(RAND))
@@ -1250,7 +1250,7 @@ pub fn open_node_menu_at(id: u64, ox: f64, oy: f64) -> bool {
     let Some(doc) = web_sys::window().and_then(|w| w.document()) else { return false };
     let Some(menu) = doc.get_element_by_id("node-menu") else { return false };
     let start = path_from().map(|v| v.to_string()).unwrap_or_else(|| "–".into());
-    let ziel = path_to().map(|v| v.to_string()).unwrap_or_else(|| "–".into());
+    let target = path_to().map(|v| v.to_string()).unwrap_or_else(|| "–".into());
     let tr = |s: &str| crate::i18n::t(s);
     let set_start = tr("Set as start");
     let set_target = tr("Set as target");
@@ -1261,10 +1261,10 @@ pub fn open_node_menu_at(id: u64, ox: f64, oy: f64) -> bool {
     let edit = tr("Edit");
     let clear = tr("Clear start/target");
     menu.set_inner_html(&format!(
-        "<div class=\"menu-head\">Node {id}<br><span class=\"menu-hint\">{} {start} · {} {ziel}</span></div>\
+        "<div class=\"menu-head\">Node {id}<br><span class=\"menu-hint\">{} {start} · {} {target}</span></div>\
          <button class=\"btn menu-item\" data-menu=\"start\" data-id=\"{id}\">{set_start}</button>\
-         <button class=\"btn menu-item\" data-menu=\"ziel\" data-id=\"{id}\">{set_target}</button>\
-         <button class=\"btn menu-item\" data-menu=\"kette\" data-id=\"{id}\">{highlight_chain}</button>\
+         <button class=\"btn menu-item\" data-menu=\"target\" data-id=\"{id}\">{set_target}</button>\
+         <button class=\"btn menu-item\" data-menu=\"chain\" data-id=\"{id}\">{highlight_chain}</button>\
          <button class=\"btn menu-item\" data-menu=\"nb1\" data-id=\"{id}\">{nb1}</button>\
          <button class=\"btn menu-item\" data-menu=\"nb2\" data-id=\"{id}\">{nb2}</button>\
          <button class=\"btn menu-item\" data-menu=\"pin\" data-id=\"{id}\">{pin}</button>\
@@ -1324,7 +1324,7 @@ fn install_node_menu_listeners() {
         close_node_menu();
         let tr = |s: &str| crate::i18n::t(s);
         match was.as_str() {
-            "start" | "ziel" => {
+            "start" | "target" => {
                 let res = if was == "start" { set_path_start(Some(id)) } else { set_path_to(Some(id)) };
                 let (a, b) = (path_from(), path_to());
                 let text = match (res, a, b) {
@@ -1339,7 +1339,7 @@ fn install_node_menu_listeners() {
                     set_chain(true);
                 }
             }
-            "kette" => {
+            "chain" => {
                 let on = toggle_chain();
                 crate::ui::query_view::set_status_pub(&format!("{}: {}", tr("Chain"), if on { tr("highlighted") } else { tr("off") }));
             }

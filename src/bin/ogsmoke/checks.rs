@@ -34,7 +34,7 @@ fn nodes_in(counts: &str) -> Option<f64> {
 /// Waits for a JSON result that satisfies `done`, forcing frames in the process.
 /// When time runs out, the last value is returned — the check decides.
 /// Clicks an element by ID; `false` if it is missing.
-fn klick(h: &mut Harness, id: &str) -> bool {
+fn click(h: &mut Harness, id: &str) -> bool {
     let expr = format!("(() => {{ const b = document.getElementById('{id}'); if (!b) return false; b.click(); return true; }})()");
     matches!(h.eval(&expr), Value::Bool(true))
 }
@@ -224,41 +224,41 @@ const JS_FOCUS_OFF: &str = r#"(async () => {
 })()"#;
 
 pub fn run(h: &mut Harness, connect: &str) {
-    grundlagen(h, connect);
-    toolbar_gruppen(h);
+    basics(h, connect);
+    toolbar_groups(h);
     batch2(h);
     batch4a(h);
     batch6(h);
-    dreidimensional(h);
-    fokus_und_pfad(h);
-    kontextmenue(h);
-    ketten_modus(h);
-    popup_platzierung(h);
+    three_dimensional(h);
+    focus_and_path(h);
+    context_menu(h);
+    chain_mode(h);
+    popup_placement(h);
     batch5(h);
-    hoehe_und_vollbild(h);
-    weitere_panels(h, connect);
-    aggregation_und_export(h);
+    height_and_fullscreen(h);
+    further_panels(h, connect);
+    aggregation_and_export(h);
     batch3(h);
-    destruktiv(h);
+    destructive(h);
     batch7(h);
-    thema_ueber_url(h);
-    kontrast_und_editor(h);
-    predefined_themes_kontrast(h);
-    theme_toggle_zyklus(h);
-    dark_kontrast_audit(h);
+    theme_via_url(h);
+    contrast_and_editor(h);
+    predefined_themes_contrast(h);
+    theme_toggle_cycle(h);
+    dark_contrast_audit(h);
     toolbar_layout(h);
     toolbar_groups_row(h);
-    toolbar_2d_zeile(h);
+    toolbar_2d_row(h);
     toolbar_3d_themes(h);
     icon_toggles(h);
     icon_style_mode(h);
-    zoom_und_layout(h);
+    zoom_and_layout(h);
     overlay_und_edit(h);
     assistant(h, connect);
-    datenbanken(h);
-    kontextmenue_dbs(h);
-    import_in_db(h, connect);
-    leerer_sidecar(h, connect);
+    databases(h);
+    context_menu_dbs(h);
+    import_into_db(h, connect);
+    empty_sidecar(h, connect);
 }
 
 
@@ -268,7 +268,7 @@ pub fn run(h: &mut Harness, connect: &str) {
 /// These checks are new because the Assistant did not appear in any check before (F10) and the
 /// Dropdown bugs (F1/F2/F3/F12) went unnoticed for exactly that reason.
 fn assistant(h: &mut Harness, connect: &str) {
-    let opened = klick(h, "assistant-toggle");
+    let opened = click(h, "assistant-toggle");
     h.check(opened, "Assistant dock opens via toggle", "");
     h.frames(2);
 
@@ -722,7 +722,7 @@ fn assistant(h: &mut Harness, connect: &str) {
 /// as its main action — even though the UI only ever reads existing Overgraph data. These
 /// checks pin down the new behaviour: the page lists what the root holds, a click opens a tab,
 /// two tabs hold two databases at the same time, and creating is out of the main path.
-fn datenbanken(h: &mut Harness) {
+fn databases(h: &mut Harness) {
     // Round 33: the databases page was rebuilt around a Sidecar block (address, static vs.
     // dynamic port, explanation) and one dialog for "new database" / "attach folder". The old
     // checks clicked buttons that no longer exist, so they now drive the real path: group
@@ -731,9 +731,9 @@ fn datenbanken(h: &mut Harness) {
     let r = h.eval(
         r#"(async () => {
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-        const seite = document.querySelector('[data-page="dbs"]');
-        if (!seite) return { err: 'no Databases page' };
-        seite.click();
+        const page = document.querySelector('[data-page="dbs"]');
+        if (!page) return { err: 'no Databases page' };
+        page.click();
         await wait(1500);
         const tree = document.getElementById('dbs-tree');
         const items = () => Array.from(document.querySelectorAll('#dbs-tree .db-item'));
@@ -743,18 +743,18 @@ fn datenbanken(h: &mut Harness) {
 
         // 1) Sidecar block: address, check, port mode, explanation. Without the explanation the
         //    page told nobody what a sidecar is and why the UI needs one.
-        const urlFeld = document.getElementById('dbs-url');
-        const modus = document.getElementById('dbs-mode');
-        const abschnitt = document.querySelectorAll('#page-dbs section.dbs-section')[0];
-        const erklaerung = abschnitt ? abschnitt.textContent.trim() : '';
-        let modusHinweis = '';
-        if (modus) {
-          modus.value = 'dynamic';
-          modus.dispatchEvent(new Event('change', { bubbles: true }));
+        const urlField = document.getElementById('dbs-url');
+        const mode = document.getElementById('dbs-mode');
+        const section = document.querySelectorAll('#page-dbs section.dbs-section')[0];
+        const explanation = section ? section.textContent.trim() : '';
+        let modeHint = '';
+        if (mode) {
+          mode.value = 'dynamic';
+          mode.dispatchEvent(new Event('change', { bubbles: true }));
           await wait(250);
-          modusHinweis = document.getElementById('dbs-mode-hint').textContent.trim();
-          modus.value = 'static';
-          modus.dispatchEvent(new Event('change', { bubbles: true }));
+          modeHint = document.getElementById('dbs-mode-hint').textContent.trim();
+          mode.value = 'static';
+          mode.dispatchEvent(new Event('change', { bubbles: true }));
           await wait(250);
         }
         let connText = '', connOk = false;
@@ -768,108 +768,108 @@ fn datenbanken(h: &mut Harness) {
         }
 
         // 2) A group with a space in its name — the case that used to be refused.
-        const feld = document.getElementById('dbs-new-group');
-        const gruppe = 'Check Group 1';
-        let gruppeImBaum = false, gruppeStatus = '';
-        if (feld) {
-          feld.value = gruppe;
-          feld.dispatchEvent(new Event('input', { bubbles: true }));
+        const field = document.getElementById('dbs-new-group');
+        const group = 'Check Group 1';
+        let groupInTree = false, gruppeStatus = '';
+        if (field) {
+          field.value = group;
+          field.dispatchEvent(new Event('input', { bubbles: true }));
           document.getElementById('dbs-create-group').click();
           await wait(2000);
           gruppeStatus = statusText();
-          gruppeImBaum = groups().some((g) => g.getAttribute('data-key') === gruppe);
+          groupInTree = groups().some((g) => g.getAttribute('data-key') === group);
         }
 
         // 3) Both group actions have to be visible inside the tree — one of them was clipped.
-        const g = groups().find((x) => x.getAttribute('data-key') === gruppe) || groups()[0];
-        const aktionen = g ? Array.from(g.querySelectorAll('.db-group-actions button')) : [];
-        const rahmen = tree ? tree.getBoundingClientRect() : { left: 0, right: 0 };
-        const sichtbar = aktionen.length === 2 && aktionen.every((b) => {
+        const g = groups().find((x) => x.getAttribute('data-key') === group) || groups()[0];
+        const actions = g ? Array.from(g.querySelectorAll('.db-group-actions button')) : [];
+        const frame = tree ? tree.getBoundingClientRect() : { left: 0, right: 0 };
+        const isVisible = actions.length === 2 && actions.every((b) => {
           const r = b.getBoundingClientRect();
-          return r.width > 8 && r.height > 8 && r.left >= rahmen.left - 1 && r.right <= rahmen.right + 1;
+          return r.width > 8 && r.height > 8 && r.left >= frame.left - 1 && r.right <= frame.right + 1;
         });
 
         // 4) "+ Database" and "+ Folder" open one dialog each, in the matching mode.
         const dlg = document.getElementById('db-dialog');
-        let createSichtbar = false, createName = false, createAttach = false, createTitel = '';
-        let attachSichtbar = false, attachFeld = false, attachCreate = false;
-        let browserZeilen = 0, browserPfad = '';
-        if (aktionen.length === 2) {
-          aktionen[0].click();
+        let createVisible = false, createName = false, createAttach = false, createTitle = '';
+        let attachVisible = false, attachField = false, attachCreate = false;
+        let browserRows = 0, browserPath = '';
+        if (actions.length === 2) {
+          actions[0].click();
           await wait(400);
-          createSichtbar = !dlg.hidden;
-          createTitel = document.getElementById('db-dialog-title').textContent.trim();
+          createVisible = !dlg.hidden;
+          createTitle = document.getElementById('db-dialog-title').textContent.trim();
           createName = !document.getElementById('db-dialog-create').hidden;
           createAttach = !document.getElementById('db-dialog-attach').hidden;
           document.getElementById('db-dialog-cancel').click();
           await wait(300);
-          aktionen[1].click();
+          actions[1].click();
           await wait(400);
-          attachSichtbar = !dlg.hidden;
-          attachFeld = !document.getElementById('db-dialog-attach').hidden;
+          attachVisible = !dlg.hidden;
+          attachField = !document.getElementById('db-dialog-attach').hidden;
           attachCreate = !document.getElementById('db-dialog-create').hidden;
           // The browser reads a real directory through the sidecar (GET /fs/list).
-          const pfad = document.getElementById('db-dialog-path');
-          pfad.value = '/tmp';
-          pfad.dispatchEvent(new Event('input', { bubbles: true }));
+          const pathInput = document.getElementById('db-dialog-path');
+          pathInput.value = '/tmp';
+          pathInput.dispatchEvent(new Event('input', { bubbles: true }));
           document.getElementById('db-browse').click();
           await wait(2000);
-          browserZeilen = document.querySelectorAll('#db-browser-list .db-browser-row').length;
-          browserPfad = document.getElementById('db-browser-path').value.trim();
+          browserRows = document.querySelectorAll('#db-browser-list .db-browser-row').length;
+          browserPath = document.getElementById('db-browser-path').value.trim();
           document.getElementById('db-dialog-cancel').click();
           await wait(300);
         }
 
         // 5) A click on the text of a row opens its tab (only the frame was clickable before).
-        const aktivJetzt = document.querySelector('#db-tabs .db-tab.active');
-        const ziel = items().find((b) => b.getAttribute('data-key') !== (aktivJetzt ? aktivJetzt.textContent.trim() : '')) || items()[0];
-        let klickKey = '', klickAktiv = '';
-        if (ziel) {
-          klickKey = ziel.getAttribute('data-key');
-          const text = ziel.querySelector('strong') || ziel;
+        const activeNow = document.querySelector('#db-tabs .db-tab.active');
+        const menu_target = items().find((b) => b.getAttribute('data-key') !== (activeNow ? activeNow.textContent.trim() : '')) || items()[0];
+        let clickKey = '', clickActive = '';
+        if (menu_target) {
+          clickKey = menu_target.getAttribute('data-key');
+          const text = menu_target.querySelector('strong') || menu_target;
           text.click();
           await wait(2500);
-          const aktiv = document.querySelector('#db-tabs .db-tab.active');
-          klickAktiv = aktiv ? aktiv.textContent.trim() : '';
+          const active = document.querySelector('#db-tabs .db-tab.active');
+          clickActive = active ? active.textContent.trim() : '';
         }
         const manage = document.querySelector('.sidebar-nav [data-page="dbs"]');
         return {
           err: '',
-          keys: keys().join(','), anzahl: keys().length,
-          gruppen: groups().map((x) => x.getAttribute('data-key')).join(','),
-          hatAdresse: !!urlFeld, hatModus: !!modus,
-          erklaerungLaenge: erklaerung.length, modusHinweis, connText, connOk,
-          gruppe, gruppeImBaum, gruppeStatus,
-          aktionenAnzahl: aktionen.length, aktionenSichtbar: sichtbar,
-          createSichtbar, createName, createAttach, createTitel,
-          attachSichtbar, attachFeld, attachCreate, browserZeilen, browserPfad,
-          klickKey, klickAktiv, tabs: document.querySelectorAll('#db-tabs .db-tab').length,
+          keys: keys().join(','), count: keys().length,
+          groupNames: groups().map((x) => x.getAttribute('data-key')).join(','),
+          hatAdresse: !!urlField, hasMode: !!mode,
+          erklaerungLaenge: explanation.length, modeHint, connText, connOk,
+          group, groupInTree, gruppeStatus,
+          actionsCount: actions.length, actionsVisible: isVisible,
+          createVisible, createName, createAttach, createTitle,
+          attachVisible, attachField, attachCreate, browserRows, browserPath,
+          clickKey, clickActive, tabs: document.querySelectorAll('#db-tabs .db-tab').length,
           manageLabel: manage ? manage.textContent.trim() : '',
         };
       })()"#,
     );
-    let fehler = s(&r, "err");
-    h.check(fehler.is_empty(), "Databases page exists and opens", if fehler.is_empty() { "page open" } else { &fehler });
+    let error = s(&r, "err");
+    h.check(error.is_empty(), "Databases page exists and opens", if error.is_empty() { "page open" } else { &error });
     h.check(
-        n(&r, "anzahl") > 0.0,
+        n(&r, "count") > 0.0,
         "Databases page lists the databases under the sidecar root",
-        &format!("{} entries: {}", n(&r, "anzahl"), s(&r, "keys")),
+        &format!("{} entries: {}", n(&r, "count"), s(&r, "keys")),
     );
     h.check(
-        flag(&r, "hatAdresse") && flag(&r, "hatModus") && n(&r, "erklaerungLaenge") > 200.0,
+        flag(&r, "hatAdresse") && flag(&r, "hasMode") && n(&r, "erklaerungLaenge") > 200.0,
         "the Sidecar block carries the address, the port mode and an explanation",
         &format!(
             "Address {}, mode {}, explainer text {} chars",
             flag(&r, "hatAdresse"),
-            flag(&r, "hatModus"),
+            flag(&r, "hasMode"),
             n(&r, "erklaerungLaenge")
         ),
     );
-    let modus_hinweis = s(&r, "modusHinweis");
+    let mode_hint = s(&r, "modeHint");
     h.check(
-        modus_hinweis.contains("--port 0"),
+        mode_hint.contains("--port 0"),
         "choosing the dynamic port explains how the sidecar reports its address",
-        &format!("Hint: {modus_hinweis}"),
+        &format!("Hint: {mode_hint}"),
     );
     h.check(
         flag(&r, "connOk"),
@@ -878,38 +878,38 @@ fn datenbanken(h: &mut Harness) {
     );
     // The reported defect: "Check Group 1" failed the name check, and an empty
     // group did not appear in the tree at all.
-    let gruppe = s(&r, "gruppe");
+    let group = s(&r, "group");
     h.check(
-        flag(&r, "gruppeImBaum"),
+        flag(&r, "groupInTree"),
         "a group with a space in its name is created and appears in the tree",
-        &format!("\"{gruppe}\" in tree {}, status \"{}\", groups: {}", flag(&r, "gruppeImBaum"), s(&r, "gruppeStatus"), s(&r, "gruppen")),
+        &format!("\"{group}\" in tree {}, status \"{}\", groups: {}", flag(&r, "groupInTree"), s(&r, "gruppeStatus"), s(&r, "groupNames")),
     );
     // The second defect: `btn btn-tiny db-group-add` partially lay outside the visible tree.
     h.check(
-        n(&r, "aktionenAnzahl") == 2.0 && flag(&r, "aktionenSichtbar"),
+        n(&r, "actionsCount") == 2.0 && flag(&r, "actionsVisible"),
         "both group actions sit visible inside the tree",
-        &format!("{} actions, fully visible {}", n(&r, "aktionenAnzahl"), flag(&r, "aktionenSichtbar")),
+        &format!("{} actions, fully visible {}", n(&r, "actionsCount"), flag(&r, "actionsVisible")),
     );
     h.check(
-        flag(&r, "createSichtbar") && flag(&r, "createName") && !flag(&r, "createAttach"),
+        flag(&r, "createVisible") && flag(&r, "createName") && !flag(&r, "createAttach"),
         "+ Database opens a dialog that asks for a name",
-        &format!("Dialog open {}, title \"{}\", name field {}, folder field {}", flag(&r, "createSichtbar"), s(&r, "createTitel"), flag(&r, "createName"), flag(&r, "createAttach")),
+        &format!("Dialog open {}, title \"{}\", name field {}, folder field {}", flag(&r, "createVisible"), s(&r, "createTitle"), flag(&r, "createName"), flag(&r, "createAttach")),
     );
     h.check(
-        flag(&r, "attachSichtbar") && flag(&r, "attachFeld") && !flag(&r, "attachCreate"),
+        flag(&r, "attachVisible") && flag(&r, "attachField") && !flag(&r, "attachCreate"),
         "+ Folder opens a dialog with the folder field",
-        &format!("Dialog open {}, folder field {}, name field {}", flag(&r, "attachSichtbar"), flag(&r, "attachFeld"), flag(&r, "attachCreate")),
+        &format!("Dialog open {}, folder field {}, name field {}", flag(&r, "attachVisible"), flag(&r, "attachField"), flag(&r, "attachCreate")),
     );
     h.check(
-        n(&r, "browserZeilen") > 0.0 && s(&r, "browserPfad") == "/tmp",
+        n(&r, "browserRows") > 0.0 && s(&r, "browserPath") == "/tmp",
         "Browse reads a directory through the sidecar",
-        &format!("{} rows for \"{}\"", n(&r, "browserZeilen"), s(&r, "browserPfad")),
+        &format!("{} rows for \"{}\"", n(&r, "browserRows"), s(&r, "browserPath")),
     );
-    let klick_key = s(&r, "klickKey");
+    let click_key = s(&r, "clickKey");
     h.check(
-        !klick_key.is_empty() && s(&r, "klickAktiv") == klick_key,
+        !click_key.is_empty() && s(&r, "clickActive") == click_key,
         "a click on the text of a database opens its tab",
-        &format!("clicked \"{klick_key}\", active \"{}\", {} tabs", s(&r, "klickAktiv"), n(&r, "tabs")),
+        &format!("clicked \"{click_key}\", active \"{}\", {} tabs", s(&r, "clickActive"), n(&r, "tabs")),
     );
     let manage = s(&r, "manageLabel");
     h.check(
@@ -924,187 +924,187 @@ fn datenbanken(h: &mut Harness) {
 /// Right-click in the database tree: a group offers what is created inside it, a database what
 /// is done with it. Without the menu the page had exactly the two tiny buttons per group, and
 /// nothing at all on a database.
-fn kontextmenue_dbs(h: &mut Harness) {
+fn context_menu_dbs(h: &mut Harness) {
     let r = h.eval(
         &r#"(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const seite = document.querySelector('[data-page="dbs"]');
-      if (seite) { seite.click(); await wait(1500); }
+      const page = document.querySelector('[data-page="dbs"]');
+      if (page) { page.click(); await wait(1500); }
       const menu = document.getElementById('db-menu');
       const items = () => Array.from(document.querySelectorAll('#db-menu [data-menu]')).map((b) => b.getAttribute('data-menu'));
-      const rechtsklick = (el, x, y) => {
+      const rightClick = (el, x, y) => {
         el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x || 120, clientY: y || 200 }));
       };
       // 1) Group
-      const gruppe = Array.from(document.querySelectorAll('#dbs-tree .db-group')).find((g) => g.getAttribute('data-key') === 'default');
-      let gruppenMenue = [], menueOffen = false;
-      if (gruppe) {
-        const kopf = gruppe.querySelector('summary') || gruppe;
-        rechtsklick(kopf, 120, 200);
+      const group = Array.from(document.querySelectorAll('#dbs-tree .db-group')).find((g) => g.getAttribute('data-key') === 'default');
+      let groupsMenu = [], menuOpen = false;
+      if (group) {
+        const header = group.querySelector('summary') || group;
+        rightClick(header, 120, 200);
         await wait(200);
-        menueOffen = !menu.hidden;
-        gruppenMenue = items();
+        menuOpen = !menu.hidden;
+        groupsMenu = items();
       }
       // 2) "+ Database" from the menu opens the dialog for exactly this group
-      let dialogTitel = '', dialogOffen = false;
-      const eintrag = document.querySelector('#db-menu [data-menu="create"]');
-      if (eintrag) {
-        eintrag.click();
+      let dialogTitle = '', dialogOpen = false;
+      const entry = document.querySelector('#db-menu [data-menu="create"]');
+      if (entry) {
+        entry.click();
         await wait(400);
-        dialogOffen = !document.getElementById('db-dialog').hidden;
-        dialogTitel = document.getElementById('db-dialog-title').textContent.trim();
+        dialogOpen = !document.getElementById('db-dialog').hidden;
+        dialogTitle = document.getElementById('db-dialog-title').textContent.trim();
         document.getElementById('db-dialog-cancel').click();
         await wait(250);
       }
       // 3) Database: menu with "Open"
       const db = document.querySelector('#dbs-tree .db-item[data-key="__DBKEY__"]');
-      let dbMenue = [], dbMenueOffen = false;
+      let dbMenu = [], dbMenuOpen = false;
       if (db) {
-        rechtsklick(db, 140, 260);
+        rightClick(db, 140, 260);
         await wait(200);
-        dbMenueOffen = !menu.hidden;
-        dbMenue = items();
+        dbMenuOpen = !menu.hidden;
+        dbMenu = items();
       }
-      let aktivNachKlick = '';
-      const oeffnen = document.querySelector('#db-menu [data-menu="open"]');
-      if (oeffnen) {
-        oeffnen.click();
+      let activeAfterClick = '';
+      const openEntry = document.querySelector('#db-menu [data-menu="open"]');
+      if (openEntry) {
+        openEntry.click();
         await wait(2500);
-        const aktiv = document.querySelector('#db-tabs .db-tab.active');
-        aktivNachKlick = aktiv ? aktiv.textContent.trim() : '';
+        const active = document.querySelector('#db-tabs .db-tab.active');
+        activeAfterClick = active ? active.textContent.trim() : '';
       }
-      const menueNachKlick = menu.hidden;
+      const menuAfterClick = menu.hidden;
       // 4) Escape closes the menu — re-fetch the element: the tab re-rendered the tree,
       //    the old one is detached and no longer bubbles to the page listener.
-      const dbFrisch = document.querySelector('#dbs-tree .db-item[data-key="__DBKEY__"]');
-      rechtsklick(dbFrisch || document.getElementById('dbs-tree'), 140, 260);
+      const dbFresh = document.querySelector('#dbs-tree .db-item[data-key="__DBKEY__"]');
+      rightClick(dbFresh || document.getElementById('dbs-tree'), 140, 260);
       await wait(150);
-      const vorEscape = !menu.hidden;
+      const beforeEscape = !menu.hidden;
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       await wait(150);
-      const nachEscape = menu.hidden;
+      const afterEscape = menu.hidden;
       return {
-        gruppenMenue: gruppenMenue.join(','), menueOffen,
-        dialogTitel, dialogOffen,
-        dbMenue: dbMenue.join(','), dbMenueOffen,
-        aktivNachKlick, menueNachKlick,
-        vorEscape, nachEscape,
+        groupsMenu: groupsMenu.join(','), menuOpen,
+        dialogTitle, dialogOpen,
+        dbMenu: dbMenu.join(','), dbMenuOpen,
+        activeAfterClick, menuAfterClick,
+        beforeEscape, afterEscape,
       };
     })()"#
         .replace("__DBKEY__", DB_KEY),
     );
     h.check(
-        flag(&r, "menueOffen") && s(&r, "gruppenMenue").contains("create") && s(&r, "gruppenMenue").contains("attach"),
+        flag(&r, "menuOpen") && s(&r, "groupsMenu").contains("create") && s(&r, "groupsMenu").contains("attach"),
         "right-click on a group offers its actions",
-        &format!("Menu open {}, entries \"{}\"", flag(&r, "menueOffen"), s(&r, "gruppenMenue")),
+        &format!("Menu open {}, entries \"{}\"", flag(&r, "menuOpen"), s(&r, "groupsMenu")),
     );
     h.check(
-        flag(&r, "dialogOffen") && s(&r, "dialogTitel").contains("default"),
+        flag(&r, "dialogOpen") && s(&r, "dialogTitle").contains("default"),
         "the menu entry opens the create dialog for that group",
-        &format!("Dialog open {}, title \"{}\"", flag(&r, "dialogOffen"), s(&r, "dialogTitel")),
+        &format!("Dialog open {}, title \"{}\"", flag(&r, "dialogOpen"), s(&r, "dialogTitle")),
     );
     h.check(
-        flag(&r, "dbMenueOffen") && s(&r, "dbMenue").contains("open") && s(&r, "dbMenue").contains("browse"),
+        flag(&r, "dbMenuOpen") && s(&r, "dbMenu").contains("open") && s(&r, "dbMenu").contains("browse"),
         "right-click on a database offers open and show-folder",
-        &format!("Menu open {}, entries \"{}\"", flag(&r, "dbMenueOffen"), s(&r, "dbMenue")),
+        &format!("Menu open {}, entries \"{}\"", flag(&r, "dbMenuOpen"), s(&r, "dbMenu")),
     );
     h.check(
-        s(&r, "aktivNachKlick") == DB_KEY && flag(&r, "menueNachKlick"),
+        s(&r, "activeAfterClick") == DB_KEY && flag(&r, "menuAfterClick"),
         "the menu entry opens the database tab and closes the menu",
-        &format!("active \"{}\", menu closed {}", s(&r, "aktivNachKlick"), flag(&r, "menueNachKlick")),
+        &format!("active \"{}\", menu closed {}", s(&r, "activeAfterClick"), flag(&r, "menuAfterClick")),
     );
     h.check(
-        flag(&r, "vorEscape") && flag(&r, "nachEscape"),
+        flag(&r, "beforeEscape") && flag(&r, "afterEscape"),
         "Escape closes the context menu",
-        &format!("open before {}, closed after {}", flag(&r, "vorEscape"), flag(&r, "nachEscape")),
+        &format!("open before {}, closed after {}", flag(&r, "beforeEscape"), flag(&r, "afterEscape")),
     );
 
     // 5) The folder browser: take the open folder as source and jump via breadcrumb
     let b = h.eval(
         r#"(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const seite = document.querySelector('[data-page="dbs"]');
-      if (seite) { seite.click(); await wait(800); }
-      const gruppe = Array.from(document.querySelectorAll('#dbs-tree .db-group')).find((g) => g.getAttribute('data-key') === 'default');
-      const attach = gruppe ? gruppe.querySelector('[data-action="attach"]') : null;
+      const page = document.querySelector('[data-page="dbs"]');
+      if (page) { page.click(); await wait(800); }
+      const group = Array.from(document.querySelectorAll('#dbs-tree .db-group')).find((g) => g.getAttribute('data-key') === 'default');
+      const attach = group ? group.querySelector('[data-action="attach"]') : null;
       if (attach) { attach.click(); }
       await wait(400);
-      const pfad = document.getElementById('db-dialog-path');
-      pfad.value = '';
-      pfad.dispatchEvent(new Event('input', { bubbles: true }));
+      const pathInput = document.getElementById('db-dialog-path');
+      pathInput.value = '';
+      pathInput.dispatchEvent(new Event('input', { bubbles: true }));
       document.getElementById('db-browse').click();
       await wait(1800);
-      const browserPfad = document.getElementById('db-browser-path').value.trim();
+      const browserPath = document.getElementById('db-browser-path').value.trim();
       const crumbs = document.querySelectorAll('#db-browser-crumbs .db-crumb').length;
       // The browser starts in the sidecar user's home; "Root" jumps to where the
       // databases live.
       const rootText = document.getElementById('dbs-root').textContent.trim();
       document.getElementById('db-browser-root').click();
       await wait(1500);
-      const rootPfad = document.getElementById('db-browser-path').value.trim();
+      const rootPath = document.getElementById('db-browser-path').value.trim();
       document.getElementById('db-browser-home').click();
       await wait(1500);
-      const homePfad = document.getElementById('db-browser-path').value.trim();
+      const homePath = document.getElementById('db-browser-path').value.trim();
       // Type path instead of clicking
-      const feld = document.getElementById('db-browser-path');
-      feld.value = rootText;
-      feld.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      const field = document.getElementById('db-browser-path');
+      field.value = rootText;
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       await wait(1500);
-      const getipptPfad = document.getElementById('db-browser-path').value.trim();
+      const typedPath = document.getElementById('db-browser-path').value.trim();
       // Only read the state here: the jumps above changed the folder, a path read
       // earlier would be stale.
-      const vorUse = document.getElementById('db-browser-path').value.trim();
+      const beforeUse = document.getElementById('db-browser-path').value.trim();
       document.getElementById('db-browser-use').click();
       await wait(300);
-      const uebernommen = document.getElementById('db-dialog-path').value;
-      const nameNach = document.getElementById('db-dialog-name').value;
+      const adopted = document.getElementById('db-dialog-path').value;
+      const nameAfter = document.getElementById('db-dialog-name').value;
       // Breadcrumb: first entry leads to the topmost level
-      const erste = document.querySelector('#db-browser-crumbs .db-crumb');
-      let crumbZiel = '', crumbPfad = '';
-      if (erste) {
-        crumbZiel = erste.getAttribute('data-path');
-        erste.click();
+      const firstElement = document.querySelector('#db-browser-crumbs .db-crumb');
+      let crumbTarget = '', crumbPath = '';
+      if (firstElement) {
+        crumbTarget = firstElement.getAttribute('data-path');
+        firstElement.click();
         await wait(1500);
-        crumbPfad = document.getElementById('db-browser-path').value.trim();
+        crumbPath = document.getElementById('db-browser-path').value.trim();
       }
       document.getElementById('db-dialog-cancel').click();
       await wait(200);
-      return { browserPfad: vorUse, crumbs, uebernommen, nameNach, crumbZiel, crumbPfad, rootText, rootPfad, homePfad, getipptPfad };
+      return { browserPath: beforeUse, crumbs, adopted, nameAfter, crumbTarget, crumbPath, rootText, rootPath, homePath, typedPath };
     })()"#,
     );
-    let browsed = s(&b, "browserPfad");
+    let browsed = s(&b, "browserPath");
     h.check(
-        !browsed.is_empty() && s(&b, "uebernommen") == browsed && !s(&b, "nameNach").is_empty(),
+        !browsed.is_empty() && s(&b, "adopted") == browsed && !s(&b, "nameAfter").is_empty(),
         "the folder shown in the browser can be taken as the source",
         &format!(
             "Browser \"{}\", adopted \"{}\", name \"{}\"",
             browsed,
-            s(&b, "uebernommen"),
-            s(&b, "nameNach")
+            s(&b, "adopted"),
+            s(&b, "nameAfter")
         ),
     );
     h.check(
-        !s(&b, "rootText").is_empty() && s(&b, "rootPfad") == s(&b, "rootText"),
+        !s(&b, "rootText").is_empty() && s(&b, "rootPath") == s(&b, "rootText"),
         "the Root button jumps to the sidecar root",
-        &format!("Root \"{}\", in browser \"{}\"", s(&b, "rootText"), s(&b, "rootPfad")),
+        &format!("Root \"{}\", in browser \"{}\"", s(&b, "rootText"), s(&b, "rootPath")),
     );
     h.check(
-        !s(&b, "homePfad").is_empty() && s(&b, "homePfad") != s(&b, "rootText") && s(&b, "getipptPfad") == s(&b, "rootText"),
+        !s(&b, "homePath").is_empty() && s(&b, "homePath") != s(&b, "rootText") && s(&b, "typedPath") == s(&b, "rootText"),
         "Home jumps back and a typed path is opened",
         &format!(
             "Home \"{}\", getippt \"{}\"",
-            s(&b, "homePfad"),
-            s(&b, "getipptPfad")
+            s(&b, "homePath"),
+            s(&b, "typedPath")
         ),
     );
     h.check(
-        n(&b, "crumbs") > 0.0 && !s(&b, "crumbZiel").is_empty() && s(&b, "crumbPfad") == s(&b, "crumbZiel"),
+        n(&b, "crumbs") > 0.0 && !s(&b, "crumbTarget").is_empty() && s(&b, "crumbPath") == s(&b, "crumbTarget"),
         "the breadcrumb jumps to the level it names",
         &format!(
             "{} levels, click on \"{}\" lands in \"{}\"",
             n(&b, "crumbs"),
-            s(&b, "crumbZiel"),
-            s(&b, "crumbPfad")
+            s(&b, "crumbTarget"),
+            s(&b, "crumbPath")
         ),
     );
 }
@@ -1114,7 +1114,7 @@ fn kontextmenue_dbs(h: &mut Harness) {
 /// A database item is not only a folder. This check imports a JSON file through the context
 /// menu into an existing database and proves with `/stats` that the data arrived — before,
 /// there was no way at all to put data into an existing database from this page.
-fn import_in_db(h: &mut Harness, connect: &str) {
+fn import_into_db(h: &mut Harness, connect: &str) {
     let db_name = DB_KEY.rsplit('/').next().unwrap_or(DB_KEY);
     // Property values are tagged (`{"t":"s","v":"A"}`) — the format of the Overgraph export;
     // without `t` the Sidecar rejects the file with "val: missing t".
@@ -1122,31 +1122,31 @@ fn import_in_db(h: &mut Harness, connect: &str) {
     // tagged — the format of the Overgraph export.
     // Unique elementKeys per run: the import is idempotent by elementKey, so fixed keys
     // would add nothing on the second run and the node count could not prove insertion.
-    let datei = r#"{"nodes":[{"id":1,"key":"ogui-import-__PID__-1","labels":["Importiert"],"props":{"name":{"t":"s","v":"A"}}},{"id":2,"key":"ogui-import-__PID__-2","labels":["Importiert"],"props":{"name":{"t":"s","v":"B"}}}],"edges":[{"id":1,"from":1,"to":2,"label":"kennt"}]}"#
+    let file = r#"{"nodes":[{"id":1,"key":"ogui-import-__PID__-1","labels":["Imported"],"props":{"name":{"t":"s","v":"A"}}},{"id":2,"key":"ogui-import-__PID__-2","labels":["Imported"],"props":{"name":{"t":"s","v":"B"}}}],"edges":[{"id":1,"from":1,"to":2,"label":"knows"}]}"#
         .replace("__PID__", &std::process::id().to_string());
     let js = r#"(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const schluessel = '__DBKEY__';
-      const kodiert = schluessel.split('/').map(encodeURIComponent).join('/');
-      const statistik = async () => {
-        const r = await fetch('__BASE__/stats', { headers: { 'X-OG-Db': kodiert } });
+      const keyValue = '__DBKEY__';
+      const encoded = keyValue.split('/').map(encodeURIComponent).join('/');
+      const loadStats = async () => {
+        const r = await fetch('__BASE__/stats', { headers: { 'X-OG-Db': encoded } });
         return r.ok ? await r.json() : { nodes: -1 };
       };
-      const seite = document.querySelector('[data-page="dbs"]');
-      if (seite) { seite.click(); await wait(1200); }
-      const vorher = await statistik();
-      const item = document.querySelector('#dbs-tree .db-item[data-key="' + schluessel + '"]');
-      let menueEintrag = false;
+      const page = document.querySelector('[data-page="dbs"]');
+      if (page) { page.click(); await wait(1200); }
+      const prior = await loadStats();
+      const item = document.querySelector('#dbs-tree .db-item[data-key="' + keyValue + '"]');
+      let menuEntry = false;
       if (item) {
         item.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 150, clientY: 250 }));
         await wait(250);
-        menueEintrag = !!document.querySelector('#db-menu [data-menu="import"]');
-        const eintrag = document.querySelector('#db-menu [data-menu="import"]');
-        if (eintrag) { eintrag.click(); }
+        menuEntry = !!document.querySelector('#db-menu [data-menu="import"]');
+        const entry = document.querySelector('#db-menu [data-menu="import"]');
+        if (entry) { entry.click(); }
       }
       await wait(400);
-      const dialogOffen = !document.getElementById('db-import').hidden;
-      const titel = document.getElementById('db-import-title').textContent.trim();
+      const dialogOpen = !document.getElementById('db-import').hidden;
+      const title = document.getElementById('db-import-title').textContent.trim();
       const input = document.getElementById('db-import-file');
       if (input) {
         const dt = new DataTransfer();
@@ -1155,47 +1155,47 @@ fn import_in_db(h: &mut Harness, connect: &str) {
         input.dispatchEvent(new Event('change', { bubbles: true }));
       }
       await wait(800);
-      const vorschau = document.getElementById('db-import-preview').textContent.trim();
-      const okKnopf = document.getElementById('db-import-ok');
-      const freigegeben = !!okKnopf && !okKnopf.hasAttribute('disabled');
-      if (okKnopf) { okKnopf.click(); }
+      const preview = document.getElementById('db-import-preview').textContent.trim();
+      const okButton = document.getElementById('db-import-ok');
+      const approved = !!okButton && !okButton.hasAttribute('disabled');
+      if (okButton) { okButton.click(); }
       await wait(3000);
-      const nachher = await statistik();
+      const afterward = await loadStats();
       return {
-        vorher: vorher.nodes, nachher: nachher.nodes,
-        menueEintrag, dialogOffen, titel, vorschau, freigegeben,
+        prior: prior.nodes, afterward: afterward.nodes,
+        menuEntry, dialogOpen, title, preview, approved,
         dialogZu: document.getElementById('db-import').hidden,
         status: document.getElementById('dbs-status').textContent.trim(),
       };
     })()"#
-        .replace("__TEXT__", &serde_json::to_string(&datei).unwrap_or_else(|_| "\"\"".to_string()))
+        .replace("__TEXT__", &serde_json::to_string(&file).unwrap_or_else(|_| "\"\"".to_string()))
         .replace("__BASE__", connect)
         .replace("__DBKEY__", DB_KEY);
     let r = h.eval(&js);
-    let v = n(&r, "vorher");
-    let nach = n(&r, "nachher");
+    let v = n(&r, "prior");
+    let afterward = n(&r, "afterward");
     h.check(
-        flag(&r, "menueEintrag") && flag(&r, "dialogOffen") && s(&r, "titel").contains(db_name),
+        flag(&r, "menuEntry") && flag(&r, "dialogOpen") && s(&r, "title").contains(db_name),
         "a database offers \"Add data\" and opens the import dialog for it",
         &format!(
             "Menu entry {}, dialog open {}, title \"{}\"",
-            flag(&r, "menueEintrag"),
-            flag(&r, "dialogOffen"),
-            s(&r, "titel")
+            flag(&r, "menuEntry"),
+            flag(&r, "dialogOpen"),
+            s(&r, "title")
         ),
     );
     h.check(
-        flag(&r, "freigegeben") && s(&r, "vorschau").contains("nodes"),
+        flag(&r, "approved") && s(&r, "preview").contains("nodes"),
         "the chosen file is read and previewed before importing",
-        &format!("Vorschau \"{}\", Knopf frei {}", s(&r, "vorschau"), flag(&r, "freigegeben")),
+        &format!("Preview \"{}\", button enabled {}", s(&r, "preview"), flag(&r, "approved")),
     );
     h.check(
-        nach >= v + 2.0 && flag(&r, "dialogZu"),
+        afterward >= v + 2.0 && flag(&r, "dialogZu"),
         "the import adds the nodes to that database",
         &format!(
             "nodes {} -> {} · Status \"{}\"",
             v,
-            nach,
+            afterward,
             s(&r, "status")
         ),
     );
@@ -1208,10 +1208,10 @@ fn import_in_db(h: &mut Harness, connect: &str) {
 /// action on the Databases page needed an open database (a session). This check starts its own
 /// Sidecar on a scratch root and walks the whole way out: connect, the action next to the pill,
 /// create a group, create a database, open its tab.
-fn leerer_sidecar(h: &mut Harness, connect: &str) {
+fn empty_sidecar(h: &mut Harness, connect: &str) {
     use std::process::{Command, Stdio};
 
-    let root = dl_dir("leer");
+    let root = dl_dir("empty");
     let Some(bin) = std::env::current_exe()
         .ok()
         .and_then(|p| p.parent().map(|d| d.join("overgraphd")))
@@ -1260,15 +1260,15 @@ fn leerer_sidecar(h: &mut Harness, connect: &str) {
     let root_text = root.to_string_lossy().to_string();
     // Unique per run: the scratch root is fresh, but the *suite's* root is not — a fixed name
     // would collide with a database of an earlier run and make the tab count meaningless.
-    let gruppe = format!("Empty Group {}", std::process::id());
-    let key = format!("{gruppe}/db1");
+    let group = format!("Empty Group {}", std::process::id());
+    let key = format!("{group}/db1");
 
     // Phase A: connect to the empty root, follow the action, create a group, open the dialog.
     let a = h.eval(
         &r#"(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const seite = document.querySelector('[data-page="dbs"]');
-      if (seite) { seite.click(); await wait(800); }
+      const page = document.querySelector('[data-page="dbs"]');
+      if (page) { page.click(); await wait(800); }
       const url = document.getElementById('dbs-url');
       if (url) {
         url.value = '__BASE__';
@@ -1286,34 +1286,34 @@ fn leerer_sidecar(h: &mut Harness, connect: &str) {
       if (actionVisible) { action.click(); }
       await wait(800);
       const nav = document.querySelector('[data-page="dbs"]');
-      const aufDbSeite = !!nav && nav.classList.contains('active');
+      const onDbsPage = !!nav && nav.classList.contains('active');
       // A group without any open database — the step that used to answer "not connected".
-      const feld = document.getElementById('dbs-new-group');
-      if (feld) {
-        feld.value = '__GRUPPE__';
-        feld.dispatchEvent(new Event('input', { bubbles: true }));
+      const field = document.getElementById('dbs-new-group');
+      if (field) {
+        field.value = '__GRUPPE__';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
       }
       const createGroup = document.getElementById('dbs-create-group');
       if (createGroup) { createGroup.click(); }
       await wait(2000);
-      const gruppenStatus = document.getElementById('dbs-status').textContent.trim();
-      const gruppen = Array.from(document.querySelectorAll('#dbs-tree .db-group')).map((g) => g.getAttribute('data-key'));
-      const gruppe = Array.from(document.querySelectorAll('#dbs-tree .db-group')).find((g) => g.getAttribute('data-key') === '__GRUPPE__');
-      const dbAktion = gruppe ? gruppe.querySelector('[data-action="create"]') : null;
-      if (dbAktion) { dbAktion.click(); }
+      const groupsStatus = document.getElementById('dbs-status').textContent.trim();
+      const groupNames = Array.from(document.querySelectorAll('#dbs-tree .db-group')).map((g) => g.getAttribute('data-key'));
+      const group = Array.from(document.querySelectorAll('#dbs-tree .db-group')).find((g) => g.getAttribute('data-key') === '__GRUPPE__');
+      const dbAction = group ? group.querySelector('[data-action="create"]') : null;
+      if (dbAction) { dbAction.click(); }
       await wait(500);
       const name = document.getElementById('db-dialog-name');
       if (name) { name.value = 'db1'; }
-      const tabsJetzt = Array.from(document.querySelectorAll('#db-tabs .db-tab')).map((t) => t.textContent.trim());
+      const tabsNow = Array.from(document.querySelectorAll('#db-tabs .db-tab')).map((t) => t.textContent.trim());
       return {
-        statusText, statusClass, actionVisible, actionLabel, aufDbSeite,
-        gruppenStatus, gruppen: gruppen.join(','),
-        dialogOffen: !document.getElementById('db-dialog').hidden,
-        tabs: tabsJetzt.join(','),
+        statusText, statusClass, actionVisible, actionLabel, onDbsPage,
+        groupsStatus, groupNames: groupNames.join(','),
+        dialogOpen: !document.getElementById('db-dialog').hidden,
+        tabs: tabsNow.join(','),
       };
     })()"#
             .replace("__BASE__", &base)
-            .replace("__GRUPPE__", &gruppe),
+            .replace("__GRUPPE__", &group),
     );
 
     let text = s(&a, "statusText");
@@ -1330,28 +1330,28 @@ fn leerer_sidecar(h: &mut Harness, connect: &str) {
     h.check(
         flag(&a, "actionVisible"),
         "the way out sits next to the pill",
-        &format!("Aktion \"{}\" sichtbar {}", s(&a, "actionLabel"), flag(&a, "actionVisible")),
+        &format!("Action \"{}\" visible {}", s(&a, "actionLabel"), flag(&a, "actionVisible")),
     );
     h.check(
-        flag(&a, "aufDbSeite"),
+        flag(&a, "onDbsPage"),
         "that action leads to the Databases page",
-        &format!("databases page active {}", flag(&a, "aufDbSeite")),
+        &format!("databases page active {}", flag(&a, "onDbsPage")),
     );
     h.check(
-        s(&a, "gruppen").contains(&gruppe),
+        s(&a, "groupNames").contains(&group),
         "a group can be created although no database is open",
-        &format!("Status \"{}\", Gruppen: {}", s(&a, "gruppenStatus"), s(&a, "gruppen")),
+        &format!("Status \"{}\", groups: {}", s(&a, "groupsStatus"), s(&a, "groupNames")),
     );
     // The page must act on the address in its field, not on the address of a tab that is
     // still open on another Sidecar — otherwise the group lands on the wrong one.
-    let gruppen_auf_anderem = s(&a, "gruppen").contains("Check Group 1");
+    let groups_on_other = s(&a, "groupNames").contains("Check Group 1");
     h.check(
-        flag(&a, "dialogOffen") && !gruppen_auf_anderem,
+        flag(&a, "dialogOpen") && !groups_on_other,
         "the create database dialog opens from the group of *this* sidecar",
         &format!(
             "Dialog open {}, groups \"{}\", tabs \"{}\"",
-            flag(&a, "dialogOffen"),
-            s(&a, "gruppen"),
+            flag(&a, "dialogOpen"),
+            s(&a, "groupNames"),
             s(&a, "tabs")
         ),
     );
@@ -1367,12 +1367,12 @@ fn leerer_sidecar(h: &mut Harness, connect: &str) {
       if (ok) { ok.click(); }
       await wait(3500);
       const tabs = Array.from(document.querySelectorAll('#db-tabs .db-tab')).map((t) => t.textContent.trim());
-      const titel = Array.from(document.querySelectorAll('#db-tabs .db-tab')).map((t) => t.getAttribute('title') || '');
-      const gleich = tabs.filter((t) => t === '__KEY__').length;
+      const title = Array.from(document.querySelectorAll('#db-tabs .db-tab')).map((t) => t.getAttribute('title') || '');
+      const equal = tabs.filter((t) => t === '__KEY__').length;
       const dlg = document.getElementById('db-dialog');
       return {
-        tabs: tabs.join(','), tabAnzahl: tabs.length, titel: titel.join(' | '), gleich,
-        dialogOffen: !dlg.hidden,
+        tabs: tabs.join(','), tabCount: tabs.length, title: title.join(' | '), equal,
+        dialogOpen: !dlg.hidden,
         dbStatus: document.getElementById('dbs-status').textContent.trim(),
       };
     })()"#
@@ -1387,13 +1387,13 @@ fn leerer_sidecar(h: &mut Harness, connect: &str) {
         .collect();
     let tabs = s(&b, "tabs");
     h.check(
-        n(&b, "gleich") == 1.0 && !flag(&b, "dialogOffen") && posts_dbs.len() == 1,
+        n(&b, "equal") == 1.0 && !flag(&b, "dialogOpen") && posts_dbs.len() == 1,
         "one click creates one database, closes the dialog and opens exactly one tab",
         &format!(
             "Tabs: {tabs} (of which target {}), title: {}, dialog open {}, POST /dbs: {} ({:?}), status \"{}\"",
-            n(&b, "gleich"),
-            s(&b, "titel"),
-            flag(&b, "dialogOffen"),
+            n(&b, "equal"),
+            s(&b, "title"),
+            flag(&b, "dialogOpen"),
             posts_dbs.len(),
             posts_dbs,
             s(&b, "dbStatus")
@@ -1430,7 +1430,7 @@ fn leerer_sidecar(h: &mut Harness, connect: &str) {
 
 // ---------------------------------------------------------------- Basics
 
-fn grundlagen(h: &mut Harness, connect: &str) {
+fn basics(h: &mut Harness, connect: &str) {
     let mut counts = String::new();
     for _ in 0..120 {
         let st = h.eval(JS_STATE);
@@ -1447,7 +1447,7 @@ fn grundlagen(h: &mut Harness, connect: &str) {
         // Sidecar — the connection status and the tab count tell them apart.
         let st = h.eval(JS_STATE);
         format!(
-            "no #graph-counts — Sidecar {connect}, Verbindung: \"{}\", {} Tabs, Lauf: \"{}\"",
+            "no #graph-counts — sidecar {connect}, connection: \"{}\", {} tabs, run: \"{}\"",
             s(&st, "conn"),
             n(&st, "tabs"),
             s(&st, "runStatus")
@@ -1491,11 +1491,11 @@ fn grundlagen(h: &mut Harness, connect: &str) {
     let hd2 = hidpi_probe(h, "graph-canvas");
     h.check(hd2.0, "HiDPI (dpr 2): 2D buffer == CSS size × 2", &hd2.1);
 
-    idle_zeichnen(h);
+    idle_drawing(h);
 }
 
 /// N7: idle must not draw — draw counter against tick counter.
-fn idle_zeichnen(h: &mut Harness) {
+fn idle_drawing(h: &mut Harness) {
     let phys = h.text(
         r#"(() => {
           const b = document.getElementById('physics-toggle');
@@ -1572,15 +1572,15 @@ fn hidpi_probe(h: &mut Harness, which: &str) -> (bool, String) {
 // ---------------------------------------------------------------- Toolbar groups (Round 36)
 
 /// The graph toolbar can be hidden group by group; the toggles themselves remain unchanged.
-fn toolbar_gruppen(h: &mut Harness) {
-    let vorher = h.eval(
+fn toolbar_groups(h: &mut Harness) {
+    let prior = h.eval(
         r#"(() => {
           const chips = [...document.querySelectorAll('#tb-groups [data-tb-group]')];
           const w = (id) => { const e = document.getElementById(id); return e ? e.offsetWidth : -1; };
           return {
             chips: chips.length,
-            alle: chips.every((c) => c.classList.contains('active')),
-            gruppen: chips.map((c) => c.dataset.tbGroup).join(','),
+            all: chips.every((c) => c.classList.contains('active')),
+            groupNames: chips.map((c) => c.dataset.tbGroup).join(','),
             undo: w('undo-btn'),
             zoom: w('zoom-in-btn'),
             store: localStorage.getItem('ogui-toolbar-off') || '',
@@ -1588,64 +1588,64 @@ fn toolbar_gruppen(h: &mut Harness) {
         })()"#,
     );
     h.check(
-        n(&vorher, "chips") == 5.0 && flag(&vorher, "alle") && n(&vorher, "undo") > 20.0 && n(&vorher, "zoom") > 20.0,
+        n(&prior, "chips") == 5.0 && flag(&prior, "all") && n(&prior, "undo") > 20.0 && n(&prior, "zoom") > 20.0,
         "toolbar groups: all chips active, all buttons visible",
         &format!(
             "{} chips ({}), undo {}px, zoom {}px, storage \"{}\"",
-            n(&vorher, "chips"),
-            s(&vorher, "gruppen"),
-            n(&vorher, "undo"),
-            n(&vorher, "zoom"),
-            s(&vorher, "store")
+            n(&prior, "chips"),
+            s(&prior, "groupNames"),
+            n(&prior, "undo"),
+            n(&prior, "zoom"),
+            s(&prior, "store")
         ),
     );
 
-    let aus = h.eval(
+    let off_state = h.eval(
         r#"(async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-          const chip = document.querySelector('#tb-groups [data-tb-group="bearbeiten"]');
+          const chip = document.querySelector('#tb-groups [data-tb-group="edit"]');
           if (!chip) return { err: 'no chip' };
           chip.click();
           await wait(400);
           const w = (id) => { const e = document.getElementById(id); return e ? e.offsetWidth : 0; };
-          const erste = {
+          const firstElement = {
             undo: w('undo-btn'),
             zoom: w('zoom-in-btn'),
             active: chip.classList.contains('active'),
             store: localStorage.getItem('ogui-toolbar-off') || '',
-            klasse: document.getElementById('graph-toolbar').className,
+            className: document.getElementById('graph-toolbar').className,
           };
           chip.click();
           await wait(400);
           return {
             err: '',
-            undo: erste.undo,
-            zoom: erste.zoom,
-            active: erste.active,
-            store: erste.store,
-            klasse: erste.klasse,
-            undoWieder: w('undo-btn'),
-            storeWieder: localStorage.getItem('ogui-toolbar-off') || '',
+            undo: firstElement.undo,
+            zoom: firstElement.zoom,
+            active: firstElement.active,
+            store: firstElement.store,
+            className: firstElement.className,
+            undoAgain: w('undo-btn'),
+            storeAgain: localStorage.getItem('ogui-toolbar-off') || '',
           };
         })()"#,
     );
     h.check(
-        s(&aus, "err").is_empty()
-            && n(&aus, "undo") == 0.0
-            && n(&aus, "zoom") > 20.0
-            && !flag(&aus, "active")
-            && s(&aus, "store").contains("bearbeiten")
-            && n(&aus, "undoWieder") > 20.0
-            && !s(&aus, "storeWieder").contains("bearbeiten"),
+        s(&off_state, "err").is_empty()
+            && n(&off_state, "undo") == 0.0
+            && n(&off_state, "zoom") > 20.0
+            && !flag(&off_state, "active")
+            && s(&off_state, "store").contains("edit")
+            && n(&off_state, "undoAgain") > 20.0
+            && !s(&off_state, "storeAgain").contains("edit"),
         "switching a group off hides only its elements and is persisted",
         &format!(
             "Edit off: undo {}px, zoom {}px, class \"{}\", storage \"{}\" -> after switching on undo {}px, storage \"{}\"",
-            n(&aus, "undo"),
-            n(&aus, "zoom"),
-            s(&aus, "klasse"),
-            s(&aus, "store"),
-            n(&aus, "undoWieder"),
-            s(&aus, "storeWieder")
+            n(&off_state, "undo"),
+            n(&off_state, "zoom"),
+            s(&off_state, "className"),
+            s(&off_state, "store"),
+            n(&off_state, "undoAgain"),
+            s(&off_state, "storeAgain")
         ),
     );
 }
@@ -1709,61 +1709,61 @@ fn batch2(h: &mut Harness) {
 
     // Round 33: labels of nodes and edges can be toggled individually.
     // First establish that the toggles are visible in the 2D toolbar at all.
-    let sicht = h.eval(
+    let visible = h.eval(
         r#"(() => {
           const w = (id) => { const e = document.getElementById(id); return e ? e.offsetWidth : -1; };
-          return { knoten: w('node-labels-toggle'), kanten: w('edge-labels-toggle') };
+          return { nodes: w('node-labels-toggle'), edges: w('edge-labels-toggle') };
         })()"#,
     );
     h.check(
-        n(&sicht, "knoten") > 40.0 && n(&sicht, "kanten") > 40.0,
+        n(&visible, "nodes") > 40.0 && n(&visible, "edges") > 40.0,
         "label toggles are visible in the 2D toolbar",
         &format!(
             "width {}px / {}px",
-            n(&sicht, "knoten"),
-            n(&sicht, "kanten")
+            n(&visible, "nodes"),
+            n(&visible, "edges")
         ),
     );
-    let knoten_labels_an = n(&s_in, "labels");
-    let kanten_labels_an = n(&s_in, "edgeLabels");
-    assert!(klick(h, "node-labels-toggle"));
+    let node_labels_on = n(&s_in, "labels");
+    let edge_labels_on = n(&s_in, "edgeLabels");
+    assert!(click(h, "node-labels-toggle"));
     h.frames(3);
-    let ohne_knoten = h.eval(JS_DRAW_STATS);
-    let btn_knoten_aus = h.text("(() => document.getElementById('node-labels-toggle').textContent.trim())()");
-    assert!(klick(h, "node-labels-toggle"));
+    let without_nodes = h.eval(JS_DRAW_STATS);
+    let btn_nodes_off = h.text("(() => document.getElementById('node-labels-toggle').textContent.trim())()");
+    assert!(click(h, "node-labels-toggle"));
     h.frames(3);
-    let mit_knoten = h.eval(JS_DRAW_STATS);
-    let btn_knoten_an = h.text("(() => document.getElementById('node-labels-toggle').textContent.trim())()");
+    let with_nodes = h.eval(JS_DRAW_STATS);
+    let btn_nodes_on = h.text("(() => document.getElementById('node-labels-toggle').textContent.trim())()");
     h.check(
-        n(&ohne_knoten, "labels") == 0.0 && n(&mit_knoten, "labels") == knoten_labels_an && knoten_labels_an > 0.0,
+        n(&without_nodes, "labels") == 0.0 && n(&with_nodes, "labels") == node_labels_on && node_labels_on > 0.0,
         "node labels can be switched off and back on",
         &format!(
-            "labels {knoten_labels_an} -> {} (toggle \"{btn_knoten_aus}\") -> {} (\"{btn_knoten_an}\"), {} nodes remain drawn",
-            n(&ohne_knoten, "labels"),
-            n(&mit_knoten, "labels"),
-            n(&ohne_knoten, "nodes")
+            "labels {node_labels_on} -> {} (toggle \"{btn_nodes_off}\") -> {} (\"{btn_nodes_on}\"), {} nodes remain drawn",
+            n(&without_nodes, "labels"),
+            n(&with_nodes, "labels"),
+            n(&without_nodes, "nodes")
         ),
     );
 
-    assert!(klick(h, "edge-labels-toggle"));
+    assert!(click(h, "edge-labels-toggle"));
     h.frames(3);
-    let ohne_kanten = h.eval(JS_DRAW_STATS);
-    let btn_kanten_aus = h.text("(() => document.getElementById('edge-labels-toggle').textContent.trim())()");
-    assert!(klick(h, "edge-labels-toggle"));
+    let without_edges = h.eval(JS_DRAW_STATS);
+    let btn_edges_off = h.text("(() => document.getElementById('edge-labels-toggle').textContent.trim())()");
+    assert!(click(h, "edge-labels-toggle"));
     h.frames(3);
-    let mit_kanten = h.eval(JS_DRAW_STATS);
-    let btn_kanten_an = h.text("(() => document.getElementById('edge-labels-toggle').textContent.trim())()");
+    let with_edges = h.eval(JS_DRAW_STATS);
+    let btn_edges_on = h.text("(() => document.getElementById('edge-labels-toggle').textContent.trim())()");
     h.check(
-        n(&ohne_kanten, "edgeLabels") == 0.0
-            && n(&mit_kanten, "edgeLabels") == kanten_labels_an
-            && kanten_labels_an > 0.0
-            && n(&ohne_kanten, "edges") == n(&mit_kanten, "edges"),
+        n(&without_edges, "edgeLabels") == 0.0
+            && n(&with_edges, "edgeLabels") == edge_labels_on
+            && edge_labels_on > 0.0
+            && n(&without_edges, "edges") == n(&with_edges, "edges"),
         "edge labels can be switched off and back on",
         &format!(
-            "edge labels {kanten_labels_an} -> {} (toggle \"{btn_kanten_aus}\") -> {} (\"{btn_kanten_an}\"), edges unchanged at {}",
-            n(&ohne_kanten, "edgeLabels"),
-            n(&mit_kanten, "edgeLabels"),
-            n(&mit_kanten, "edges")
+            "edge labels {edge_labels_on} -> {} (toggle \"{btn_edges_off}\") -> {} (\"{btn_edges_on}\"), edges unchanged at {}",
+            n(&without_edges, "edgeLabels"),
+            n(&with_edges, "edgeLabels"),
+            n(&with_edges, "edges")
         ),
     );
 
@@ -2000,13 +2000,13 @@ fn batch6(h: &mut Harness) {
           };
         })()"#,
     );
-    let ziel = n(&expand, "target");
+    let menu_target = n(&expand, "target");
     h.check(
-        s(&expand, "err").is_empty() && n(&expand, "hit") == ziel && flag(&expand, "imBild"),
+        s(&expand, "err").is_empty() && n(&expand, "hit") == menu_target && flag(&expand, "imBild"),
         "hit test finds the node at its screen position (__ogNodeAt)",
         &format!(
             "node {} at ({}, {}) -> __ogNodeAt {}",
-            ziel,
+            menu_target,
             n(&expand, "px"),
             n(&expand, "py"),
             n(&expand, "hit")
@@ -2054,7 +2054,7 @@ fn batch6(h: &mut Harness) {
 
 // ---------------------------------------------------------------- 3D
 
-fn dreidimensional(h: &mut Harness) {
+fn three_dimensional(h: &mut Harness) {
     h.eval(r#"(() => { const b = document.getElementById('dim-toggle'); if (b) b.click(); return true; })()"#);
     Harness::sleep(2500);
     let p3 = h.eval(JS_PIXELS_3D);
@@ -2090,7 +2090,7 @@ fn dreidimensional(h: &mut Harness) {
 
 // ---------------------------------------------------------------- Focus, path, isolate, minimap
 
-fn fokus_und_pfad(h: &mut Harness) {
+fn focus_and_path(h: &mut Harness) {
     let prep = h.eval(
         r#"(async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -2114,7 +2114,7 @@ fn fokus_und_pfad(h: &mut Harness) {
         r#"(() => { const b = document.getElementById('graph-canvas').getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), vw: innerWidth, vh: innerHeight }; })()"#,
     );
     let clip = (n(&rect, "x"), n(&rect, "y"), n(&rect, "w"), n(&rect, "h"));
-    let bereich = format!(
+    let region = format!(
         "canvas {}x{} at ({}, {}), viewport {}x{}",
         n(&rect, "w"),
         n(&rect, "h"),
@@ -2141,7 +2141,7 @@ fn fokus_und_pfad(h: &mut Harness) {
     h.check(
         !before.is_empty() && !after.is_empty() && before != after,
         "focus is drawn (screen changed)",
-        &format!("{} -> {} Bytes · {bereich}", before.len(), after.len()),
+        &format!("{} -> {} Bytes · {region}", before.len(), after.len()),
     );
 
     // A16: Isolate
@@ -2189,7 +2189,7 @@ fn fokus_und_pfad(h: &mut Harness) {
     h.check(
         !mm_before.is_empty() && !mm_after.is_empty() && mm_before != mm_after,
         "minimap click centers the view (A17)",
-        &format!("{} -> {} Bytes, Minimap {box_dims} · {bereich}", mm_before.len(), mm_after.len()),
+        &format!("{} -> {} Bytes, Minimap {box_dims} · {region}", mm_before.len(), mm_after.len()),
     );
 
     // Path (continuation of the focus flow)
@@ -2205,19 +2205,19 @@ fn fokus_und_pfad(h: &mut Harness) {
         "path between two nodes computed",
         &format!("{} / {}", path_badge, s(&pa, "pathStatus")),
     );
-    let nach_pfad = shot(h, clip);
+    let after_path = shot(h, clip);
     let off = h.eval(JS_FOCUS_OFF);
     Harness::sleep(400);
-    let nach_aufheben = shot(h, clip);
+    let after_reset = shot(h, clip);
     h.check(
         s(&off, "focusBadge").is_empty() && s(&off, "pathBadge").is_empty(),
         "focus/path cleared again",
         &format!("focus=\"{}\" path=\"{}\"", s(&off, "focusBadge"), s(&off, "pathBadge")),
     );
     h.check(
-        !nach_pfad.is_empty() && !nach_aufheben.is_empty() && nach_pfad != nach_aufheben,
+        !after_path.is_empty() && !after_reset.is_empty() && after_path != after_reset,
         "image reacts to clearing",
-        &format!("{} -> {} Bytes", nach_pfad.len(), nach_aufheben.len()),
+        &format!("{} -> {} Bytes", after_path.len(), after_reset.len()),
     );
 }
 
@@ -2379,13 +2379,13 @@ fn batch5(h: &mut Harness) {
 // ---------------------------------------------------------------- Context menu (Round 35)
 
 /// Right-click on a node: set the chain's start/target in any order.
-fn kontextmenue(h: &mut Harness) {
+fn context_menu(h: &mut Harness) {
     let r = h.eval(
         r#"(async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           const cv = document.getElementById('graph-canvas');
           const menu = document.getElementById('node-menu');
-          const rechts = (id) => {
+          const right = (id) => {
             const p = window.__ogNodeScreen ? window.__ogNodeScreen(id) : null;
             if (!p) return false;
             const cr = cv.getBoundingClientRect();
@@ -2395,7 +2395,7 @@ fn kontextmenue(h: &mut Harness) {
             }));
             return true;
           };
-          const springe = async (q) => {
+          const jump = async (q) => {
             const inp = document.getElementById('graph-search');
             inp.value = q;
             inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -2407,23 +2407,23 @@ fn kontextmenue(h: &mut Harness) {
             await wait(800);
             return id;
           };
-          const ziel = await springe('smoke-1');
-          if (ziel === null) return { err: 'no hit for smoke-1' };
+          const menu_target = await jump('smoke-1');
+          if (menu_target === null) return { err: 'no hit for smoke-1' };
           // order deliberately reversed: target first, then start
-          if (!rechts(ziel)) return { err: 'no node at the position' };
+          if (!right(menu_target)) return { err: 'no node at the position' };
           await wait(200);
-          const offen = !menu.hidden;
-          const kopf = menu.textContent.trim().slice(0, 40);
-          const eintraege = menu.querySelectorAll('[data-menu]').length;
-          const zielBtn = menu.querySelector('[data-menu="ziel"]');
-          if (!zielBtn) return { err: 'no target entry', offen, kopf, eintraege };
-          zielBtn.click();
+          const open = !menu.hidden;
+          const header = menu.textContent.trim().slice(0, 40);
+          const menuEntries = menu.querySelectorAll('[data-menu]').length;
+          const targetBtn = menu.querySelector('[data-menu="target"]');
+          if (!targetBtn) return { err: 'no target entry', open, header, menuEntries };
+          targetBtn.click();
           await wait(500);
-          const statusZiel = document.getElementById('run-status').textContent.trim();
+          const statusTarget = document.getElementById('run-status').textContent.trim();
 
-          const start = await springe('smoke-5');
+          const start = await jump('smoke-5');
           if (start === null) return { err: 'no hit for smoke-5' };
-          if (!rechts(start)) return { err: 'no node at the second position' };
+          if (!right(start)) return { err: 'no node at the second position' };
           await wait(200);
           const startBtn = menu.querySelector('[data-menu="start"]');
           if (!startBtn) return { err: 'no start entry' };
@@ -2432,37 +2432,37 @@ fn kontextmenue(h: &mut Harness) {
           const list = document.getElementById('chain-list');
           return {
             err: '',
-            ziel, start, offen, kopf, eintraege, statusZiel,
-            statusKette: document.getElementById('run-status').textContent.trim(),
-            kettenSichtbar: list ? !list.hidden : false,
+            menu_target, start, open, header, menuEntries, statusTarget,
+            statusChain: document.getElementById('run-status').textContent.trim(),
+            chainVisible: list ? !list.hidden : false,
             hops: document.querySelectorAll('#chain-list .chain-hop').length,
             btn: document.getElementById('chain-toggle').textContent.trim(),
           };
         })()"#,
     );
     h.check(
-        s(&r, "err").is_empty() && flag(&r, "offen") && n(&r, "eintraege") >= 8.0 && s(&r, "kopf").contains("Node"),
+        s(&r, "err").is_empty() && flag(&r, "open") && n(&r, "menuEntries") >= 8.0 && s(&r, "header").contains("Node"),
         "right-click opens the node menu",
         &format!(
             "{} entries, head \"{}\", node {}",
-            n(&r, "eintraege"),
-            s(&r, "kopf"),
-            n(&r, "ziel")
+            n(&r, "menuEntries"),
+            s(&r, "header"),
+            n(&r, "menu_target")
         ),
     );
     h.check(
-        s(&r, "statusZiel").contains("Target Node")
-            && s(&r, "statusKette").contains("Chain:")
-            && flag(&r, "kettenSichtbar")
+        s(&r, "statusTarget").contains("Target Node")
+            && s(&r, "statusChain").contains("Chain:")
+            && flag(&r, "chainVisible")
             && n(&r, "hops") >= 2.0
             && s(&r, "btn").contains("on"),
         "target first, start after: the chain is computed anyway",
         &format!(
             "target {} → start {} · \"{}\" · \"{}\" · {} hops",
-            n(&r, "ziel"),
+            n(&r, "menu_target"),
             n(&r, "start"),
-            s(&r, "statusZiel"),
-            s(&r, "statusKette"),
+            s(&r, "statusTarget"),
+            s(&r, "statusChain"),
             n(&r, "hops")
         ),
     );
@@ -2501,17 +2501,17 @@ fn kontextmenue(h: &mut Harness) {
 // ---------------------------------------------------------------- Chain mode (Round 34)
 
 /// Chain = highlighted path: rest dimmed, hop digits, list of hops.
-fn ketten_modus(h: &mut Harness) {
+fn chain_mode(h: &mut Harness) {
     let pa = h.eval(JS_PATH);
     Harness::sleep(600);
     let r = h.eval(
         r#"(() => { const b = document.getElementById('graph-canvas').getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }; })()"#,
     );
     let clip = (n(&r, "x"), n(&r, "y"), n(&r, "w"), n(&r, "h"));
-    let vorher = shot(h, clip);
-    let an = klick(h, "chain-toggle");
+    let prior = shot(h, clip);
+    let an = click(h, "chain-toggle");
     h.frames(3);
-    let nachher = shot(h, clip);
+    let afterward = shot(h, clip);
     let st = h.eval(
         r#"(() => {
           const l = document.getElementById('chain-list');
@@ -2536,13 +2536,13 @@ fn ketten_modus(h: &mut Harness) {
         ),
     );
     h.check(
-        !vorher.is_empty() && !nachher.is_empty() && vorher != nachher,
+        !prior.is_empty() && !afterward.is_empty() && prior != afterward,
         "chain mode highlights the path in the image",
-        &format!("{} -> {} Bytes", vorher.len(), nachher.len()),
+        &format!("{} -> {} Bytes", prior.len(), afterward.len()),
     );
-    assert!(klick(h, "chain-toggle"));
+    assert!(click(h, "chain-toggle"));
     h.frames(2);
-    let aus = h.eval(
+    let off_state = h.eval(
         r#"(() => ({
           hidden: document.getElementById('chain-list').hidden,
           hops: document.querySelectorAll('#chain-list .chain-hop').length,
@@ -2550,13 +2550,13 @@ fn ketten_modus(h: &mut Harness) {
         }))()"#,
     );
     h.check(
-        flag(&aus, "hidden") && n(&aus, "hops") == 0.0 && s(&aus, "btn").contains("off"),
+        flag(&off_state, "hidden") && n(&off_state, "hops") == 0.0 && s(&off_state, "btn").contains("off"),
         "chain mode off hides highlight and list",
-        &format!("list hidden={}, rows {}, toggle \"{}\"", flag(&aus, "hidden"), n(&aus, "hops"), s(&aus, "btn")),
+        &format!("list hidden={}, rows {}, toggle \"{}\"", flag(&off_state, "hidden"), n(&off_state, "hops"), s(&off_state, "btn")),
     );
 
     // Pattern search over edge types (Step 3)
-    let suche = h.eval(
+    let do_search = h.eval(
         r#"(async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           const inp = document.getElementById('chain-pattern');
@@ -2569,28 +2569,28 @@ fn ketten_modus(h: &mut Harness) {
             status: document.getElementById('run-status').textContent.trim(),
             optionen: sel ? sel.querySelectorAll('option').length : -1,
             selHidden: sel ? sel.hidden : true,
-            listeSichtbar: list ? !list.hidden : false,
+            listVisible: list ? !list.hidden : false,
             hops: document.querySelectorAll('#chain-list .chain-hop').length,
             btn: document.getElementById('chain-toggle').textContent.trim(),
           };
         })()"#,
     );
     h.check(
-        n(&suche, "optionen") > 0.0
-            && !flag(&suche, "selHidden")
-            && flag(&suche, "listeSichtbar")
-            && n(&suche, "hops") >= 2.0
-            && s(&suche, "status").contains("hits"),
+        n(&do_search, "optionen") > 0.0
+            && !flag(&do_search, "selHidden")
+            && flag(&do_search, "listVisible")
+            && n(&do_search, "hops") >= 2.0
+            && s(&do_search, "status").contains("hits"),
         "pattern search finds chains and highlights the first",
         &format!(
             "{} options, {} hops, toggle \"{}\", status \"{}\"",
-            n(&suche, "optionen"),
-            n(&suche, "hops"),
-            s(&suche, "btn"),
-            s(&suche, "status")
+            n(&do_search, "optionen"),
+            n(&do_search, "hops"),
+            s(&do_search, "btn"),
+            s(&do_search, "status")
         ),
     );
-    let leer_v = h.eval(
+    let empty_v = h.eval(
         r#"(async () => {
           document.getElementById('chain-pattern').value = '   ';
           document.getElementById('chain-search').click();
@@ -2598,48 +2598,48 @@ fn ketten_modus(h: &mut Harness) {
           return document.getElementById('run-status').textContent.trim();
         })()"#,
     );
-    let leer = leer_v.as_str().unwrap_or("").to_string();
+    let empty = empty_v.as_str().unwrap_or("").to_string();
     h.check(
-        leer.contains("pattern missing"),
+        empty.contains("pattern missing"),
         "pattern search reports a missing pattern",
-        &leer,
+        &empty,
     );
     // Step-Through (Step 4): one hop back and then back to the whole chain
-    let schritt = h.eval(
+    let step = h.eval(
         r#"(async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-          const kopf = () => {
+          const header = () => {
             const h0 = document.querySelector('#chain-list .chain-head');
             return h0 ? h0.textContent.trim() : '';
           };
-          const knopf = (was) => document.querySelector(`#chain-list [data-chain-step="${was}"]`);
-          if (!knopf('prev') || !knopf('all')) return { err: 'no stepper', head: kopf() };
-          const vorher = kopf();
+          const button = (was) => document.querySelector(`#chain-list [data-chain-step="${was}"]`);
+          if (!button('prev') || !button('all')) return { err: 'no stepper', head: header() };
+          const prior = header();
           // the bar is rebuilt after every click — fetch the buttons fresh each time.
-          knopf('prev').click();
+          button('prev').click();
           await wait(700);
-          const zurueck = kopf();
-          knopf('all').click();
+          const returned = header();
+          button('all').click();
           await wait(700);
-          return { err: '', vorher, zurueck, ganz: kopf(), status: document.getElementById('run-status').textContent.trim() };
+          return { err: '', prior, returned, whole: header(), status: document.getElementById('run-status').textContent.trim() };
         })()"#,
     );
-    let zurueck = s(&schritt, "zurueck");
-    let ganz = s(&schritt, "ganz");
+    let returned = s(&step, "returned");
+    let whole = s(&step, "whole");
     h.check(
-        s(&schritt, "err").is_empty() && zurueck.contains("Step 1/") && ganz.contains("Step 2/"),
+        s(&step, "err").is_empty() && returned.contains("Step 1/") && whole.contains("Step 2/"),
         "Step-Through reveals the chain hop by hop",
         &format!(
             "before \"{}\", back \"{}\", whole again \"{}\"",
-            s(&schritt, "vorher"),
-            zurueck,
-            ganz
+            s(&step, "prior"),
+            returned,
+            whole
         ),
     );
 
     // Cleanup: chain mode off, clear the pattern — the following blocks measure the full graph.
     if h.text("(() => document.getElementById('chain-toggle').textContent.trim())()").contains("on") {
-        klick(h, "chain-toggle");
+        click(h, "chain-toggle");
     }
     h.eval(r#"(() => { document.getElementById('chain-pattern').value = ''; return true; })()"#);
     h.frames(2);
@@ -2648,7 +2648,7 @@ fn ketten_modus(h: &mut Harness) {
 // ---------------------------------------------------------------- Popup placement (Round 34)
 
 /// The info popup sat with its corner on the click point and covered the selected node.
-fn popup_platzierung(h: &mut Harness) {
+fn popup_placement(h: &mut Harness) {
     let spring = h.eval(
         r#"(async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -2668,13 +2668,13 @@ fn popup_platzierung(h: &mut Harness) {
         h.check(false, "popup does not cover the selected node", &s(&spring, "err"));
         return;
     }
-    let ziel = n(&spring, "id");
-    let pos = h.eval(&format!("(() => window.__ogNodeScreen ? window.__ogNodeScreen({ziel}) : null)()"));
+    let menu_target = n(&spring, "id");
+    let pos = h.eval(&format!("(() => window.__ogNodeScreen ? window.__ogNodeScreen({menu_target}) : null)()"));
     let (cx, cy) = (n(&pos, "x"), n(&pos, "y"));
-    let kante = h.eval(
+    let edge_label = h.eval(
         r#"(() => { const c = document.getElementById('graph-canvas').getBoundingClientRect(); return { x: Math.round(c.x), y: Math.round(c.y), w: Math.round(c.width), h: Math.round(c.height) }; })()"#,
     );
-    let (sx, sy) = (n(&kante, "x") + cx, n(&kante, "y") + cy);
+    let (sx, sy) = (n(&edge_label, "x") + cx, n(&edge_label, "y") + cy);
     // A single click on the node opens the info popup.
     let _ = h.cdp.mouse("mouseMoved", sx, sy, 0, 0, "none");
     let _ = h.cdp.mouse("mousePressed", sx, sy, 1, 0, "left");
@@ -2697,7 +2697,7 @@ fn popup_platzierung(h: &mut Harness) {
             // but must lie completely within the window.
             imFenster: pr.left >= -1 && pr.top >= -1 && pr.right <= window.innerWidth + 1 && pr.bottom <= window.innerHeight + 1,
             popup: [Math.round(pr.left), Math.round(pr.top), Math.round(pr.width), Math.round(pr.height)],
-            punkt: [Math.round(sx), Math.round(sy)],
+            point: [Math.round(sx), Math.round(sy)],
           }};
         }})()"#
     ));
@@ -2706,8 +2706,8 @@ fn popup_platzierung(h: &mut Harness) {
         .and_then(|v| v.as_array())
         .map(|a| a.iter().filter_map(|x| x.as_f64()).map(|x| x as i64).collect::<Vec<i64>>())
         .unwrap_or_default();
-    let punkt = info
-        .get("punkt")
+    let point = info
+        .get("point")
         .and_then(|v| v.as_array())
         .map(|a| a.iter().filter_map(|x| x.as_f64()).map(|x| x as i64).collect::<Vec<i64>>())
         .unwrap_or_default();
@@ -2720,8 +2720,8 @@ fn popup_platzierung(h: &mut Harness) {
             popup.get(3).copied().unwrap_or(0),
             popup.first().copied().unwrap_or(0),
             popup.get(1).copied().unwrap_or(0),
-            punkt.first().copied().unwrap_or(0),
-            punkt.get(1).copied().unwrap_or(0)
+            point.first().copied().unwrap_or(0),
+            point.get(1).copied().unwrap_or(0)
         ),
     );
     // Requirement changed: popups may leave the canvas but not the window.
@@ -2736,7 +2736,7 @@ fn popup_platzierung(h: &mut Harness) {
             popup.get(1).copied().unwrap_or(0)
         ),
     );
-    klick(h, "node-popup-close");
+    click(h, "node-popup-close");
     h.frames(1);
 }
 
@@ -2762,29 +2762,29 @@ const JS_HEIGHT_NORMAL: &str = r#"(async () => {
   };
 })()"#;
 
-fn hoehe_und_vollbild(h: &mut Harness) {
+fn height_and_fullscreen(h: &mut Harness) {
     // 5) Height: the Canvas should grow down to the window's bottom edge, no fixed cap.
     let hn = h.eval(JS_HEIGHT_NORMAL);
-    let frei = n(&hn, "free");
-    let hoehe = n(&hn, "h");
+    let free = n(&hn, "free");
+    let height_value = n(&hn, "h");
     let vh = n(&hn, "vh");
     h.check(
-        hn.is_object() && hoehe >= frei - 2.0,
+        hn.is_object() && height_value >= free - 2.0,
         "canvas height uses the free window space",
         &format!(
             "{}px of {}px free (cap {}, window {}px, top edge {}px)",
-            hoehe,
-            frei,
+            height_value,
+            free,
             s(&hn, "cap"),
             vh,
             n(&hn, "top")
         ),
     );
-    let unten = n(&hn, "bottom");
+    let below = n(&hn, "bottom");
     h.check(
-        hn.is_object() && unten <= vh && unten >= vh - 16.0,
+        hn.is_object() && below <= vh && below >= vh - 16.0,
         "canvas ends at the window bottom edge",
-        &format!("bottom edge {unten}px at a {vh}px window"),
+        &format!("bottom edge {below}px at a {vh}px window"),
     );
 
     // The toolbar sits below the Canvas and must remain reachable by scrolling.
@@ -2835,7 +2835,7 @@ fn hoehe_und_vollbild(h: &mut Harness) {
           return { wasOn, cssH: cv.clientHeight, buf: cv.height, dpr: window.devicePixelRatio || 1 };
         })()"#,
     );
-    const SCHWERPUNKT: &str = r#"(() => {
+    const FOCUS_JS: &str = r#"(() => {
       const cv = document.getElementById('graph-canvas');
       const ctx = cv.getContext('2d');
       const im = ctx.getImageData(0, 0, cv.width, cv.height).data;
@@ -2851,7 +2851,7 @@ fn hoehe_und_vollbild(h: &mut Harness) {
       return true;
     })()"#;
     h.frames(3);
-    h.eval(SCHWERPUNKT);
+    h.eval(FOCUS_JS);
     let h0 = h.num("(() => document.getElementById('graph-canvas').clientHeight)()");
     let before = h.num("(() => (window.__ogsmokeY === null ? -1 : window.__ogsmokeY))()");
     let zoom0 = h.text(ZOOM_LABEL);
@@ -2863,7 +2863,7 @@ fn hoehe_und_vollbild(h: &mut Harness) {
         })()"#,
     );
     h.frames(4);
-    h.eval(SCHWERPUNKT);
+    h.eval(FOCUS_JS);
     let fol = h.eval(
         r#"(() => {
           const cv = document.getElementById('graph-canvas');
@@ -2932,19 +2932,19 @@ fn hoehe_und_vollbild(h: &mut Harness) {
             s(&fh, "toolbar")
         ),
     );
-    let knopf_breite = fh
+    let button_width = fh
         .get("btnRect")
         .and_then(|b| b.as_array())
         .and_then(|a| a.get(2))
         .and_then(|v| v.as_f64())
         .unwrap_or(0.0);
     h.check(
-        s(&fh, "btn") != "none" && knopf_breite > 40.0,
+        s(&fh, "btn") != "none" && button_width > 40.0,
         "\"Toolbar on\" button visible while toolbar hidden",
         &format!(
             "display={}, area {}x{}",
             s(&fh, "btn"),
-            knopf_breite,
+            button_width,
             fh.get("btnRect").and_then(|b| b.as_array()).and_then(|a| a.get(3)).and_then(|v| v.as_f64()).unwrap_or(0.0)
         ),
     );
@@ -2977,7 +2977,7 @@ fn hoehe_und_vollbild(h: &mut Harness) {
 
 // ---------------------------------------------------------------- Panels
 
-fn weitere_panels(h: &mut Harness, connect: &str) {
+fn further_panels(h: &mut Harness, connect: &str) {
     // Round 32: connecting repeatedly to the same address stacked tabs, and the open page
     // stayed on "not connected" because it was not re-rendered after connecting.
     // The "different address" is the same sidecar via localhost — a different URL string
@@ -2990,8 +2990,8 @@ fn weitere_panels(h: &mut Harness, connect: &str) {
     let hw = h.eval(
         &r#"(async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-          const tabsAnzahl = () => document.querySelectorAll('#db-tabs .db-tab').length;
-          const aktiv = () => {
+          const tabsCount = () => document.querySelectorAll('#db-tabs .db-tab').length;
+          const active = () => {
             const t = document.querySelector('#db-tabs .db-tab.active');
             return t ? t.textContent.trim() : '';
           };
@@ -2999,16 +2999,16 @@ fn weitere_panels(h: &mut Harness, connect: &str) {
             const c = document.getElementById('schema-content');
             return c ? c.textContent.trim().replace(/\s+/g, ' ').slice(0, 60) : '';
           };
-          const seite = document.querySelector('[data-page="schema"]');
-          if (seite) { seite.click(); await wait(900); }
-          const tabsVorher = tabsAnzahl();
+          const page = document.querySelector('[data-page="schema"]');
+          if (page) { page.click(); await wait(900); }
+          const tabsBefore = tabsCount();
           // 1) connect to the same address twice more — must not add a tab
           document.getElementById('db-connect').click();
           await wait(1200);
           document.getElementById('db-connect').click();
           await wait(1200);
-          const tabsDoppelt = tabsAnzahl();
-          const statusDoppelt = document.getElementById('conn-status').textContent.trim();
+          const tabsDouble = tabsCount();
+          const statusDouble = document.getElementById('conn-status').textContent.trim();
           // 2) different address (localhost) — the address lives on the databases page now
           const dbPage = document.querySelector('[data-page="dbs"]');
           if (dbPage) { dbPage.click(); await wait(600); }
@@ -3020,17 +3020,17 @@ fn weitere_panels(h: &mut Harness, connect: &str) {
           const dbsConnect = document.getElementById('dbs-connect');
           if (dbsConnect) { dbsConnect.click(); }
           await wait(2000);
-          if (seite) { seite.click(); await wait(1500); }
-          const tabsZweit = tabsAnzahl();
-          const schemaZweit = schemaText();
-          const statusZweit = document.getElementById('conn-status').textContent.trim();
-          const aktivZweit = aktiv();
+          if (page) { page.click(); await wait(1500); }
+          const tabsSecond = tabsCount();
+          const schemaSecond = schemaText();
+          const statusSecond = document.getElementById('conn-status').textContent.trim();
+          const activeSecond = active();
           // 3) back to the first tab
           const first = document.querySelector('#db-tabs .db-tab');
           if (first) { first.click(); await wait(1500); }
-          const aktivZurueck = aktiv();
-          const schemaZurueck = schemaText();
-          const statsZurueck = document.getElementById('stats-bar').textContent.trim();
+          const activeReturn = active();
+          const schemaBack = schemaText();
+          const statsBack = document.getElementById('stats-bar').textContent.trim();
           const store = localStorage.getItem('ogui-settings') || '';
           const dbUrlSaved = store.includes('"db_url":"http://localhost:__PORT__"') || store.includes('"db_url":"http://127.0.0.1:__PORT__"');
           const item = document.querySelector('#lib-list .lib-item');
@@ -3042,9 +3042,9 @@ fn weitere_panels(h: &mut Harness, connect: &str) {
             await wait(300);
           }
           return {
-            tabsVorher, tabsDoppelt, statusDoppelt,
-            tabsZweit, schemaZweit, statusZweit, aktivZweit,
-            aktivZurueck, schemaZurueck, statsZurueck,
+            tabsBefore, tabsDouble, statusDouble,
+            tabsSecond, schemaSecond, statusSecond, activeSecond,
+            activeReturn, schemaBack, statsBack,
             dbUrlSaved,
             libItem: !!item, want, before,
             after: document.getElementById('editor').value,
@@ -3054,38 +3054,38 @@ fn weitere_panels(h: &mut Harness, connect: &str) {
             .replace("__PORT__", &port),
     );
     h.check(
-        n(&hw, "tabsDoppelt") == n(&hw, "tabsVorher"),
+        n(&hw, "tabsDouble") == n(&hw, "tabsBefore"),
         "repeatedly connecting to the same address does not create a second tab",
         &format!(
             "{} tabs before, {} after two more clicks, status \"{}\"",
-            n(&hw, "tabsVorher"),
-            n(&hw, "tabsDoppelt"),
-            s(&hw, "statusDoppelt")
+            n(&hw, "tabsBefore"),
+            n(&hw, "tabsDouble"),
+            s(&hw, "statusDouble")
         ),
     );
-    let schema_zweit = s(&hw, "schemaZweit");
+    let schema_second = s(&hw, "schemaSecond");
     h.check(
-        n(&hw, "tabsZweit") == n(&hw, "tabsVorher") + 1.0
-            && !schema_zweit.contains("not connected")
-            && !schema_zweit.is_empty(),
+        n(&hw, "tabsSecond") == n(&hw, "tabsBefore") + 1.0
+            && !schema_second.contains("not connected")
+            && !schema_second.is_empty(),
         "new address opens a tab and the open page reloads",
         &format!(
             "{} -> {} tabs, active \"{}\", schema \"{}\"",
-            n(&hw, "tabsVorher"),
-            n(&hw, "tabsZweit"),
-            s(&hw, "aktivZweit"),
-            schema_zweit
+            n(&hw, "tabsBefore"),
+            n(&hw, "tabsSecond"),
+            s(&hw, "activeSecond"),
+            schema_second
         ),
     );
-    let schema_zurueck = s(&hw, "schemaZurueck");
+    let schema_back = s(&hw, "schemaBack");
     h.check(
-        !schema_zurueck.contains("not connected") && !s(&hw, "aktivZurueck").is_empty(),
+        !schema_back.contains("not connected") && !s(&hw, "activeReturn").is_empty(),
         "tab click shows the schema of the active connection",
         &format!(
             "active \"{}\", schema \"{}\", stats \"{}\"",
-            s(&hw, "aktivZurueck"),
-            schema_zurueck,
-            s(&hw, "statsZurueck")
+            s(&hw, "activeReturn"),
+            schema_back,
+            s(&hw, "statsBack")
         ),
     );
     let want = s(&hw, "want")
@@ -3093,14 +3093,14 @@ fn weitere_panels(h: &mut Harness, connect: &str) {
         .replace("&lt;", "<")
         .replace("&gt;", ">")
         .replace("&amp;", "&");
-    let nach = s(&hw, "after");
+    let afterward = s(&hw, "after");
     h.check(
-        flag(&hw, "libItem") && !want.is_empty() && nach == want,
+        flag(&hw, "libItem") && !want.is_empty() && afterward == want,
         "library entry lands in the editor on click",
         &format!(
             "entry present={}, editor after \"{}…\", status \"{}\"",
             flag(&hw, "libItem"),
-            nach.chars().take(40).collect::<String>(),
+            afterward.chars().take(40).collect::<String>(),
             s(&hw, "status")
         ),
     );
@@ -3126,7 +3126,7 @@ fn dl_dir(tag: &str) -> std::path::PathBuf {
     p
 }
 
-fn dateien_mit(dir: &std::path::Path, ext: &str) -> Vec<std::path::PathBuf> {
+fn files_with(dir: &std::path::Path, ext: &str) -> Vec<std::path::PathBuf> {
     let mut out: Vec<std::path::PathBuf> = std::fs::read_dir(dir)
         .map(|rd| {
             rd.filter_map(|e| e.ok())
@@ -3140,7 +3140,7 @@ fn dateien_mit(dir: &std::path::Path, ext: &str) -> Vec<std::path::PathBuf> {
 }
 
 /// PNG header: width and height are stored as u32 (big endian) starting at byte 16.
-fn png_maße(path: &std::path::Path) -> Option<(u32, u32)> {
+fn png_dimensions(path: &std::path::Path) -> Option<(u32, u32)> {
     let b = std::fs::read(path).ok()?;
     if b.len() < 24 {
         return None;
@@ -3150,7 +3150,7 @@ fn png_maße(path: &std::path::Path) -> Option<(u32, u32)> {
     Some((w, h))
 }
 
-fn aggregation_und_export(h: &mut Harness) {
+fn aggregation_and_export(h: &mut Harness) {
     // Pin: the badge counts the pinned nodes, "unpin all" clears it.
     let vw = h.eval(
         r#"(async () => {
@@ -3195,14 +3195,14 @@ fn aggregation_und_export(h: &mut Harness) {
           return { vis0 };
         })()"#,
     );
-    let agg_teil = r#"(() => {
+    let agg_part = r#"(() => {
           const txt = (id) => { const e = document.getElementById(id); return e ? e.textContent.trim() : ''; };
           return { badge: txt('badge-view'), vis: txt('badge-visible'), label: document.getElementById('agg-toggle').textContent.trim() };
         })()"#;
-    let ag_on = wait_json(h, 6000, agg_teil, |v| s(v, "badge").contains("Aggregated"));
+    let ag_on = wait_json(h, 6000, agg_part, |v| s(v, "badge").contains("Aggregated"));
     h.eval(r#"(() => { document.getElementById('agg-toggle').click(); return true; })()"#);
     let vis0 = capture_num(&Regex::new(r"(\d+)\s*/\s*(\d+)").unwrap(), &s(&ag_pre, "vis0")).unwrap_or(-1.0);
-    let vis0_gesamt = {
+    let vis0_total = {
         let re = Regex::new(r"(\d+)\s*/\s*(\d+)").unwrap();
         re.captures(&s(&ag_pre, "vis0"))
             .and_then(|c| c.get(2))
@@ -3210,14 +3210,14 @@ fn aggregation_und_export(h: &mut Harness) {
             .unwrap_or(-1.0)
     };
     let _ = vis0;
-    let ag_off = wait_json(h, 8000, agg_teil, |v| {
+    let ag_off = wait_json(h, 8000, agg_part, |v| {
         let re = Regex::new(r"(\d+)\s*/\s*(\d+)").unwrap();
         re.captures(&s(v, "vis"))
             .and_then(|c| c.get(2))
             .and_then(|g| g.as_str().parse::<f64>().ok())
-            == Some(vis0_gesamt)
+            == Some(vis0_total)
     });
-    let zahl_gesamt = |t: &str| {
+    let total_count = |t: &str| {
         Regex::new(r"(\d+)\s*/\s*(\d+)")
             .unwrap()
             .captures(t)
@@ -3227,8 +3227,8 @@ fn aggregation_und_export(h: &mut Harness) {
     };
     h.check(
         Regex::new(r"Aggregated:\s*\d+\s*labels").unwrap().is_match(&s(&ag_on, "badge"))
-            && zahl_gesamt(&s(&ag_on, "vis")) > 0.0
-            && zahl_gesamt(&s(&ag_on, "vis")) < zahl_gesamt(&s(&ag_pre, "vis0")),
+            && total_count(&s(&ag_on, "vis")) > 0.0
+            && total_count(&s(&ag_on, "vis")) < total_count(&s(&ag_pre, "vis0")),
         "label aggregation shows the meta-graph",
         &format!(
             "visible {} -> {}, badge \"{}\", toggle \"{}\"",
@@ -3239,7 +3239,7 @@ fn aggregation_und_export(h: &mut Harness) {
         ),
     );
     h.check(
-        s(&ag_off, "badge").is_empty() && zahl_gesamt(&s(&ag_off, "vis")) == zahl_gesamt(&s(&ag_pre, "vis0")),
+        s(&ag_off, "badge").is_empty() && total_count(&s(&ag_off, "vis")) == total_count(&s(&ag_pre, "vis0")),
         "aggregation off again (original graph back)",
         &format!(
             "visible {} (expected {}), badge \"{}\", toggle \"{}\"",
@@ -3269,8 +3269,8 @@ fn aggregation_und_export(h: &mut Harness) {
         })()"#,
     );
     Harness::sleep(1200);
-    let json_d = dateien_mit(&dl, "json").pop();
-    let png_d = dateien_mit(&dl, "png").pop();
+    let json_d = files_with(&dl, "json").pop();
+    let png_d = files_with(&dl, "png").pop();
     let json_ok = json_d
         .as_ref()
         .and_then(|p| std::fs::read_to_string(p).ok())
@@ -3312,7 +3312,7 @@ fn aggregation_und_export(h: &mut Harness) {
           const t = document.getElementById('dim-toggle');
           if (t.textContent.trim() === '3D') { t.click(); await wait(800); }
           const c = document.getElementById('graph3d-canvas');
-          return { buf: [c.width, c.height], modus: t.textContent.trim(), hidden: c.hidden };
+          return { buf: [c.width, c.height], mode: t.textContent.trim(), hidden: c.hidden };
         })()"#,
     );
     h.frames(3);
@@ -3324,22 +3324,22 @@ fn aggregation_und_export(h: &mut Harness) {
         })()"#,
     );
     Harness::sleep(1200);
-    let png3 = dateien_mit(&dl3, "png").pop();
-    let dims = png3.as_ref().and_then(|p| png_maße(p));
-    let puffer = d3pre.get("buf").and_then(|b| b.as_array()).map(|a| {
+    let png3 = files_with(&dl3, "png").pop();
+    let dims = png3.as_ref().and_then(|p| png_dimensions(p));
+    let buffer = d3pre.get("buf").and_then(|b| b.as_array()).map(|a| {
         (
             a.first().and_then(|v| v.as_u64()).unwrap_or(0) as u32,
             a.get(1).and_then(|v| v.as_u64()).unwrap_or(0) as u32,
         )
     });
     h.check(
-        !flag(&d3pre, "hidden") && dims.is_some() && puffer == dims,
+        !flag(&d3pre, "hidden") && dims.is_some() && buffer == dims,
         "PNG export in 3D mode uses the WebGL canvas",
         &format!(
             "{}: PNG {} vs. 3D buffer {}",
             png3.as_ref().map(|p| p.file_name().unwrap_or_default().to_string_lossy().to_string()).unwrap_or_else(|| "no file".into()),
             dims.map(|(w, hh)| format!("{w}x{hh}")).unwrap_or_else(|| "?".into()),
-            puffer.map(|(w, hh)| format!("{w}x{hh}")).unwrap_or_else(|| "?".into())
+            buffer.map(|(w, hh)| format!("{w}x{hh}")).unwrap_or_else(|| "?".into())
         ),
     );
     let _ = h.cdp.call("Page.setDownloadBehavior", serde_json::json!({ "behavior": "deny" }));
@@ -3361,7 +3361,7 @@ fn aggregation_und_export(h: &mut Harness) {
 // ---------------------------------------------------------------- Batch 3: large graph, Layout
 
 fn batch3(h: &mut Harness) {
-    let vorher = h.text(GRAPH_COUNTS);
+    let prior = h.text(GRAPH_COUNTS);
     h.eval(
         r#"(() => {
           const ta = document.getElementById('editor');
@@ -3371,14 +3371,14 @@ fn batch3(h: &mut Harness) {
           return true;
         })()"#,
     );
-    let gross = wait_text(h, 25000, GRAPH_COUNTS, |t| {
+    let large = wait_text(h, 25000, GRAPH_COUNTS, |t| {
         capture_num(&Regex::new(r"(\d+)\s*nodes").unwrap(), t).unwrap_or(0.0) > 256.0
     });
-    let knoten = capture_num(&Regex::new(r"(\d+)\s*nodes").unwrap(), &gross).unwrap_or(0.0);
+    let nodes = capture_num(&Regex::new(r"(\d+)\s*nodes").unwrap(), &large).unwrap_or(0.0);
     h.check(
-        knoten > 256.0,
+        nodes > 256.0,
         "large graph loaded (above the Barnes-Hut threshold)",
-        &format!("{vorher} -> {gross}"),
+        &format!("{prior} -> {large}"),
     );
 
     h.eval(
@@ -3394,13 +3394,13 @@ fn batch3(h: &mut Harness) {
         n(&bh, "bhTicks") > 0.0,
         "Barnes-Hut repulsion runs on the large graph (A5)",
         &format!(
-            "{} quadtree ticks, {knoten} nodes, zoom {:.2}",
+            "{} quadtree ticks, {nodes} nodes, zoom {:.2}",
             n(&bh, "bhTicks").round(),
             n(&bh, "zoom")
         ),
     );
 
-    let fps_gross = wait_text(
+    let fps_large = wait_text(
         h,
         20000,
         "(() => document.getElementById('fps-badge').textContent.trim())()",
@@ -3416,10 +3416,10 @@ fn batch3(h: &mut Harness) {
     );
     let fps_ok = Regex::new(r"fps\s*[1-9]\d*\s*·\s*(\d+)\s*nodes")
         .unwrap()
-        .captures(&fps_gross)
+        .captures(&fps_large)
         .map(|c| c.get(1).and_then(|g| g.as_str().parse::<f64>().ok()).unwrap_or(0.0) > 256.0)
         .unwrap_or(false);
-    h.check(fps_ok, "Render-Loop keeps running with the large graph (fps badge names 2600+ nodes)", &fps_gross);
+    h.check(fps_ok, "Render-Loop keeps running with the large graph (fps badge names 2600+ nodes)", &fps_large);
 
     let layout = h.eval(
         r#"(() => {
@@ -3445,11 +3445,11 @@ fn batch3(h: &mut Harness) {
         })()"#,
     );
     h.frames(2);
-    let kraft = h.text("(() => (document.getElementById('badge-layout') || {}).textContent || '')()");
+    let force = h.text("(() => (document.getElementById('badge-layout') || {}).textContent || '')()");
     h.check(
-        kraft.contains("Force"),
+        force.contains("Force"),
         "layout switch sets Force back",
-        &format!("Badge \"{}\"", kraft.trim()),
+        &format!("Badge \"{}\"", force.trim()),
     );
 
     h.eval(
@@ -3462,13 +3462,13 @@ fn batch3(h: &mut Harness) {
         })()"#,
     );
     let initial = h.initial_nodes;
-    let klein = wait_text(h, 20000, GRAPH_COUNTS, |t| nodes_in(t) == Some(initial));
-    h.check(nodes_in(&klein) == Some(initial), "initial graph loaded again", &klein);
+    let small = wait_text(h, 20000, GRAPH_COUNTS, |t| nodes_in(t) == Some(initial));
+    h.check(nodes_in(&small) == Some(initial), "initial graph loaded again", &small);
 }
 
 // ---------------------------------------------------------------- Destructive Query
 
-fn destruktiv(h: &mut Harness) {
+fn destructive(h: &mut Harness) {
     let marker = h.cdp.dialogs.len();
     // Toggling the gate itself asks for confirmation.
     h.cdp.accept_dialogs = true;
@@ -3476,7 +3476,7 @@ fn destruktiv(h: &mut Harness) {
     Harness::sleep(600);
     let gate = h.text("(() => document.getElementById('gate-toggle').textContent.trim())()");
     h.cdp.accept_dialogs = false;
-    let vorher = h.text(GRAPH_COUNTS);
+    let prior = h.text(GRAPH_COUNTS);
     h.eval(
         r#"(() => {
           const ta = document.getElementById('editor');
@@ -3493,19 +3493,19 @@ fn destruktiv(h: &mut Harness) {
           counts: document.getElementById('graph-counts').textContent.trim(),
         }))()"#,
     );
-    let meldungen: Vec<String> = h.cdp.dialogs[marker..]
+    let messages: Vec<String> = h.cdp.dialogs[marker..]
         .iter()
         .filter(|m| m.starts_with("DESTRUCTIVE"))
         .cloned()
         .collect();
     h.check(
-        meldungen.len() == 1 && s(&destr, "status").starts_with("cancelled") && s(&destr, "counts") == vorher,
+        messages.len() == 1 && s(&destr, "status").starts_with("cancelled") && s(&destr, "counts") == prior,
         "destructive query: clear confirmation prompt, rejection aborts",
         &format!(
             "dialog \"{}…\", status \"{}\", counters {} -> {} (gate {})",
-            meldungen.first().cloned().unwrap_or_else(|| "(keiner)".into()).chars().take(60).collect::<String>(),
+            messages.first().cloned().unwrap_or_else(|| "(keiner)".into()).chars().take(60).collect::<String>(),
             s(&destr, "status"),
-            vorher,
+            prior,
             s(&destr, "counts"),
             gate
         ),
@@ -3514,11 +3514,11 @@ fn destruktiv(h: &mut Harness) {
     h.eval(r#"(() => { document.getElementById('gate-toggle').click(); return true; })()"#);
     Harness::sleep(500);
     h.cdp.accept_dialogs = false;
-    let gate_zurueck = h.text("(() => document.getElementById('gate-toggle').textContent.trim())()");
+    let gate_back = h.text("(() => document.getElementById('gate-toggle').textContent.trim())()");
     h.check(
-        gate_zurueck.contains("read-only"),
+        gate_back.contains("read-only"),
         "gate back to read-only after the test",
-        &gate_zurueck,
+        &gate_back,
     );
     h.eval(r#"(() => { const p = document.getElementById('node-popup'); if (p) p.hidden = true; return true; })()"#);
 }
@@ -3597,13 +3597,13 @@ fn batch7(h: &mut Harness) {
     // 12c) Time limit: 1 ms, then the abort of the wait kicks in.
     let timed = h.eval(
         r#"(async () => {
-          const alt = window.__ogRunTimeout();
+          const old = window.__ogRunTimeout();
           window.__ogSetRunTimeout(1);
           document.getElementById('run-btn').click();
           await new Promise((r) => setTimeout(r, 1500));
           const status = document.getElementById('run-status').textContent.trim();
-          window.__ogSetRunTimeout(alt);
-          return { status, alt, now: window.__ogRunTimeout() };
+          window.__ogSetRunTimeout(old);
+          return { status, old, now: window.__ogRunTimeout() };
         })()"#,
     );
     h.check(
@@ -3631,9 +3631,9 @@ fn batch7(h: &mut Harness) {
           return { tabs, entries, afterColl };
         })()"#,
     );
-    let tab_anzahl = lib.get("tabs").and_then(|t| t.as_array()).map(|a| a.len()).unwrap_or(0);
+    let tab_count = lib.get("tabs").and_then(|t| t.as_array()).map(|a| a.len()).unwrap_or(0);
     h.check(
-        tab_anzahl == 2 && n(&lib, "entries") > 0.0 && s(&lib, "afterColl").contains("Collections"),
+        tab_count == 2 && n(&lib, "entries") > 0.0 && s(&lib, "afterColl").contains("Collections"),
         "library has tabs for history and collections (N13)",
         &format!(
             "{} tabs · {} history entries",
@@ -3649,7 +3649,7 @@ fn batch7(h: &mut Harness) {
     // (DataTransfer + change event, like a real file dialog). The earlier route via
     // `DOM.setFileInputFiles` serialized the whole DOM — with full result tables
     // the call never answered and the run hung without a message.
-    let inhalt = r#"<?xml version="1.0" encoding="UTF-8"?>
+    let content = r#"<?xml version="1.0" encoding="UTF-8"?>
 <gexf xmlns="http://gexf.net/1.3" version="1.3">
   <graph mode="static" defaultedgetype="directed">
     <nodes>
@@ -3658,8 +3658,8 @@ fn batch7(h: &mut Harness) {
       <node id="2" label="Cem"/>
     </nodes>
     <edges>
-      <edge id="10" source="0" target="1" label="kennt"/>
-      <edge id="11" source="1" target="2" label="kennt"/>
+      <edge id="10" source="0" target="1" label="knows"/>
+      <edge id="11" source="1" target="2" label="knows"/>
     </edges>
   </graph>
 </gexf>
@@ -3674,7 +3674,7 @@ fn batch7(h: &mut Harness) {
         input.dispatchEvent(new Event('change', { bubbles: true }));
         return { ok: true };
     })()"#
-        .replace("__TEXT__", &serde_json::to_string(inhalt).unwrap_or_else(|_| "\"\"".to_string()));
+        .replace("__TEXT__", &serde_json::to_string(content).unwrap_or_else(|_| "\"\"".to_string()));
     let injected = h.eval(&js);
     if flag(&injected, "ok") {
         gexf_status = wait_text(
@@ -3704,11 +3704,11 @@ fn batch7(h: &mut Harness) {
         })()"#,
     );
     let initial = h.initial_nodes;
-    let zurueck = wait_text(h, 20000, GRAPH_COUNTS, |t| nodes_in(t) == Some(initial));
+    let returned = wait_text(h, 20000, GRAPH_COUNTS, |t| nodes_in(t) == Some(initial));
     h.check(
-        nodes_in(&zurueck) == Some(initial),
+        nodes_in(&returned) == Some(initial),
         "after the GEXF test the DB graph is back",
-        &zurueck,
+        &returned,
     );
 }
 
@@ -3716,31 +3716,31 @@ fn batch7(h: &mut Harness) {
 
 /// The former inline script in `index.html` set `data-theme` from `?theme=`. It has been removed;
 /// here we establish that the Rust version (layout::apply_theme_early) serves the same parameter.
-fn thema_ueber_url(h: &mut Harness) {
-    let vorher = h.text("(() => document.documentElement.dataset.theme || '')()");
+fn theme_via_url(h: &mut Harness) {
+    let prior = h.text("(() => document.documentElement.dataset.theme || '')()");
     let href = h.text("(() => location.href)()");
     if href.is_empty() {
         h.check(false, "theme via query parameter sets data-theme (without inline JS)", "location.href empty");
         return;
     }
-    let trenner = if href.contains('?') { '&' } else { '?' };
-    let ziel = format!("{href}{trenner}theme=dark");
+    let separator = if href.contains('?') { '&' } else { '?' };
+    let menu_target = format!("{href}{separator}theme=dark");
     // The intentional reload tears down the execution context; eval errors from this phase
     // are not an app finding and must not taint the final check "no exception".
-    let vorher_problems = h.problems.len();
-    let _ = h.cdp.call("Page.navigate", serde_json::json!({ "url": ziel }));
+    let prior_problems = h.problems.len();
+    let _ = h.cdp.call("Page.navigate", serde_json::json!({ "url": menu_target }));
     Harness::sleep(1200);
-    let nachher = wait_text(
+    let afterward = wait_text(
         h,
         25000,
         "(() => document.documentElement.dataset.theme || '')()",
         |t| t == "dark",
     );
-    h.problems.truncate(vorher_problems);
+    h.problems.truncate(prior_problems);
     h.check(
-        nachher == "dark" && vorher == "light",
+        afterward == "dark" && prior == "light",
         "theme via query parameter sets data-theme (without inline JS)",
-        &format!("before \"{vorher}\", after ?theme=dark \"{nachher}\""),
+        &format!("before \"{prior}\", after ?theme=dark \"{afterward}\""),
     );
 
     // The fps badge is only filled once the loop is running — wait for both values.
@@ -3760,7 +3760,7 @@ fn thema_ueber_url(h: &mut Harness) {
 /// Min WCAG contrast (WCAG 2.1) over all text carriers of a selector: effective background
 /// is resolved via the ancestor chain, semi-transparent surfaces are blended.
 /// Returns {ratio, text, sel} of the worst element.
-fn min_kontrast_js(sel: &str) -> String {
+fn min_contrast_js(sel: &str) -> String {
     format!(
         r#"(() => {{
   const SEL = {sel:?};
@@ -3796,12 +3796,12 @@ fn min_kontrast_js(sel: &str) -> String {
 
 /// Brings the query page to the front and shows the graph toolbar if an earlier
 /// check hid it (otherwise all toolbar elements have no box).
-fn graph_in_den_vordergrund(h: &mut Harness) {
+fn graph_to_foreground(h: &mut Harness) {
     h.eval("(() => { const b = document.querySelector('[data-page=\"query\"]'); if (b) b.click(); return !!b; })()");
     h.frames(2);
-    let hoehe = h.num("(() => { const t = document.getElementById('graph-toolbar'); return t ? t.getBoundingClientRect().height : -1; })()");
-    if hoehe < 1.0 {
-        let _ = klick(h, "toolbar-show");
+    let height_value = h.num("(() => { const t = document.getElementById('graph-toolbar'); return t ? t.getBoundingClientRect().height : -1; })()");
+    if height_value < 1.0 {
+        let _ = click(h, "toolbar-show");
         h.frames(2);
     }
 }
@@ -3809,7 +3809,7 @@ fn graph_in_den_vordergrund(h: &mut Harness) {
 /// Increment 3.1: set the theme deterministically via the settings select. The topbar toggle
 /// cycles through ALL predefined themes — blind toggle clicks would depend on the
 /// registry order and thus be fragile.
-fn theme_setzen(h: &mut Harness, id: &str) {
+fn set_theme(h: &mut Harness, id: &str) {
     h.eval(&format!(
         "(() => {{ const s = document.getElementById('set-theme'); if (!s) return false; s.value = {id:?}; s.dispatchEvent(new Event('change', {{bubbles: true}})); return true; }})()"
     ));
@@ -3821,30 +3821,30 @@ fn theme_setzen(h: &mut Harness, id: &str) {
 /// (centrally via appearance::web::apply). The expected order is read from the
 /// sb-theme options — they are generated from appearance::PREDEFINED_THEMES,
 /// so it remains single source.
-fn theme_toggle_zyklus(h: &mut Harness) {
-    theme_setzen(h, "dark");
-    let roh = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value + '=' + o.textContent).filter(p => !p.startsWith('custom=')).join('|'))()");
-    let paare: Vec<(&str, &str)> = roh.split('|').filter_map(|p| p.split_once('=')).collect();
-    if paare.len() < 2 {
-        h.check(false, "theme toggle: registry options readable from sb-theme", &roh);
+fn theme_toggle_cycle(h: &mut Harness) {
+    set_theme(h, "dark");
+    let raw = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value + '=' + o.textContent).filter(p => !p.startsWith('custom=')).join('|'))()");
+    let pairs: Vec<(&str, &str)> = raw.split('|').filter_map(|p| p.split_once('=')).collect();
+    if pairs.len() < 2 {
+        h.check(false, "theme toggle: registry options readable from sb-theme", &raw);
         return;
     }
-    let ids: Vec<&str> = paare.iter().map(|(id, _)| *id).collect();
+    let ids: Vec<&str> = pairs.iter().map(|(id, _)| *id).collect();
     let start = ids.iter().position(|i| *i == "dark").unwrap_or(0);
     let n = ids.len();
     let mut ok = true;
     let mut details = Vec::new();
-    for schritt in 1..=n {
-        let idx = (start + schritt) % n;
-        let (erwartet_id, erwartet_label) = paare[idx]; // Increment 3.8: label shows the CURRENT theme
-        let _ = klick(h, "theme-toggle");
+    for step in 1..=n {
+        let idx = (start + step) % n;
+        let (erwartet_id, erwartet_label) = pairs[idx]; // Increment 3.8: label shows the CURRENT theme
+        let _ = click(h, "theme-toggle");
         h.frames(2);
-        let ist = h.text("(() => document.documentElement.dataset.theme || '')()");
+        let actual = h.text("(() => document.documentElement.dataset.theme || '')()");
         let sb = h.text("(() => { const s = document.getElementById('sb-theme'); return s ? s.value : 'missing'; })()");
         let st = h.text("(() => { const s = document.getElementById('set-theme'); return s ? s.value : 'missing'; })()");
         let label = h.text("(() => { const b = document.getElementById('theme-toggle'); return b ? (b.textContent || '').trim() : 'missing'; })()");
-        ok = ok && ist == erwartet_id && sb == erwartet_id && st == erwartet_id && label == erwartet_label;
-        details.push(format!("{erwartet_id}: theme={ist} sb={sb} set={st} label={label} (label expected: {erwartet_label})"));
+        ok = ok && actual == erwartet_id && sb == erwartet_id && st == erwartet_id && label == erwartet_label;
+        details.push(format!("{erwartet_id}: theme={actual} sb={sb} set={st} label={label} (label expected: {erwartet_label})"));
     }
     h.check(
         ok,
@@ -3854,7 +3854,7 @@ fn theme_toggle_zyklus(h: &mut Harness) {
 }
 
 /// Increment 3.2: set contrast via the sidebar select (sb-contrast).
-fn kontrast_setzen(h: &mut Harness, wert: &str) {
+fn set_contrast(h: &mut Harness, wert: &str) {
     h.eval(&format!(
         "(() => {{ const s = document.getElementById('sb-contrast'); if (!s) return false; s.value = {wert:?}; s.dispatchEvent(new Event('change', {{bubbles: true}})); return true; }})()"
     ));
@@ -3866,18 +3866,18 @@ fn kontrast_setzen(h: &mut Harness, wert: &str) {
 /// in the high-contrast case previously rendered almost black on almost black, measured ~1.1:1,
 /// because the generic [data-contrast="high"] block in 09-sidebar-appearance.css won with
 /// #1a1a1a). Measured normally and with high contrast; afterwards back.
-fn dark_kontrast_audit(h: &mut Harness) {
+fn dark_contrast_audit(h: &mut Harness) {
     let sel = ".btn, .status-pill, .sidebar-item, .db-tab, .card, .stats-bar, .conn-status, .sidebar-section, .hint, .tb-groups-label, .badge, .app-version";
-    theme_setzen(h, "dark");
-    kontrast_setzen(h, "normal");
-    let normal = h.eval(&min_kontrast_js(sel));
+    set_theme(h, "dark");
+    set_contrast(h, "normal");
+    let normal = h.eval(&min_contrast_js(sel));
     h.check(
         n(&normal, "ratio") >= 4.5,
         "dark theme: worst text contrast >= 4.5 (extended selectors incl. sidebar-section)",
         &format!("{} - {}", n(&normal, "ratio"), normal["text"].as_str().unwrap_or("")),
     );
-    kontrast_setzen(h, "high");
-    let high = h.eval(&min_kontrast_js(sel));
+    set_contrast(h, "high");
+    let high = h.eval(&min_contrast_js(sel));
     h.check(
         n(&high, "ratio") >= 4.5,
         "dark theme + high contrast: worst text contrast >= 4.5 (ink-secondary override)",
@@ -3888,40 +3888,40 @@ fn dark_kontrast_audit(h: &mut Harness) {
             high["sel"].as_str().unwrap_or("")
         ),
     );
-    kontrast_setzen(h, "normal");
-    theme_setzen(h, "dark");
+    set_contrast(h, "normal");
+    set_theme(h, "dark");
 }
 
 /// Increment 3.3: toolbar layout — each .tb-group on its own row (never side by side),
 /// label bold (font-weight >= 700) and all buttons RIGHT of the label column (also wrapping
 /// rows; previously the second row started under the label).
 fn toolbar_layout(h: &mut Harness) {
-    graph_in_den_vordergrund(h);
-    let messung = h.eval(r#"(() => {
+    graph_to_foreground(h);
+    let measurement = h.eval(r#"(() => {
       const groups = Array.from(document.querySelectorAll('#graph-toolbar .tb-group'));
-      const sicht = groups.filter(g => g.getClientRects().length);
-      if (sicht.length < 2) return { ok: false, grund: 'too few visible groups: ' + sicht.length };
-      let untereinander = true;
-      for (let i = 1; i < sicht.length; i++) {
-        if (sicht[i].getBoundingClientRect().top < sicht[i-1].getBoundingClientRect().bottom - 1) untereinander = false;
+      const visible = groups.filter(g => g.getClientRects().length);
+      if (visible.length < 2) return { ok: false, grund: 'too few visible groups: ' + visible.length };
+      let stacked = true;
+      for (let i = 1; i < visible.length; i++) {
+        if (visible[i].getBoundingClientRect().top < visible[i-1].getBoundingClientRect().bottom - 1) stacked = false;
       }
-      let fett = true, rechts = true, detail = '';
-      for (const g of sicht) {
+      let bold = true, right = true, detail = '';
+      for (const g of visible) {
         const cs = getComputedStyle(g, '::before');
-        if (parseInt(cs.fontWeight) < 700) fett = false;
+        if (parseInt(cs.fontWeight) < 700) bold = false;
         const gl = g.getBoundingClientRect();
-        const labelRechts = gl.left + parseFloat(cs.left || '0') + parseFloat(cs.width || '0');
+        const labelRight = gl.left + parseFloat(cs.left || '0') + parseFloat(cs.width || '0');
         for (const b of g.querySelectorAll('.btn, .db-url, .conn-status')) {
           if (!b.getClientRects().length) continue;
-          if (b.getBoundingClientRect().left < labelRechts - 1) { rechts = false; detail = b.id || b.className; }
+          if (b.getBoundingClientRect().left < labelRight - 1) { right = false; detail = b.id || b.className; }
         }
       }
-      return { ok: untereinander && fett && rechts, untereinander, fett, rechts, detail, n: sicht.length };
+      return { ok: stacked && bold && right, stacked, bold, right, detail, n: visible.length };
     })()"#);
     h.check(
-        messung["ok"].as_bool().unwrap_or(false),
+        measurement["ok"].as_bool().unwrap_or(false),
         "toolbar: groups stacked vertically, label bold, buttons right of the label column",
-        &format!("{:?}", messung),
+        &format!("{:?}", measurement),
     );
 }
 
@@ -3930,31 +3930,31 @@ fn toolbar_layout(h: &mut Harness) {
 /// wide toolbar and after viewport switch to 500px (container query fallback:
 /// label own row, for .tb-groups AND .tb-group).
 fn toolbar_groups_row(h: &mut Harness) {
-    graph_in_den_vordergrund(h);
-    let breit = h.eval(r#"(() => {
+    graph_to_foreground(h);
+    let wide = h.eval(r#"(() => {
       const row = document.getElementById('tb-groups');
       if (!row) return { ok: false, grund: 'tb-groups missing' };
       const style = getComputedStyle(row);
       const rl = row.getBoundingClientRect();
       const label = row.querySelector('.tb-groups-label');
       const cs = getComputedStyle(label);
-      const labelRechts = rl.left + parseFloat(style.borderLeftWidth) + parseFloat(cs.left || '0') + parseFloat(cs.width || '0');
-      let chipsRechts = true;
+      const labelRight = rl.left + parseFloat(style.borderLeftWidth) + parseFloat(cs.left || '0') + parseFloat(cs.width || '0');
+      let chipsRight = true;
       for (const c of row.querySelectorAll('.tb-group-chip, #toolbar-toggle-groups')) {
         if (!c.getClientRects().length) continue;
-        if (c.getBoundingClientRect().left < labelRechts - 1) chipsRechts = false;
+        if (c.getBoundingClientRect().left < labelRight - 1) chipsRight = false;
       }
       const core = document.getElementById('tb-core');
       const cr = core.getBoundingClientRect();
-      const inhaltRechts = rl.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
-      const coreRechts = Math.abs(cr.right - inhaltRechts) < 2;
-      const fett = parseInt(cs.fontWeight) >= 700;
-      return { ok: fett && chipsRechts && coreRechts, fett, chipsRechts, coreRechts };
+      const contentRight = rl.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+      const coreRight = Math.abs(cr.right - contentRight) < 2;
+      const bold = parseInt(cs.fontWeight) >= 700;
+      return { ok: bold && chipsRight && coreRight, bold, chipsRight, coreRight };
     })()"#);
     h.check(
-        breit["ok"].as_bool().unwrap_or(false),
+        wide["ok"].as_bool().unwrap_or(false),
         "groups row: bold label column, chips right of it, core right-aligned (wide toolbar)",
-        &format!("{:?}", breit),
+        &format!("{:?}", wide),
     );
 
     // Narrow: viewport to 500px — the container query fallback must kick in.
@@ -3963,7 +3963,7 @@ fn toolbar_groups_row(h: &mut Harness) {
         serde_json::json!({"width": 500, "height": 800, "deviceScaleFactor": 1, "mobile": false}),
     );
     h.frames(3);
-    let schmal = h.eval(r#"(() => {
+    let narrow = h.eval(r#"(() => {
       const row = document.getElementById('tb-groups');
       if (!row) return { ok: false, grund: 'tb-groups missing' };
       const label = row.querySelector('.tb-groups-label');
@@ -3971,16 +3971,16 @@ fn toolbar_groups_row(h: &mut Harness) {
       const lr = label.getBoundingClientRect();
       const chip = row.querySelector('.tb-group-chip');
       const cr = chip ? chip.getBoundingClientRect() : null;
-      const labelEigeneZeile = cs.position === 'static' && (!cr || !cr.width || lr.bottom <= cr.top + 1);
+      const labelOwnRow = cs.position === 'static' && (!cr || !cr.width || lr.bottom <= cr.top + 1);
       const g = document.querySelector('#graph-toolbar .tb-group');
       const gcs = g ? getComputedStyle(g, '::before') : null;
-      const gruppenFallback = !gcs || gcs.position === 'static';
-      return { ok: labelEigeneZeile && gruppenFallback, labelEigeneZeile, gruppenFallback, position: cs.position };
+      const groupsFallback = !gcs || gcs.position === 'static';
+      return { ok: labelOwnRow && groupsFallback, labelOwnRow, groupsFallback, position: cs.position };
     })()"#);
     h.check(
-        schmal["ok"].as_bool().unwrap_or(false),
+        narrow["ok"].as_bool().unwrap_or(false),
         "groups row: narrow toolbar falls back to own-line label (container query)",
-        &format!("{:?}", schmal),
+        &format!("{:?}", narrow),
     );
     h.cdp.set_viewport();
     h.frames(3);
@@ -3991,39 +3991,39 @@ fn toolbar_groups_row(h: &mut Harness) {
 /// panels surface-elevated). Checked in ALL predefined themes: RGB distance row vs.
 /// panel >= 24 (since 3.9 Navy with 26 is the tightest level; Light/Classic White are
 /// at 51 through surface-sunken). Defensive: safely switch to 2D mode beforehand.
-fn toolbar_2d_zeile(h: &mut Harness) {
-    graph_in_den_vordergrund(h);
+fn toolbar_2d_row(h: &mut Harness) {
+    graph_to_foreground(h);
     let _ = h.eval("(() => { const b = document.getElementById('dim-toggle'); const tb = document.getElementById('graph-toolbar'); if (b && tb && tb.classList.contains('graph-toolbar-3d')) b.click(); return true; })()");
     h.frames(2);
-    let roh = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value).filter(v => v !== 'custom').join(','))()");
-    let ids: Vec<&str> = roh.split(',').filter(|s| !s.is_empty()).collect();
+    let raw = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value).filter(v => v !== 'custom').join(','))()");
+    let ids: Vec<&str> = raw.split(',').filter(|s| !s.is_empty()).collect();
     if ids.len() < 2 {
-        h.check(false, "2D Zeile: registry options readable from sb-theme", &roh);
+        h.check(false, "2D row: registry options readable from sb-theme", &raw);
         return;
     }
     let mut ok = true;
     let mut details = Vec::new();
     for id in &ids {
-        theme_setzen(h, id);
-        let stufen = h.eval(r#"(() => {
+        set_theme(h, id);
+        let levels = h.eval(r#"(() => {
           const bg = el => { const m = getComputedStyle(el).backgroundColor.match(/\d+/g); return m ? m.slice(0,3).map(Number) : null; };
           const row = bg(document.getElementById('tb-groups'));
           const panel = bg(document.querySelector('#graph-toolbar .tb-group'));
-          const modus2d = !document.getElementById('graph-toolbar').classList.contains('graph-toolbar-3d');
-          if (!row || !panel) return { ok: false, delta: -1, modus2d };
+          const mode2d = !document.getElementById('graph-toolbar').classList.contains('graph-toolbar-3d');
+          if (!row || !panel) return { ok: false, delta: -1, mode2d };
           const delta = Math.abs(row[0]-panel[0]) + Math.abs(row[1]-panel[1]) + Math.abs(row[2]-panel[2]);
-          return { ok: modus2d && delta >= 24, delta, modus2d };
+          return { ok: mode2d && delta >= 24, delta, mode2d };
         })()"#);
-        let stufe_ok = stufen["ok"].as_bool().unwrap_or(false);
-        ok = ok && stufe_ok;
-        details.push(format!("{id}: delta={} 2d={}", n(&stufen, "delta"), stufen["modus2d"].as_bool().unwrap_or(false)));
+        let level_ok = levels["ok"].as_bool().unwrap_or(false);
+        ok = ok && level_ok;
+        details.push(format!("{id}: delta={} 2d={}", n(&levels, "delta"), levels["mode2d"].as_bool().unwrap_or(false)));
     }
     h.check(
         ok,
         "2D groups row: background distinct from group panels in all themes",
         &details.join(" | "),
     );
-    theme_setzen(h, "dark");
+    set_theme(h, "dark");
 }
 
 /// Increment 3.6: 3D toolbar in ALL predefined themes — each theme has its own
@@ -4031,12 +4031,12 @@ fn toolbar_2d_zeile(h: &mut Harness) {
 /// 3D bar, (b) groups row and group panels have measurably different
 /// backgrounds (level distance >= 24 across the RGB channels). Afterwards 2D + dark.
 fn toolbar_3d_themes(h: &mut Harness) {
-    graph_in_den_vordergrund(h);
+    graph_to_foreground(h);
     let tb_sel = "#graph-toolbar .btn, #graph-toolbar .badge, #graph-toolbar .tb-group-chip, #graph-toolbar .conn-status, #graph-toolbar .tb-groups-label";
-    let roh = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value).filter(v => v !== 'custom').join(','))()");
-    let ids: Vec<&str> = roh.split(',').filter(|s| !s.is_empty()).collect();
+    let raw = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value).filter(v => v !== 'custom').join(','))()");
+    let ids: Vec<&str> = raw.split(',').filter(|s| !s.is_empty()).collect();
     if ids.len() < 2 {
-        h.check(false, "3D themes: registry options readable from sb-theme", &roh);
+        h.check(false, "3D themes: registry options readable from sb-theme", &raw);
         return;
     }
     let im_3d = h.eval("(() => { const b = document.getElementById('dim-toggle'); const tb = document.getElementById('graph-toolbar'); if (!b || !tb) return false; if (!tb.classList.contains('graph-toolbar-3d')) b.click(); return true; })()");
@@ -4044,10 +4044,10 @@ fn toolbar_3d_themes(h: &mut Harness) {
     let mut ok = im_3d.as_bool().unwrap_or(false);
     let mut details = Vec::new();
     for id in &ids {
-        theme_setzen(h, id);
-        let messung = h.eval(&min_kontrast_js(tb_sel));
-        let ratio = n(&messung, "ratio");
-        let stufen = h.eval(r#"(() => {
+        set_theme(h, id);
+        let measurement = h.eval(&min_contrast_js(tb_sel));
+        let ratio = n(&measurement, "ratio");
+        let levels = h.eval(r#"(() => {
           const bg = el => { const m = getComputedStyle(el).backgroundColor.match(/\d+/g); return m ? m.slice(0,3).map(Number) : null; };
           const row = bg(document.getElementById('tb-groups'));
           const panel = bg(document.querySelector('#graph-toolbar .tb-group'));
@@ -4055,9 +4055,9 @@ fn toolbar_3d_themes(h: &mut Harness) {
           const delta = Math.abs(row[0]-panel[0]) + Math.abs(row[1]-panel[1]) + Math.abs(row[2]-panel[2]);
           return { ok: delta >= 24, delta };
         })()"#);
-        let stufen_ok = stufen["ok"].as_bool().unwrap_or(false);
-        ok = ok && ratio >= 4.5 && stufen_ok;
-        details.push(format!("{id}: kontrast={ratio} stufen-delta={}", n(&stufen, "delta")));
+        let levels_ok = levels["ok"].as_bool().unwrap_or(false);
+        ok = ok && ratio >= 4.5 && levels_ok;
+        details.push(format!("{id}: kontrast={ratio} levels-delta={}", n(&levels, "delta")));
     }
     h.check(
         ok,
@@ -4066,7 +4066,7 @@ fn toolbar_3d_themes(h: &mut Harness) {
     );
     let _ = h.eval("(() => { const b = document.getElementById('dim-toggle'); const tb = document.getElementById('graph-toolbar'); if (b && tb && tb.classList.contains('graph-toolbar-3d')) b.click(); return true; })()");
     h.frames(2);
-    theme_setzen(h, "dark");
+    set_theme(h, "dark");
 }
 
 /// Increment 3.4: ALL predefined themes (registry — read from the sb-theme options,
@@ -4074,67 +4074,67 @@ fn toolbar_3d_themes(h: &mut Harness) {
 /// settings select, text contrast >= 4.5 (WCAG) per theme, afterwards back to dark —
 /// the following checks assume the ?theme=dark state.
 /// Replaces the earlier space-only check (space_theme).
-fn predefined_themes_kontrast(h: &mut Harness) {
-    let roh = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value).filter(v => v !== 'custom').join(','))()");
-    let ids: Vec<&str> = roh.split(',').filter(|s| !s.is_empty()).collect();
+fn predefined_themes_contrast(h: &mut Harness) {
+    let raw = h.text("(() => Array.from(document.querySelectorAll('#sb-theme option')).map(o => o.value).filter(v => v !== 'custom').join(','))()");
+    let ids: Vec<&str> = raw.split(',').filter(|s| !s.is_empty()).collect();
     if ids.len() < 2 {
-        h.check(false, "predefined themes: registry options readable from sb-theme", &roh);
+        h.check(false, "predefined themes: registry options readable from sb-theme", &raw);
         return;
     }
     let sel = ".btn, .status-pill, .sidebar-item, .db-tab, .card, .stats-bar, .conn-status";
     let mut ok = true;
     let mut details = Vec::new();
     for id in &ids {
-        theme_setzen(h, id);
-        let thema = h.text("(() => document.documentElement.dataset.theme || '')()");
-        let messung = h.eval(&min_kontrast_js(sel));
-        let ratio = n(&messung, "ratio");
-        ok = ok && thema == *id && ratio >= 4.5;
-        details.push(format!("{id}: {ratio} - {}", messung["text"].as_str().unwrap_or("")));
+        set_theme(h, id);
+        let theme = h.text("(() => document.documentElement.dataset.theme || '')()");
+        let measurement = h.eval(&min_contrast_js(sel));
+        let ratio = n(&measurement, "ratio");
+        ok = ok && theme == *id && ratio >= 4.5;
+        details.push(format!("{id}: {ratio} - {}", measurement["text"].as_str().unwrap_or("")));
     }
     h.check(
         ok,
         "all predefined themes selectable, worst text contrast >= 4.5 each",
         &details.join(" | "),
     );
-    theme_setzen(h, "dark");
-    let zurueck = h.text("(() => document.documentElement.dataset.theme || '')()");
-    h.check(zurueck == "dark", "theme check returns to the dark theme", &zurueck);
+    set_theme(h, "dark");
+    let returned = h.text("(() => document.documentElement.dataset.theme || '')()");
+    h.check(returned == "dark", "theme check returns to the dark theme", &returned);
 }
 
 /// Increment 2.3: the icon toggles in Settings switch the ::before icon off and
 /// on again. The checkbox change bubbles to the group, the handler rebuilds icons_off,
 /// saves and applies it; measured is the computed ::before content.
 fn icon_toggles(h: &mut Harness) {
-    let setzen = |h: &mut Harness, an: bool| {
+    let apply = |h: &mut Harness, an: bool| {
         h.eval(&format!(
             "(() => {{ const cb = document.getElementById('icon-query'); if (!cb) return 'missing'; cb.checked = {an}; cb.dispatchEvent(new Event('change', {{bubbles: true}})); return 'ok'; }})()"
         ));
         h.frames(2);
     };
-    let inhalt = |h: &mut Harness| {
+    let content = |h: &mut Harness| {
         h.text("(() => { const el = document.querySelector('.sidebar-item[data-page=\"query\"]'); return el ? String(getComputedStyle(el, '::before').content) : 'missing'; })()")
     };
-    setzen(h, false);
-    let aus = inhalt(h);
+    apply(h, false);
+    let off_state = content(h);
     h.check(
-        aus == "none",
+        off_state == "none",
         "icon toggle off removes the ::before icon (content: none)",
-        &format!("content = {aus}"),
+        &format!("content = {off_state}"),
     );
-    setzen(h, true);
-    let an = inhalt(h);
+    apply(h, true);
+    let an = content(h);
     h.check(
         an != "none" && an != "missing" && !an.is_empty(),
         "icon toggle on restores the ::before icon",
         &format!("content = {an}"),
     );
     // Persistence: icons_off must have landed in the settings (and be empty after re-activating).
-    let gespeichert = h.text("(() => { try { const s = JSON.parse(localStorage.getItem('ogui-settings') || '{}'); return String(s.icons_off === undefined ? 'missing' : s.icons_off); } catch (e) { return 'error'; } })()");
+    let stored = h.text("(() => { try { const s = JSON.parse(localStorage.getItem('ogui-settings') || '{}'); return String(s.icons_off === undefined ? 'missing' : s.icons_off); } catch (e) { return 'error'; } })()");
     h.check(
-        gespeichert.is_empty(),
+        stored.is_empty(),
         "icon toggle persists icons_off in ogui-settings (empty after re-enabling)",
-        &gespeichert,
+        &stored,
     );
 }
 
@@ -4142,38 +4142,38 @@ fn icon_toggles(h: &mut Harness) {
 /// SVG mask from the Rust injection) and emoji mode (opt-in). Measured are
 /// mask-image resp. content of the sidebar query icon and the persistence.
 fn icon_style_mode(h: &mut Harness) {
-    let maske = |h: &mut Harness| {
+    let mask = |h: &mut Harness| {
         h.text("(() => { const el = document.querySelector('.sidebar-item[data-page=\"query\"]'); if (!el) return 'missing'; const cs = getComputedStyle(el, '::before'); return String(cs.maskImage || cs.webkitMaskImage || 'none'); })()")
     };
-    let inhalt = |h: &mut Harness| {
+    let content = |h: &mut Harness| {
         h.text("(() => { const el = document.querySelector('.sidebar-item[data-page=\"query\"]'); return el ? String(getComputedStyle(el, '::before').content) : 'missing'; })()")
     };
-    let klicken = |h: &mut Harness, mode: &str| {
+    let click_at = |h: &mut Harness, mode: &str| {
         h.eval(&format!(
             "(() => {{ const b = document.querySelector('[data-icon-style=\"{mode}\"]'); if (!b) return 'missing'; b.click(); return 'ok'; }})()"
         ));
         h.frames(2);
     };
     // Default: glyph mode — SVG mask, no emoji content.
-    let m0 = maske(h);
+    let m0 = mask(h);
     h.check(
         m0.contains("data:image/svg+xml"),
         "default icon mode is SVG glyphs (mask-image data-uri from the Rust injection)",
         &m0.chars().take(90).collect::<String>(),
     );
     // Switch to emoji via the appearance switch.
-    klicken(h, "emoji");
-    let i1 = inhalt(h);
+    click_at(h, "emoji");
+    let i1 = content(h);
     h.check(
         i1.contains('🔍'),
         "appearance switch to emoji mode renders the emoji icon",
         &i1,
     );
-    let gespeichert = h.text("(() => { try { const s = JSON.parse(localStorage.getItem('ogui-settings') || '{}'); return String(s.icon_style || 'missing'); } catch (e) { return 'error'; } })()");
-    h.check(gespeichert == "emoji", "icon style persists in ogui-settings", &gespeichert);
+    let stored = h.text("(() => { try { const s = JSON.parse(localStorage.getItem('ogui-settings') || '{}'); return String(s.icon_style || 'missing'); } catch (e) { return 'error'; } })()");
+    h.check(stored == "emoji", "icon style persists in ogui-settings", &stored);
     // Back to glyphs (default for all following checks).
-    klicken(h, "glyphs");
-    let m2 = maske(h);
+    click_at(h, "glyphs");
+    let m2 = mask(h);
     h.check(
         m2.contains("data:image/svg+xml"),
         "appearance switch back to glyph mode restores the SVG mask",
@@ -4186,16 +4186,16 @@ fn icon_style_mode(h: &mut Harness) {
 /// in the dark theme near-white ink stood on the pastel surfaces (1.05:1), the 3D toolbar
 /// inherited theme tokens (dark ink on dark chips, 1.25:1), the canvas stayed bright and
 /// the editor height grip stuck at the minimum.
-fn kontrast_und_editor(h: &mut Harness) {
-    // thema_ueber_url left the app running with ?theme=dark
-    let thema = h.text("(() => document.documentElement.dataset.theme || '')()");
+fn contrast_and_editor(h: &mut Harness) {
+    // theme_via_url left the app running with ?theme=dark
+    let theme = h.text("(() => document.documentElement.dataset.theme || '')()");
 
-    let akzent = ".btn, .status-pill, .sidebar-item.active, .db-tab.active";
-    let dunkel = h.eval(&min_kontrast_js(akzent));
+    let accent = ".btn, .status-pill, .sidebar-item.active, .db-tab.active";
+    let dark = h.eval(&min_contrast_js(accent));
     h.check(
-        thema == "dark" && n(&dunkel, "ratio") >= 4.5,
+        theme == "dark" && n(&dark, "ratio") >= 4.5,
         "dark theme: text on the pastel accent surfaces stays readable",
-        &format!("{thema}: {} - {}", n(&dunkel, "ratio"), dunkel["text"].as_str().unwrap_or("")),
+        &format!("{theme}: {} - {}", n(&dark, "ratio"), dark["text"].as_str().unwrap_or("")),
     );
 
     // Canvas paints its surface itself — in the dark theme it must be dark
@@ -4203,7 +4203,7 @@ fn kontrast_und_editor(h: &mut Harness) {
         "(() => { const c = document.getElementById('graph-canvas'); if (!c || !c.getContext) return -1;          const ctx = c.getContext('2d'); if (!ctx) return -1; const d = ctx.getImageData(2, 2, 1, 1).data;          return Math.round((d[0] + d[1] + d[2]) / 3); })()",
     );
     h.check(
-        n(&dunkel, "ratio") >= 0.0 && pixel.as_f64().unwrap_or(255.0) < 70.0,
+        n(&dark, "ratio") >= 0.0 && pixel.as_f64().unwrap_or(255.0) < 70.0,
         "2D canvas background follows the dark theme",
         &format!("mean brightness at (2,2): {} (light theme was 248)", pixel),
     );
@@ -4212,48 +4212,48 @@ fn kontrast_und_editor(h: &mut Harness) {
     // After the theme reload another page may be in front or the toolbar hidden via
     // switch: first bring the graph to the foreground, otherwise the contrast check
     // measures only invisible elements.
-    graph_in_den_vordergrund(h);
+    graph_to_foreground(h);
     let tb_sel = "#graph-toolbar .btn, #graph-toolbar .badge, #graph-toolbar .tb-group-chip, #graph-toolbar .conn-status";
     let im_3d = h.eval("(() => { const b = document.getElementById('dim-toggle'); if (!b) return false; b.click(); return true; })()");
     h.frames(3);
-    let tb_dunkel = h.eval(&min_kontrast_js(tb_sel));
+    let tb_dark = h.eval(&min_contrast_js(tb_sel));
     h.check(
-        im_3d.as_bool().unwrap_or(false) && n(&tb_dunkel, "ratio") >= 4.5,
+        im_3d.as_bool().unwrap_or(false) && n(&tb_dark, "ratio") >= 4.5,
         "3D toolbar readable in the dark theme",
-        &format!("{} - {}", n(&tb_dunkel, "ratio"), tb_dunkel["sel"].as_str().unwrap_or("")),
+        &format!("{} - {}", n(&tb_dark, "ratio"), tb_dark["sel"].as_str().unwrap_or("")),
     );
 
     // bright theme: same bar, same requirement
     // Increment 3.1: the toggle now cycles through ALL themes — set the theme here
     // deterministically via the settings select instead of clicking blindly.
-    theme_setzen(h, "light");
-    let hell = h.text("(() => document.documentElement.dataset.theme || '')()");
-    let tb_hell = h.eval(&min_kontrast_js(tb_sel));
+    set_theme(h, "light");
+    let bright = h.text("(() => document.documentElement.dataset.theme || '')()");
+    let tb_bright = h.eval(&min_contrast_js(tb_sel));
     h.check(
-        hell == "light" && n(&tb_hell, "ratio") >= 4.5,
+        bright == "light" && n(&tb_bright, "ratio") >= 4.5,
         "3D toolbar readable in the light theme (dark panel, own ink)",
         &format!(
-            "{hell}: {} - {} / {}",
-            n(&tb_hell, "ratio"),
-            tb_hell["sel"].as_str().unwrap_or(""),
-            tb_hell["text"].as_str().unwrap_or("")
+            "{bright}: {} - {} / {}",
+            n(&tb_bright, "ratio"),
+            tb_bright["sel"].as_str().unwrap_or(""),
+            tb_bright["text"].as_str().unwrap_or("")
         ),
     );
-    let akzent_hell = h.eval(&min_kontrast_js(akzent));
+    let accent_bright = h.eval(&min_contrast_js(accent));
     h.check(
-        n(&akzent_hell, "ratio") >= 4.5,
+        n(&accent_bright, "ratio") >= 4.5,
         "light theme: text on the pastel accent surfaces stays readable",
-        &format!("{}", n(&akzent_hell, "ratio")),
+        &format!("{}", n(&accent_bright, "ratio")),
     );
-    let _ = klick(h, "dim-toggle"); // back to 2D
+    let _ = click(h, "dim-toggle"); // back to 2D
     h.frames(2);
 
     // Editor: height grip really drags (it stuck at the minimum) and the switch collapses/expands
-    theme_setzen(h, "dark"); // back to the dark theme as at the block start
-    let seite = h.eval("(() => { const b = document.querySelector('[data-page=\"query\"]'); if (!b) return false; b.click(); return true; })()");
+    set_theme(h, "dark"); // back to the dark theme as at the block start
+    let page = h.eval("(() => { const b = document.querySelector('[data-page=\"query\"]'); if (!b) return false; b.click(); return true; })()");
     h.frames(3);
     let h0 = h.num("(() => { const a = document.getElementById('editor-area'); return a ? a.getBoundingClientRect().height : -1; })()");
-    let gezogen = h.num(
+    let dragged = h.num(
         "(() => { const r = document.getElementById('editor-resize'); const a = document.getElementById('editor-area'); \
          if (!r || !a) return -1; const y = r.getBoundingClientRect().top + 2; \
          const ev = (t, el, cy) => el.dispatchEvent(new MouseEvent(t, {bubbles: true, cancelable: true, clientY: cy, clientX: 300})); \
@@ -4261,32 +4261,32 @@ fn kontrast_und_editor(h: &mut Harness) {
          return a.getBoundingClientRect().height; })()",
     );
     h.check(
-        seite.as_bool().unwrap_or(false) && gezogen > h0 + 40.0,
+        page.as_bool().unwrap_or(false) && dragged > h0 + 40.0,
         "editor height drag grows the editor (was clamped to the minimum)",
-        &format!("{h0:.0}px -> {gezogen:.0}px"),
+        &format!("{h0:.0}px -> {dragged:.0}px"),
     );
 
-    let zu = h.eval(
+    let closed_state = h.eval(
         "(() => { const b = document.getElementById('editor-collapse'); if (!b) return null; b.click(); \
          const a = document.getElementById('editor-area'); const p = document.querySelector('#editor-area .pane'); \
          return { h: Math.round(a.getBoundingClientRect().height), aria: b.getAttribute('aria-expanded'), \
                   pane: p ? getComputedStyle(p).display : 'none', label: b.textContent }; })()",
     );
     h.check(
-        s(&zu, "aria") == "false" && s(&zu, "pane") == "none" && n(&zu, "h") < h0,
+        s(&closed_state, "aria") == "false" && s(&closed_state, "pane") == "none" && n(&closed_state, "h") < h0,
         "editor collapses via its switch",
-        &format!("{}px, aria-expanded={}, {}", n(&zu, "h"), s(&zu, "aria"), s(&zu, "label")),
+        &format!("{}px, aria-expanded={}, {}", n(&closed_state, "h"), s(&closed_state, "aria"), s(&closed_state, "label")),
     );
-    let auf = h.eval(
+    let open_state = h.eval(
         "(() => { const b = document.getElementById('editor-collapse'); b.click(); \
          const a = document.getElementById('editor-area'); const p = document.querySelector('#editor-area .pane'); \
          return { h: Math.round(a.getBoundingClientRect().height), aria: b.getAttribute('aria-expanded'), \
                   pane: p ? getComputedStyle(p).display : 'none', label: b.textContent }; })()",
     );
     h.check(
-        s(&auf, "aria") == "true" && s(&auf, "pane") != "none" && n(&auf, "h") > h0,
+        s(&open_state, "aria") == "true" && s(&open_state, "pane") != "none" && n(&open_state, "h") > h0,
         "editor expands again via its switch",
-        &format!("{}px, aria-expanded={}, {}", n(&auf, "h"), s(&auf, "aria"), s(&auf, "label")),
+        &format!("{}px, aria-expanded={}, {}", n(&open_state, "h"), s(&open_state, "aria"), s(&open_state, "label")),
     );
 }
 
@@ -4297,52 +4297,52 @@ fn kontrast_und_editor(h: &mut Harness) {
 /// Reported were: tabs/sidebar bar stayed at 13.33px (form elements do not inherit the
 /// font), sidebar width and minimap stood in px, and the result table stood
 /// 1rem left of graph and editor.
-fn zoom_und_layout(h: &mut Harness) {
-    graph_in_den_vordergrund(h);
+fn zoom_and_layout(h: &mut Harness) {
+    graph_to_foreground(h);
     // The zoom buttons sit in the sidebar — expand first if needed
-    if !klick_probe(h, "sb-zoom-in") {
-        let _ = klick(h, "sidebar-toggle");
+    if !click_probe(h, "sb-zoom-in") {
+        let _ = click(h, "sidebar-toggle");
         h.frames(2);
     }
-    let messen = r#"(() => {
+    let measure = r#"(() => {
         const w = s => { const e = document.querySelector(s); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().width) : -1; };
         const fs = s => { const e = document.querySelector(s); return e ? Math.round(parseFloat(getComputedStyle(e).fontSize) * 100) / 100 : -1; };
         return { root: Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize) * 100) / 100,
                  sb: w('#sidebar'), mini: w('.graph-minimap'), tab: fs('.editor-tabs .tab'), nav: fs('.sidebar-item') };
       })()"#;
-    let a = h.eval(messen);
+    let a = h.eval(measure);
     for _ in 0..2 {
-        let _ = klick(h, "sb-zoom-in");
+        let _ = click(h, "sb-zoom-in");
         h.frames(1);
     }
     h.frames(2);
-    let b = h.eval(messen);
+    let b = h.eval(measure);
     let k = n(&b, "root") / n(&a, "root").max(0.01);
-    let verhaeltnis = |key: &str| {
+    let ratio_value = |key: &str| {
         let v = n(&a, key);
         if v <= 0.0 { return k; } // not visible (e.g. minimap off) — do not rate
         n(&b, key) / v
     };
-    let (rs, rm, rt, rn) = (verhaeltnis("sb"), verhaeltnis("mini"), verhaeltnis("tab"), verhaeltnis("nav"));
-    let passt = |r: f64| (r - k).abs() < 0.08;
+    let (rs, rm, rt, rn) = (ratio_value("sb"), ratio_value("mini"), ratio_value("tab"), ratio_value("nav"));
+    let fits = |r: f64| (r - k).abs() < 0.08;
     h.check(
-        k > 1.1 && passt(rs) && passt(rm) && passt(rt) && passt(rn),
+        k > 1.1 && fits(rs) && fits(rm) && fits(rt) && fits(rn),
         "UI zoom scales sidebar, minimap, tabs and sidebar items",
         &format!("root x{k:.2} · sidebar x{rs:.2} · minimap x{rm:.2} · tab x{rt:.2} · nav x{rn:.2}"),
     );
     for _ in 0..2 {
-        let _ = klick(h, "sb-zoom-out");
+        let _ = click(h, "sb-zoom-out");
         h.frames(1);
     }
     h.frames(2);
 
     // Left edge: graph, editor and the result table. The results are collapsed
     // as long as nobody ran a query — expand here, otherwise the check verifies nothing.
-    let auf = h.eval("(() => { const b = document.getElementById('results-body'); const t = document.getElementById('results-toggle'); if (b && b.hidden && t) { t.click(); return true; } return false; })()");
-    if auf.as_bool() == Some(true) {
+    let open_state = h.eval("(() => { const b = document.getElementById('results-body'); const t = document.getElementById('results-toggle'); if (b && b.hidden && t) { t.click(); return true; } return false; })()");
+    if open_state.as_bool() == Some(true) {
         h.frames(2);
     }
-    let kanten = h.eval(
+    let edges = h.eval(
         r#"(() => {
         const x = id => { const e = document.getElementById(id); return e ? Math.round(e.getBoundingClientRect().x) : -1; };
         const t = document.querySelector('.result-table');
@@ -4352,18 +4352,18 @@ fn zoom_und_layout(h: &mut Harness) {
       })()"#,
     );
     h.check(
-        n(&kanten, "graph") == n(&kanten, "editor") && n(&kanten, "handle") == n(&kanten, "graph"),
+        n(&edges, "graph") == n(&edges, "editor") && n(&edges, "handle") == n(&edges, "graph"),
         "graph, editor and its drag handle share the left edge",
-        &format!("graph {}, editor {}, handle {}", n(&kanten, "graph"), n(&kanten, "editor"), n(&kanten, "handle")),
+        &format!("graph {}, editor {}, handle {}", n(&edges, "graph"), n(&edges, "editor"), n(&edges, "handle")),
     );
     h.check(
-        n(&kanten, "table") < 0.0 || n(&kanten, "table") == n(&kanten, "graph"),
+        n(&edges, "table") < 0.0 || n(&edges, "table") == n(&edges, "graph"),
         "result table lines up with the graph on the left border",
-        &format!("table {} vs graph {} (not measured when results are closed)", n(&kanten, "table"), n(&kanten, "graph")),
+        &format!("table {} vs graph {} (not measured when results are closed)", n(&edges, "table"), n(&edges, "graph")),
     );
 
     // Grip below the editor surface; the pane grows along
-    let griff = h.eval(
+    let grip = h.eval(
         r#"(() => {
         const r = document.getElementById('editor-resize').getBoundingClientRect();
         const a = document.getElementById('editor-area').getBoundingClientRect();
@@ -4371,25 +4371,25 @@ fn zoom_und_layout(h: &mut Harness) {
         const wrap = document.querySelector('#pane-query .editor-wrap');
         const h = e => e ? Math.round(e.getBoundingClientRect().height) : -1;
         const y = r.top + 2, ev = (t, el, cy) => el.dispatchEvent(new MouseEvent(t, {bubbles: true, cancelable: true, clientY: cy, clientX: 300}));
-        const vorher = {area: h(document.getElementById('editor-area')), wrap: h(wrap)};
-        const oben = Math.round(r.top) >= Math.round(a.bottom) - 2 && Math.abs(r.x - a.x) < 1.5 && Math.abs(r.width - a.width) < 1.5;
+        const prior = {area: h(document.getElementById('editor-area')), wrap: h(wrap)};
+        const above = Math.round(r.top) >= Math.round(a.bottom) - 2 && Math.abs(r.x - a.x) < 1.5 && Math.abs(r.width - a.width) < 1.5;
         ev('mousedown', document.getElementById('editor-resize'), y);
         ev('mousemove', window, y + 80);
         ev('mouseup', window, y + 80);
-        return { oben, before: vorher,
+        return { above, before: prior,
                  after: {area: h(document.getElementById('editor-area')), wrap: h(wrap), pane: h(pane)} };
       })()"#,
     );
     h.check(
-        flag(&griff, "oben"),
+        flag(&grip, "above"),
         "drag handle sits below the editor area and spans its width",
         "below + same x/width",
     );
     let (ba, bw) = (
-        n(&griff["before"], "area"),
-        n(&griff["before"], "wrap"),
+        n(&grip["before"], "area"),
+        n(&grip["before"], "wrap"),
     );
-    let (aa, aw) = (n(&griff["after"], "area"), n(&griff["after"], "wrap"));
+    let (aa, aw) = (n(&grip["after"], "area"), n(&grip["after"], "wrap"));
     h.check(
         aa > ba + 40.0 && aw > bw + 40.0,
         "the editor pane grows with the dragged height",
@@ -4398,12 +4398,12 @@ fn zoom_und_layout(h: &mut Harness) {
 }
 
 /// Clicks only if the element exists (for optional switches like the sidebar).
-fn klick_probe(h: &mut Harness, id: &str) -> bool {
-    let da = h.eval(&format!("(() => !!document.getElementById({id:?}))()"));
-    if da.as_bool() != Some(true) {
+fn click_probe(h: &mut Harness, id: &str) -> bool {
+    let exists = h.eval(&format!("(() => !!document.getElementById({id:?}))()"));
+    if exists.as_bool() != Some(true) {
         return false;
     }
-    klick(h, id)
+    click(h, id)
 }
 
 // ---------------------------------------------------------------- Overlays & Edit
@@ -4413,7 +4413,7 @@ fn klick_probe(h: &mut Harness, id: &str) -> bool {
 /// z-index 60 and thus lay below `.graph-area.graph-fullscreen` (200) as well as below the
 /// resize grips (65/66). This block checks both, in window and fullscreen mode.
 fn overlay_und_edit(h: &mut Harness) {
-    graph_in_den_vordergrund(h);
+    graph_to_foreground(h);
     // Open node menu via context menu and verify that it may protrude beyond the canvas
     let menu = h.eval(
         r#"(() => {
@@ -4449,32 +4449,32 @@ fn overlay_und_edit(h: &mut Harness) {
         const wrap = document.querySelector('.graph-canvas-wrap');
         if (!m || m.hidden || !wrap) return { open: false };
         const st = getComputedStyle(m);
-        const blockiert = [];
+        const blocked = [];
         for (let e = m.parentElement; e && e !== document.documentElement; e = e.parentElement) {
           const s = getComputedStyle(e);
           const cb = s.transform !== 'none' || s.filter !== 'none' || s.perspective !== 'none'
             || s.contain !== 'none' || s.backdropFilter !== 'none'
             || /transform|filter|perspective|contain/.test(s.willChange || '');
-          if (cb) blockiert.push(e.id || e.className || e.tagName);
+          if (cb) blocked.push(e.id || e.className || e.tagName);
         }
         const r = m.getBoundingClientRect();
         const w = wrap.getBoundingClientRect();
         return { open: true, fixed: st.position === 'fixed', offsetParent: m.offsetParent === null,
                  wrapClip: getComputedStyle(wrap).overflow !== 'visible',
-                 blockiert: blockiert.join(', '),
+                 blocked: blocked.join(', '),
                  ragtUeberCanvas: r.right > w.right + 1 || r.bottom > w.bottom + 1,
                  size: Math.round(r.width) + 'x' + Math.round(r.height) };
       })()"#,
     );
     h.check(
-        flag(&clip, "open") && flag(&clip, "fixed") && flag(&clip, "wrapClip") && s(&clip, "blockiert").is_empty(),
+        flag(&clip, "open") && flag(&clip, "fixed") && flag(&clip, "wrapClip") && s(&clip, "blocked").is_empty(),
         "node menu is not clipped by the wrapper (fixed, no containing block in between)",
         &format!(
             "fixed {}, offsetParent null {}, canvas clips {}, blockers [{}], currently protrudes beyond the canvas: {}",
             flag(&clip, "fixed"),
             flag(&clip, "offsetParent"),
             flag(&clip, "wrapClip"),
-            s(&clip, "blockiert"),
+            s(&clip, "blocked"),
             flag(&clip, "ragtUeberCanvas")
         ),
     );
@@ -4488,22 +4488,22 @@ fn overlay_und_edit(h: &mut Harness) {
       })()"#;
     let _ = h.eval(edit_js);
     h.frames(6);
-    let karte = wait_json(h, 8000, JS_EDIT_CARD, |v| flag(v, "open"));
+    let edit_card = wait_json(h, 8000, JS_EDIT_CARD, |v| flag(v, "open"));
     h.check(
-        flag(&karte, "open") && flag(&karte, "onTop") && n(&karte, "z") >= 250.0,
+        flag(&edit_card, "open") && flag(&edit_card, "onTop") && n(&edit_card, "z") >= 250.0,
         "edit card sits above toolbar and resize handles",
-        &format!("z {}, onTop {}", n(&karte, "z"), flag(&karte, "onTop")),
+        &format!("z {}, onTop {}", n(&edit_card, "z"), flag(&edit_card, "onTop")),
     );
     h.check(
-        flag(&karte, "compact") && flag(&karte, "fitsWindow"),
+        flag(&edit_card, "compact") && flag(&edit_card, "fitsWindow"),
         "edit card is compact and fits the window",
-        &format!("{}x{}, overflow {}", n(&karte, "w"), n(&karte, "h"), flag(&karte, "overflow")),
+        &format!("{}x{}, overflow {}", n(&edit_card, "w"), n(&edit_card, "h"), flag(&edit_card, "overflow")),
     );
-    let _ = klick(h, "edit-cancel-btn");
+    let _ = click(h, "edit-cancel-btn");
     h.frames(2);
 
     // Same in fullscreen: there the card lay under the canvas (z-index 200)
-    let _ = klick(h, "fs-toggle");
+    let _ = click(h, "fs-toggle");
     h.frames(3);
     let _ = h.eval(
         r#"(() => {
@@ -4524,9 +4524,9 @@ fn overlay_und_edit(h: &mut Harness) {
         "edit card is usable in fullscreen (was hidden behind the graph area)",
         &format!("fullscreen {}, z {}, onTop {}", flag(&fs, "fullscreen"), n(&fs, "z"), flag(&fs, "onTop")),
     );
-    let _ = klick(h, "edit-cancel-btn");
+    let _ = click(h, "edit-cancel-btn");
     h.frames(2);
-    let _ = klick(h, "fs-toggle");
+    let _ = click(h, "fs-toggle");
     h.frames(2);
 }
 

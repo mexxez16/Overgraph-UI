@@ -157,7 +157,7 @@ pub fn render_sidebar_dbs() {
                     let current = crate::ui::SESSION
                         .with(|sess| sess.borrow().active().map(|h| h.db_key.clone()))
                         .unwrap_or_default();
-                    let mut offen: Vec<String> = Vec::new();
+                    let mut open: Vec<String> = Vec::new();
                     if let Some(nodes) = j.get("nodes").and_then(|v| v.as_arr()) {
                         for n in nodes {
                             let key = n.get("key").and_then(|v| v.as_str()).unwrap_or("");
@@ -167,13 +167,13 @@ pub fn render_sidebar_dbs() {
                             let name = n.get("name").and_then(|v| v.as_str()).unwrap_or(key);
                             let is_group = n.get("kind").and_then(|v| v.as_str()) == Some("group");
                             // Close open groups that are no longer ancestors
-                            while let Some(top) = offen.last() {
+                            while let Some(top) = open.last() {
                                 let prefix = format!("{top}/");
                                 if key.starts_with(&prefix) {
                                     break;
                                 }
                                 html.push_str("</div></details>");
-                                offen.pop();
+                                open.pop();
                             }
                             if is_group {
                                 let dbs = match n.get("databases") {
@@ -185,7 +185,7 @@ pub fn render_sidebar_dbs() {
                                     esc(key),
                                     esc(name)
                                 ));
-                                offen.push(key.to_string());
+                                open.push(key.to_string());
                                 continue;
                             }
                             let active = key == current;
@@ -202,7 +202,7 @@ pub fn render_sidebar_dbs() {
                             ));
                         }
                     }
-                    while offen.pop().is_some() {
+                    while open.pop().is_some() {
                         html.push_str("</div></details>");
                     }
                     if html.is_empty() {

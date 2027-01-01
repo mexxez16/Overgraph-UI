@@ -1,5 +1,5 @@
 # Overgraph UI
-RUST WASM // Knowledge Graph UI // v0.0.2
+RUST WASM // Knowledge Graph UI // v0.0.3
                              
 ![Overgraph UI — Title image](Images/Overgraph%20UI%20Title%20Image%201.webp)
 

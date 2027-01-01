@@ -22,7 +22,7 @@ fn icon_label(key: &str) -> &'static str {
         "view" => "View",
         "show" => "Show",
         "chain" => "Chain",
-        "analyse" => "Analysis (Toolbar)",
+        "flask" => "Analysis (Toolbar)",
         "edit" => "Edit",
         "fullscreen" => "Fullscreen",
         _ => "Icon",

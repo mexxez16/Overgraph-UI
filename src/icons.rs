@@ -19,7 +19,7 @@ pub struct Glyph {
 }
 
 /// All glyphs. Keys match appearance::ICON_KEYS; "analysis" is the sidebar chart,
-/// "analyse" the toolbar flask.
+/// "flask" the toolbar microscope.
 pub const GLYPHS: &[Glyph] = &[
     Glyph { key: "query", body: "<circle cx='10' cy='10' r='6'/><path d='M14.5 14.5 L20 20'/>" },
     Glyph { key: "schema", body: "<rect x='4' y='4' width='16' height='16' rx='2'/><path d='M4 12 H20 M12 4 V20'/>" },
@@ -36,7 +36,7 @@ pub const GLYPHS: &[Glyph] = &[
     Glyph { key: "view", body: "<path d='M2 12 C6 5 18 5 22 12 C18 19 6 19 2 12 Z'/><circle cx='12' cy='12' r='3'/>" },
     Glyph { key: "show", body: "<path d='M4 6 H20 M4 12 H20 M4 18 H20'/>" },
     Glyph { key: "chain", body: "<rect x='2.5' y='9' width='10' height='6' rx='3'/><rect x='11.5' y='9' width='10' height='6' rx='3'/>" },
-    Glyph { key: "analyse", body: "<path d='M10 3 H14 M11 3 V9 L6 20 H18 L13 9 V3'/><path d='M8.5 15 H15.5'/>" },
+    Glyph { key: "flask", body: "<path d='M10 3 H14 M11 3 V9 L6 20 H18 L13 9 V3'/><path d='M8.5 15 H15.5'/>" },
     Glyph { key: "edit", body: "<path d='M4 20 L5.5 14.5 L16 4 L20 8 L9.5 18.5 Z'/><path d='M14 6 L18 10'/>" },
     Glyph { key: "fullscreen", body: "<path d='M4 9 V4 H9 M15 4 H20 V9 M20 15 V20 H15 M9 20 H4 V15'/>" },
 ];
@@ -47,7 +47,7 @@ pub const GLYPHS: &[Glyph] = &[
 pub const TARGETS: &[(&str, &[&str])] = &[
     ("query", &[".sidebar-item[data-page=\"query\"]"]),
     ("schema", &[".sidebar-item[data-page=\"schema\"]"]),
-    ("analysis", &[".sidebar-item[data-page=\"analyse\"]"]),
+    ("analysis", &[".sidebar-item[data-page=\"analysis\"]"]),
     ("io", &[".sidebar-item[data-page=\"io\"]"]),
     ("library", &[".sidebar-item[data-page=\"library\"]"]),
     ("dbs", &[".sidebar-item[data-page=\"dbs\"]"]),
@@ -57,11 +57,11 @@ pub const TARGETS: &[(&str, &[&str])] = &[
     ("assistant", &["#assistant-toggle", "#sidebar-assistant"]),
     ("connect", &["#db-connect.btn-connect"]),
     ("disconnect", &["#db-connect.btn-disconnect"]),
-    ("view", &[".tb-group-chip[data-tb-group=\"ansicht\"]"]),
-    ("show", &[".tb-group-chip[data-tb-group=\"zeigen\"]"]),
-    ("chain", &[".tb-group-chip[data-tb-group=\"kette\"]"]),
-    ("analyse", &[".tb-group-chip[data-tb-group=\"analyse\"]"]),
-    ("edit", &[".tb-group-chip[data-tb-group=\"bearbeiten\"]"]),
+    ("view", &[".tb-group-chip[data-tb-group=\"view\"]"]),
+    ("show", &[".tb-group-chip[data-tb-group=\"show\"]"]),
+    ("chain", &[".tb-group-chip[data-tb-group=\"chain\"]"]),
+    ("flask", &[".tb-group-chip[data-tb-group=\"analysis\"]"]),
+    ("edit", &[".tb-group-chip[data-tb-group=\"edit\"]"]),
     ("fullscreen", &["#fs-toggle"]),
 ];
 

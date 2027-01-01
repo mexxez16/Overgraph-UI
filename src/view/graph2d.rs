@@ -626,10 +626,10 @@ pub fn match_chains(g: &Graph, types: &[String], limit: usize, direction: &str) 
         };
         let nodes = vec![n0, n1];
         let edges = vec![start];
-        let mut kandidaten = vec![(nodes, edges)];
+        let mut candidates = vec![(nodes, edges)];
         for label_idx in by_label.iter().skip(1) {
             let mut next: Vec<(Vec<u64>, Vec<usize>)> = Vec::new();
-            for (ns, es) in kandidaten {
+            for (ns, es) in candidates {
                 let Some(&last) = ns.last() else { continue };
                 for &ei in label_idx {
                     let Some(e) = g.edges.get(ei) else { continue };
@@ -676,12 +676,12 @@ pub fn match_chains(g: &Graph, types: &[String], limit: usize, direction: &str) 
                     break;
                 }
             }
-            kandidaten = next;
-            if kandidaten.is_empty() {
+            candidates = next;
+            if candidates.is_empty() {
                 break;
             }
         }
-        out.extend(kandidaten);
+        out.extend(candidates);
         if out.len() >= limit {
             out.truncate(limit);
             break;
@@ -1519,10 +1519,10 @@ mod tests {
         g.edges.push(e(100, 1, 2, "X"));
         g.edges.push(e(101, 2, 3, "Y"));
         g.edges.push(e(102, 1, 4, "X"));
-        let treffer = match_chains(&g, &["x".to_string(), "y".to_string()], 10, "out");
-        assert_eq!(treffer.len(), 1);
-        assert_eq!(treffer[0].0, vec![1, 2, 3]);
-        assert_eq!(treffer[0].1, vec![0, 1]);
+        let hits = match_chains(&g, &["x".to_string(), "y".to_string()], 10, "out");
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].0, vec![1, 2, 3]);
+        assert_eq!(hits[0].1, vec![0, 1]);
         // limit applies
         assert_eq!(match_chains(&g, &["X".into()], 1, "out").len(), 1);
         // empty sequence yields nothing

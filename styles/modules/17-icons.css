@@ -142,7 +142,7 @@
    the pseudo box completely — in both modes (mask like emoji). */
 html.icon-off-query .sidebar-item[data-page="query"]::before       { content: none; }
 html.icon-off-schema .sidebar-item[data-page="schema"]::before     { content: none; }
-html.icon-off-analysis .sidebar-item[data-page="analyse"]::before  { content: none; }
+html.icon-off-analysis .sidebar-item[data-page="analysis"]::before  { content: none; }
 html.icon-off-io .sidebar-item[data-page="io"]::before             { content: none; }
 html.icon-off-library .sidebar-item[data-page="library"]::before   { content: none; }
 html.icon-off-dbs .sidebar-item[data-page="dbs"]::before           { content: none; }
@@ -152,9 +152,9 @@ html.icon-off-theme #theme-toggle::before                          { content: no
 html.icon-off-assistant #assistant-toggle::before                  { content: none; }
 html.icon-off-connect #db-connect.btn-connect::before              { content: none; }
 html.icon-off-disconnect #db-connect.btn-disconnect::before        { content: none; }
-html.icon-off-view .tb-group-chip[data-tb-group="ansicht"]::before  { content: none; }
-html.icon-off-show .tb-group-chip[data-tb-group="zeigen"]::before   { content: none; }
-html.icon-off-chain .tb-group-chip[data-tb-group="kette"]::before   { content: none; }
-html.icon-off-analyse .tb-group-chip[data-tb-group="analyse"]::before { content: none; }
-html.icon-off-edit .tb-group-chip[data-tb-group="bearbeiten"]::before { content: none; }
+html.icon-off-view .tb-group-chip[data-tb-group="view"]::before  { content: none; }
+html.icon-off-show .tb-group-chip[data-tb-group="show"]::before   { content: none; }
+html.icon-off-chain .tb-group-chip[data-tb-group="chain"]::before   { content: none; }
+html.icon-off-flask .tb-group-chip[data-tb-group="analysis"]::before { content: none; }
+html.icon-off-edit .tb-group-chip[data-tb-group="edit"]::before { content: none; }
 html.icon-off-fullscreen #fs-toggle::before { content: none; }

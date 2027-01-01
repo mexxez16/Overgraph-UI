@@ -82,7 +82,7 @@ pub fn render_shell(root: &web_sys::Element) {
                  </main>
                </div>
                <div id="page-schema" class="page" hidden></div>
-               <div id="page-analyse" class="page" hidden></div>
+               <div id="page-analysis" class="page" hidden></div>
                <div id="page-io" class="page" hidden></div>
                <div id="page-library" class="page" hidden></div>
                <div id="page-dbs" class="page" hidden></div>

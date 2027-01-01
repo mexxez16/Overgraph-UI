@@ -46,7 +46,7 @@ fn esc(s: &str) -> String {
     crate::view::style::esc_html(s)
 }
 
-/// Render the whole page (UX round 2, item 9): fill #page-analyse + wire up controls.
+/// Render the whole page (UX round 2, item 9): fill #page-analysis + wire up controls.
 pub fn render_page() {
     wire();
 }
@@ -89,10 +89,10 @@ pub fn wire() {
 }
 
 fn render_panel() {
-    // UX round 2: Analysis is its own page (#page-analyse); Fallback to old pane #analysis-editor
+    // UX round 2: Analysis is its own page (#page-analysis); Fallback to old pane #analysis-editor
     let tr = |s: &str| crate::i18n::t(s);
     let root = document()
-        .get_element_by_id("page-analyse")
+        .get_element_by_id("page-analysis")
         .or_else(|| document().get_element_by_id("analysis-editor"));
     let Some(root) = root else { return };
     root.set_inner_html(&format!(
@@ -158,9 +158,9 @@ fn render_panel() {
         refresh_stats = tr("Refresh stats"),
     ));
     render_explain();
-    // Deep links for demos/screenshots: ?tab=analyse&analyse=topk|components|ppr|vec|temp
+    // Deep links for demos/screenshots: ?tab=analysis&analysis=topk|components|ppr|vec|temp
     let qstr = web_sys::window().unwrap().location().search().unwrap_or_default();
-    if let Some(a) = web_sys::UrlSearchParams::new_with_str(&qstr).ok().and_then(|p| p.get("analyse")) {
+    if let Some(a) = web_sys::UrlSearchParams::new_with_str(&qstr).ok().and_then(|p| p.get("analysis")) {
         match a.as_str() {
             "topk" => {
                 if let Some(e) = el("algo-kind") {
@@ -476,7 +476,7 @@ fn render_explain() {
 /// Toolbar quick-access (review, ANALYSIS group): switch to the Analysis page,
 /// preselect the algorithm and run it — reuses the page's own wiring (run_algo).
 pub fn run_quick(kind: &str) {
-    crate::ui::pages::show_page("analyse");
+    crate::ui::pages::show_page("analysis");
     if let Some(e) = el("algo-kind") {
         js_sys::Reflect::set(&e, &JsValue::from_str("value"), &JsValue::from_str(kind)).ok();
     }

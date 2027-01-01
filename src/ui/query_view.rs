@@ -32,11 +32,11 @@ pub fn render(panel: &web_sys::Element) {
                <div class="graph-toolbar" id="graph-toolbar">
                  <div class="tb-groups" id="tb-groups" title="{t_groups_title}">
                    <span class="tb-groups-label">{t_groups}</span>
-                   <button class="btn tb-group-chip active" data-tb-group="ansicht">{t_g_view}</button>
-                   <button class="btn tb-group-chip active" data-tb-group="zeigen">{t_g_show}</button>
-                   <button class="btn tb-group-chip active" data-tb-group="kette">{t_g_chain}</button>
-                   <button class="btn tb-group-chip active" data-tb-group="analyse">{t_g_analysis}</button>
-                   <button class="btn tb-group-chip active" data-tb-group="bearbeiten">{t_g_edit}</button>
+                   <button class="btn tb-group-chip active" data-tb-group="view">{t_g_view}</button>
+                   <button class="btn tb-group-chip active" data-tb-group="show">{t_g_show}</button>
+                   <button class="btn tb-group-chip active" data-tb-group="chain">{t_g_chain}</button>
+                   <button class="btn tb-group-chip active" data-tb-group="analysis">{t_g_analysis}</button>
+                   <button class="btn tb-group-chip active" data-tb-group="edit">{t_g_edit}</button>
                    <!-- Increment 2.5: second toolbar switch in the groups row (more discoverable);
                         stays in sync with the VIEW row switch (set_toolbar_hidden). -->
                    <button id="toolbar-toggle-groups" class="btn tb-all" title="{t_tb_toggle_title}">{t_tb_off}</button>
@@ -46,79 +46,79 @@ pub fn render(panel: &web_sys::Element) {
                      <button id="fs-toggle" class="btn btn-fs" title="{t_fs_title}">{t_fs}</button>
                    </div>
                  </div>
-                 <div class="tb-group" data-group="ansicht" data-label="{t_g_view}" title="{t_g_view}">
-                   <button id="zoom-out-btn" data-tb="ansicht" class="btn tb-all" title="Zoom out">−</button>
-                   <span id="zoom-label" data-tb="ansicht" class="conn-status tb-all">100%</span>
-                   <button id="zoom-in-btn" data-tb="ansicht" class="btn tb-all" title="Zoom in">+</button>
-                   <button id="zoom-reset-btn" data-tb="ansicht" class="btn tb-all" title="{t_zoom_reset}">1:1</button>
-                   <button id="fit-btn" data-tb="ansicht" class="btn tb-all" title="{t_fit_title}">{t_fit}</button>
-                   <select id="layout-select" data-tb="ansicht" class="db-url tb-all" title="{t_layout_title}">
+                 <div class="tb-group" data-group="view" data-label="{t_g_view}" title="{t_g_view}">
+                   <button id="zoom-out-btn" data-tb="view" class="btn tb-all" title="Zoom out">−</button>
+                   <span id="zoom-label" data-tb="view" class="conn-status tb-all">100%</span>
+                   <button id="zoom-in-btn" data-tb="view" class="btn tb-all" title="Zoom in">+</button>
+                   <button id="zoom-reset-btn" data-tb="view" class="btn tb-all" title="{t_zoom_reset}">1:1</button>
+                   <button id="fit-btn" data-tb="view" class="btn tb-all" title="{t_fit_title}">{t_fit}</button>
+                   <select id="layout-select" data-tb="view" class="db-url tb-all" title="{t_layout_title}">
                      <option value="0">{t_lay_spiral}</option>
                      <option value="1">{t_lay_force}</option>
                      <option value="2">{t_lay_hier}</option>
                    </select>
-                   <button id="axes-toggle" data-tb="ansicht" class="btn tb-all" title="{t_axes_title}">{t_axes_off}</button>
-                   <button id="autorot-toggle" data-tb="ansicht" class="btn tb-3d-only" title="{t_autorot_title}">{t_autorot_off}</button>
-                   <button id="rot-reset" data-tb="ansicht" class="btn tb-3d-only" title="{t_rot_reset_title}">{t_rot_reset}</button>
-                   <button id="physics-toggle" data-tb="ansicht" class="btn tb-all">{t_physics_off}</button>
-                   <button id="edge-mode" data-tb="ansicht" class="btn tb-all" title="{t_edge_mode_title}">{t_edges_only}</button>
-                   <button id="toolbar-toggle" data-tb="ansicht" class="btn tb-all" title="{t_tb_toggle_title}">{t_tb_off}</button>
+                   <button id="axes-toggle" data-tb="view" class="btn tb-all" title="{t_axes_title}">{t_axes_off}</button>
+                   <button id="autorot-toggle" data-tb="view" class="btn tb-3d-only" title="{t_autorot_title}">{t_autorot_off}</button>
+                   <button id="rot-reset" data-tb="view" class="btn tb-3d-only" title="{t_rot_reset_title}">{t_rot_reset}</button>
+                   <button id="physics-toggle" data-tb="view" class="btn tb-all">{t_physics_off}</button>
+                   <button id="edge-mode" data-tb="view" class="btn tb-all" title="{t_edge_mode_title}">{t_edges_only}</button>
+                   <button id="toolbar-toggle" data-tb="view" class="btn tb-all" title="{t_tb_toggle_title}">{t_tb_off}</button>
                  </div>
-                 <div class="tb-group" data-group="zeigen" data-label="{t_g_show}" title="{t_g_show}">
-                   <input id="graph-search" data-tb="zeigen" class="db-url tb-all" placeholder="{t_search_ph}" title="{t_search_title}" />
-                   <button id="legend-toggle" data-tb="zeigen" class="btn tb-all" title="{t_legend_title}">{t_legend}</button>
-                   <button id="edges-toggle" data-tb="zeigen" class="btn tb-all" title="{t_edges_title}">{t_edges_on}</button>
-                   <button id="node-labels-toggle" data-tb="zeigen" class="btn tb-all" title="{t_node_labels_title}">{t_labels_on}</button>
-                   <button id="edge-labels-toggle" data-tb="zeigen" class="btn tb-all" title="{t_edge_labels_title}">{t_edge_labels_on}</button>
-                   <button id="nodes-toggle" data-tb="zeigen" class="btn tb-all" title="{t_nodes_title}">{t_nodes_on}</button>
-                   <input id="max-nodes" data-tb="zeigen" class="db-url tb-all" type="number" min="0" step="50" placeholder="{t_max_nodes_ph}" title="{t_max_nodes_title}" />
-                   <select id="label-filter" data-tb="zeigen" class="db-url tb-all" title="{t_label_filter_title}"></select>
-                   <button id="label-filter-toggle" data-tb="zeigen" class="btn tb-all" title="{t_label_filter_toggle_title}">{t_label_hide}</button>
-                   <input id="edge-search" data-tb="zeigen" class="db-url tb-all" placeholder="{t_edge_search_ph}" title="{t_edge_search_title}" />
+                 <div class="tb-group" data-group="show" data-label="{t_g_show}" title="{t_g_show}">
+                   <input id="graph-search" data-tb="show" class="db-url tb-all" placeholder="{t_search_ph}" title="{t_search_title}" />
+                   <button id="legend-toggle" data-tb="show" class="btn tb-all" title="{t_legend_title}">{t_legend}</button>
+                   <button id="edges-toggle" data-tb="show" class="btn tb-all" title="{t_edges_title}">{t_edges_on}</button>
+                   <button id="node-labels-toggle" data-tb="show" class="btn tb-all" title="{t_node_labels_title}">{t_labels_on}</button>
+                   <button id="edge-labels-toggle" data-tb="show" class="btn tb-all" title="{t_edge_labels_title}">{t_edge_labels_on}</button>
+                   <button id="nodes-toggle" data-tb="show" class="btn tb-all" title="{t_nodes_title}">{t_nodes_on}</button>
+                   <input id="max-nodes" data-tb="show" class="db-url tb-all" type="number" min="0" step="50" placeholder="{t_max_nodes_ph}" title="{t_max_nodes_title}" />
+                   <select id="label-filter" data-tb="show" class="db-url tb-all" title="{t_label_filter_title}"></select>
+                   <button id="label-filter-toggle" data-tb="show" class="btn tb-all" title="{t_label_filter_toggle_title}">{t_label_hide}</button>
+                   <input id="edge-search" data-tb="show" class="db-url tb-all" placeholder="{t_edge_search_ph}" title="{t_edge_search_title}" />
                  </div>
-                 <div class="tb-group" data-group="kette" data-label="{t_g_chain}" title="{t_g_chain}">
-                   <select id="chain-dir" data-tb="kette" class="db-url tb-all" title="{t_chain_dir_title}">
+                 <div class="tb-group" data-group="chain" data-label="{t_g_chain}" title="{t_g_chain}">
+                   <select id="chain-dir" data-tb="chain" class="db-url tb-all" title="{t_chain_dir_title}">
                      <option value="out">{t_dir_out}</option>
                      <option value="in">{t_dir_in}</option>
                      <option value="both">{t_dir_both}</option>
                    </select>
-                   <input id="chain-pattern" data-tb="kette" class="db-url tb-all" placeholder="{t_chain_ph}" title="{t_chain_pat_title}" />
-                   <button id="chain-search" data-tb="kette" class="btn tb-all" title="{t_chain_search_title}">{t_chain_search}</button>
-                   <select id="chain-hits" data-tb="kette" class="db-url tb-all" title="{t_chain_hits_title}" hidden></select>
-                   <button id="chain-toggle" data-tb="kette" class="btn tb-all" title="{t_chain_mode_title}">{t_chain_off}</button>
+                   <input id="chain-pattern" data-tb="chain" class="db-url tb-all" placeholder="{t_chain_ph}" title="{t_chain_pat_title}" />
+                   <button id="chain-search" data-tb="chain" class="btn tb-all" title="{t_chain_search_title}">{t_chain_search}</button>
+                   <select id="chain-hits" data-tb="chain" class="db-url tb-all" title="{t_chain_hits_title}" hidden></select>
+                   <button id="chain-toggle" data-tb="chain" class="btn tb-all" title="{t_chain_mode_title}">{t_chain_off}</button>
                  </div>
-                 <div class="tb-group" data-group="analyse" data-label="{t_g_analysis}" title="{t_g_analysis}">
-                   <button id="isolate-toggle" data-tb="analyse" class="btn tb-all" title="{t_isolate_title}">{t_isolate_off}</button>
-                   <button id="agg-toggle" data-tb="analyse" class="btn tb-all" title="{t_agg_title}">{t_agg_off}</button>
-                   <button id="merge-toggle" data-tb="analyse" class="btn tb-all" title="{t_merge_title}">{t_merge_off}</button>
-                   <select id="expand-hops" data-tb="analyse" class="db-url tb-all" title="{t_expand_title}">
+                 <div class="tb-group" data-group="analysis" data-label="{t_g_analysis}" title="{t_g_analysis}">
+                   <button id="isolate-toggle" data-tb="analysis" class="btn tb-all" title="{t_isolate_title}">{t_isolate_off}</button>
+                   <button id="agg-toggle" data-tb="analysis" class="btn tb-all" title="{t_agg_title}">{t_agg_off}</button>
+                   <button id="merge-toggle" data-tb="analysis" class="btn tb-all" title="{t_merge_title}">{t_merge_off}</button>
+                   <select id="expand-hops" data-tb="analysis" class="db-url tb-all" title="{t_expand_title}">
                      <option value="1">{t_expand_1}</option>
                      <option value="2">{t_expand_2}</option>
                      <option value="3">{t_expand_3}</option>
                    </select>
-                   <button id="expand-btn" data-tb="analyse" class="btn tb-all" title="{t_expand_btn_title}">{t_expand_btn}</button>
-                   <select id="algo-quick" data-tb="analyse" class="db-url tb-all" title="{t_algo_quick_title}">
+                   <button id="expand-btn" data-tb="analysis" class="btn tb-all" title="{t_expand_btn_title}">{t_expand_btn}</button>
+                   <select id="algo-quick" data-tb="analysis" class="db-url tb-all" title="{t_algo_quick_title}">
                      <option value="ppr">PPR</option>
                      <option value="components">Components</option>
                      <option value="shortest">Shortest</option>
                      <option value="topk">Top-K</option>
                    </select>
-                   <button id="algo-quick-run" data-tb="analyse" class="btn tb-all" title="{t_algo_quick_run_title}">{t_algo_quick_run}</button>
+                   <button id="algo-quick-run" data-tb="analysis" class="btn tb-all" title="{t_algo_quick_run_title}">{t_algo_quick_run}</button>
                  </div>
-                 <div class="tb-group" data-group="bearbeiten" data-label="{t_g_edit}" title="{t_g_edit}">
-                   <button id="edit-mode-btn" data-tb="bearbeiten" class="btn tb-all">{t_edit_mode}</button>
-                   <input id="edit-node-label" data-tb="bearbeiten" class="db-url tb-all" placeholder="{t_node_label_ph}" />
-                   <input id="edit-node-key" data-tb="bearbeiten" class="db-url tb-all" placeholder="{t_node_key_ph}" />
-                   <button id="add-node-btn" data-tb="bearbeiten" class="btn tb-all">{t_add_node}</button>
-                   <input id="edit-edge-label" data-tb="bearbeiten" class="db-url tb-all" placeholder="{t_edge_type_ph}" />
-                   <button id="add-edge-btn" data-tb="bearbeiten" class="btn tb-all">{t_add_edge}</button>
-                   <button id="edge-src-btn" data-tb="bearbeiten" class="btn tb-2d-only" hidden>{t_pick_src}</button>
-                   <button id="edge-dst-btn" data-tb="bearbeiten" class="btn tb-2d-only" hidden>{t_pick_dst}</button>
-                   <button id="undo-btn" data-tb="bearbeiten" class="btn tb-all">{t_undo}</button>
-                   <button id="redo-btn" data-tb="bearbeiten" class="btn tb-all" title="{t_redo_title}">{t_redo}</button>
-                   <button id="del-btn" data-tb="bearbeiten" class="btn tb-all" title="{t_del_title}">{t_del}</button>
-                   <span id="edit-status" data-tb="bearbeiten" class="conn-status tb-all"></span>
-                   <button id="gate-toggle" data-tb="bearbeiten" class="btn tb-all" title="{t_gate_title}">{t_gate_ro}</button>
+                 <div class="tb-group" data-group="edit" data-label="{t_g_edit}" title="{t_g_edit}">
+                   <button id="edit-mode-btn" data-tb="edit" class="btn tb-all">{t_edit_mode}</button>
+                   <input id="edit-node-label" data-tb="edit" class="db-url tb-all" placeholder="{t_node_label_ph}" />
+                   <input id="edit-node-key" data-tb="edit" class="db-url tb-all" placeholder="{t_node_key_ph}" />
+                   <button id="add-node-btn" data-tb="edit" class="btn tb-all">{t_add_node}</button>
+                   <input id="edit-edge-label" data-tb="edit" class="db-url tb-all" placeholder="{t_edge_type_ph}" />
+                   <button id="add-edge-btn" data-tb="edit" class="btn tb-all">{t_add_edge}</button>
+                   <button id="edge-src-btn" data-tb="edit" class="btn tb-2d-only" hidden>{t_pick_src}</button>
+                   <button id="edge-dst-btn" data-tb="edit" class="btn tb-2d-only" hidden>{t_pick_dst}</button>
+                   <button id="undo-btn" data-tb="edit" class="btn tb-all">{t_undo}</button>
+                   <button id="redo-btn" data-tb="edit" class="btn tb-all" title="{t_redo_title}">{t_redo}</button>
+                   <button id="del-btn" data-tb="edit" class="btn tb-all" title="{t_del_title}">{t_del}</button>
+                   <span id="edit-status" data-tb="edit" class="conn-status tb-all"></span>
+                   <button id="gate-toggle" data-tb="edit" class="btn tb-all" title="{t_gate_title}">{t_gate_ro}</button>
                  </div>
                  <div class="tb-status">
                    <span id="graph-hint" class="conn-status tb-all">{t_hint}</span>
@@ -183,7 +183,7 @@ pub fn render(panel: &web_sys::Element) {
                  <button class="tab active" data-rtab="data">Standard</button>
                  <button class="tab" data-rtab="auswahl">{t_sel_tab}</button>
                  <button class="tab" data-rtab="summary">Summary</button>
-                 <button class="tab" data-rtab="analyse" title="{t_analyse_title}">{t_g_analysis}</button>
+                 <button class="tab" data-rtab="analysis" title="{t_analysis_title}">{t_g_analysis}</button>
                </div>
                <button id="results-toggle" class="btn" title="{t_results_toggle}">Results ▸</button>
              </div>
@@ -191,7 +191,7 @@ pub fn render(panel: &web_sys::Element) {
              <div id="results" class="results"></div>
              <div id="results-auswahl" class="results" hidden></div>
              <div id="summary" class="results" hidden></div>
-             <div id="results-analyse" class="results" hidden></div>
+             <div id="results-analysis" class="results" hidden></div>
              <div class="editor-actions">
                <button id="copy-btn" class="btn">Copy all</button>
                <button id="download-btn" class="btn">Download CSV</button>
@@ -339,7 +339,7 @@ pub fn render(panel: &web_sys::Element) {
         t_col_ph = tr("Collection name"),
         t_split = tr("Drag to split"),
         t_sel_tab = tr("Selection"),
-        t_analyse_title = tr("Query metrics and graph statistics"),
+        t_analysis_title = tr("Query metrics and graph statistics"),
         t_results_toggle = tr("Show/hide results"),
         t_builder = tr("Visual query builder"),
         t_b_label = tr("Label, e.g. Person"),
@@ -610,9 +610,9 @@ fn show_rtab(name: &str) {
     if let Some(e) = el("results") { e.set_hidden(name != "data"); }
     if let Some(e) = el("results-auswahl") { e.set_hidden(name != "auswahl"); }
     if let Some(e) = el("summary") { e.set_hidden(name != "summary"); }
-    if let Some(e) = el("results-analyse") { e.set_hidden(name != "analyse"); }
-    if name == "analyse" {
-        render_analyse();
+    if let Some(e) = el("results-analysis") { e.set_hidden(name != "analysis"); }
+    if name == "analysis" {
+        render_analysis();
     }
     // Round 31 (A18): re-render when opening the selection tab — the multi-selection may
     // have changed while the tab was hidden (then it was not rendered).
@@ -624,9 +624,9 @@ fn show_rtab(name: &str) {
 /// Analyse tab (Round 15): metrics of the last run + graph statistics.
 /// The full algorithms (PageRank, communities, vector search …) live on their own
 /// "Analyse" page in the sidebar — here only what the query delivered is shown.
-fn render_analyse() {
+fn render_analysis() {
     let tr = |s: &str| crate::i18n::t(s);
-    let Some(box_el) = el("results-analyse") else { return };
+    let Some(box_el) = el("results-analysis") else { return };
     let (nodes, edges) = crate::view::canvas::graph_counts();
     let mut html = String::new();
     match last_run() {
@@ -669,11 +669,11 @@ fn render_analyse() {
         n_label = tr("Nodes"),
         e_label = tr("Edges"),
     ));
-    html.push_str(&format!("<div class=\"editor-actions\"><button id=\"analyse-goto\" class=\"btn\">{}</button></div>", tr("Open algorithms")));
+    html.push_str(&format!("<div class=\"editor-actions\"><button id=\"analysis-goto\" class=\"btn\">{}</button></div>", tr("Open algorithms")));
     box_el.set_inner_html(&html);
-    if let Some(b) = el("analyse-goto") {
+    if let Some(b) = el("analysis-goto") {
         let cb = Closure::wrap(Box::new(move |_: web_sys::MouseEvent| {
-            crate::ui::pages::show_page("analyse");
+            crate::ui::pages::show_page("analysis");
         }) as Box<dyn FnMut(_)>);
         b.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
         cb.forget();
@@ -1338,11 +1338,11 @@ fn search_chains() {
     }
     // Toolbar review: direction filter for the pattern search (out/in/both).
     let direction = doc_select_value("chain-dir");
-    let treffer = crate::view::canvas::search_chains(&types, 20, &direction);
-    let anzahl = treffer.len();
+    let chain_hits = crate::view::canvas::search_chains(&types, 20, &direction);
+    let count = chain_hits.len();
     if let Some(sel) = el("chain-hits").and_then(|e| e.dyn_into::<web_sys::HtmlSelectElement>().ok()) {
         let mut html = String::new();
-        for (i, (ns, _)) in treffer.iter().enumerate() {
+        for (i, (ns, _)) in chain_hits.iter().enumerate() {
             html.push_str(&format!(
                 "<option value=\"{i}\">{} {} · {} {} ({} Node {})</option>",
                 tr("Chain"),
@@ -1354,12 +1354,12 @@ fn search_chains() {
             ));
         }
         sel.set_inner_html(&html);
-        sel.unchecked_into::<web_sys::HtmlElement>().set_hidden(treffer.is_empty());
+        sel.unchecked_into::<web_sys::HtmlElement>().set_hidden(chain_hits.is_empty());
     }
-    if let Some((ns, es)) = treffer.first().cloned() {
+    if let Some((ns, es)) = chain_hits.first().cloned() {
         crate::view::canvas::set_chain_path(ns, es);
         set_status(&format!(
-            "{}: {anzahl} {} \"{}\" — {} 1 {}",
+            "{}: {count} {} \"{}\" — {} 1 {}",
             tr("Chains"),
             tr("hits for"),
             types.join(" > "),
@@ -1376,7 +1376,7 @@ fn search_chains() {
             tr("in the loaded graph")
         ));
     }
-    CHAIN_HITS.with(|c| *c.borrow_mut() = treffer);
+    CHAIN_HITS.with(|c| *c.borrow_mut() = chain_hits);
     sync_mode_toggles();
     render_chain_list();
     refresh_badges();
@@ -1395,9 +1395,9 @@ pub fn render_chain_list() {
     let rows = crate::view::canvas::chain_rows();
     let (n, e) = crate::view::canvas::chain_hops().unwrap_or((rows.len(), rows.len().saturating_sub(1)));
     let step = crate::view::canvas::chain_step();
-    let sichtbar = if step == 0 { n } else { step.min(n) };
+    let visible = if step == 0 { n } else { step.min(n) };
     let mut html = format!(
-        "<div class=\"chain-head\">{}: {n} {} · {e} {} · {} {sichtbar}/{n} \
+        "<div class=\"chain-head\">{}: {n} {} · {e} {} · {} {visible}/{n} \
          <button class=\"btn chain-step\" data-chain-step=\"prev\" title=\"{t_back}\">◀</button>\
          <button class=\"btn chain-step\" data-chain-step=\"next\" title=\"{t_fwd}\">▶</button>\
          <button class=\"btn chain-step\" data-chain-step=\"all\" title=\"{t_all_t}\">{t_all}</button>\
@@ -1412,13 +1412,13 @@ pub fn render_chain_list() {
         t_all = tr("all"),
         t_focus_hint = tr("(click a hop to focus it)")
     );
-    for (hop, id, name, kante) in rows {
+    for (hop, id, name, edge_label) in rows {
         html.push_str(&format!(
             "<li><button class=\"btn chain-hop\" data-chain-id=\"{id}\">{hop}. {}</button>",
             crate::view::style::esc_html(&name)
         ));
-        if !kante.is_empty() {
-            html.push_str(&format!("<span class=\"chain-edge\">—[{}]→</span>", crate::view::style::esc_html(&kante)));
+        if !edge_label.is_empty() {
+            html.push_str(&format!("<span class=\"chain-edge\">—[{}]→</span>", crate::view::style::esc_html(&edge_label)));
         }
         html.push_str("</li>");
     }
@@ -1437,10 +1437,10 @@ fn wire_chain_list(doc: &web_sys::Document) {
         if let Some(was) = t.get_attribute("data-chain-step") {
             let n = crate::view::canvas::chain_len();
             let now = crate::view::canvas::chain_step();
-            let sichtbar = if now == 0 { n } else { now.min(n) };
+            let visible = if now == 0 { n } else { now.min(n) };
             let neu = match was.as_str() {
-                "prev" => sichtbar.saturating_sub(1).max(1),
-                "next" => (sichtbar + 1).min(n.max(1)),
+                "prev" => visible.saturating_sub(1).max(1),
+                "next" => (visible + 1).min(n.max(1)),
                 _ => 0,
             };
             crate::view::canvas::set_chain_step(neu);
@@ -1477,9 +1477,9 @@ thread_local! {
     static TB_WIRED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-fn tb_set_off(gruppe: &str, off: bool) {
+fn tb_set_off(group: &str, off: bool) {
     let Some(tb) = document().get_element_by_id("graph-toolbar") else { return };
-    let cls = format!("tb-off-{gruppe}");
+    let cls = format!("tb-off-{group}");
     if off {
         tb.class_list().add_1(&cls).ok();
     } else {
@@ -1512,11 +1512,11 @@ fn wire_toolbar_groups() {
     }
     let doc = document();
     // Initial state from storage (missing entry = all groups visible)
-    let gespeichert = web_sys::window()
+    let stored = web_sys::window()
         .and_then(|w| w.local_storage().ok().flatten())
         .and_then(|st| st.get_item(TB_OFF_KEY).ok().flatten())
         .unwrap_or_default();
-    let off: Vec<String> = gespeichert
+    let off: Vec<String> = stored
         .split(',')
         .filter(|x| !x.is_empty())
         .map(|x| x.to_string())
@@ -1525,18 +1525,18 @@ fn wire_toolbar_groups() {
         for i in 0..chips.length() {
             let Some(c) = chips.item(i).and_then(|n| n.dyn_into::<web_sys::Element>().ok()) else { continue };
             let g = c.get_attribute("data-tb-group").unwrap_or_default();
-            let ist_off = off.contains(&g);
-            c.class_list().toggle_with_force("active", !ist_off).ok();
-            tb_set_off(&g, ist_off);
+            let is_off = off.contains(&g);
+            c.class_list().toggle_with_force("active", !is_off).ok();
+            tb_set_off(&g, is_off);
         }
     }
     let Some(box_el) = doc.get_element_by_id("tb-groups") else { return };
     let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
         let Some(t) = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) else { return };
         let Some(g) = t.get_attribute("data-tb-group") else { return };
-        let jetzt_an = !t.class_list().contains("active");
-        t.class_list().toggle_with_force("active", jetzt_an).ok();
-        tb_set_off(&g, !jetzt_an);
+        let now_on = !t.class_list().contains("active");
+        t.class_list().toggle_with_force("active", now_on).ok();
+        tb_set_off(&g, !now_on);
         tb_save_off();
     }) as Box<dyn FnMut(_)>);
     box_el.add_event_listener_with_callback("click", cb.as_ref().unchecked_ref()).ok();
@@ -1901,7 +1901,7 @@ fn render_results(r: &runner::RunResult) {
         r.rows_returned,
         r.columns.len()
     ));
-    render_analyse();
+    render_analysis();
 }
 
 /// Build the buttons for contained Nodes/Edges per result row (Round 14).
@@ -2623,7 +2623,7 @@ pub fn wire() {
                 let row = d.create_element("div").unwrap();
                 row.set_class_name("param-row");
                 row.set_inner_html(
-                    "<input class=\"db-url\" placeholder=\"name\"><input class=\"db-url\" placeholder=\"wert\">",
+                    "<input class=\"db-url\" placeholder=\"name\"><input class=\"db-url\" placeholder=\"value\">",
                 );
                 rows.append_child(&row).ok();
             }
@@ -3283,8 +3283,8 @@ pub fn wire() {
         let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
             let Some(t) = e.target().and_then(|t| t.dyn_into::<web_sys::HtmlSelectElement>().ok()) else { return };
             let Ok(idx) = t.value().parse::<usize>() else { return };
-            let kette = CHAIN_HITS.with(|c| c.borrow().get(idx).cloned());
-            if let Some((ns, es)) = kette {
+            let chain = CHAIN_HITS.with(|c| c.borrow().get(idx).cloned());
+            if let Some((ns, es)) = chain {
                 crate::view::canvas::set_chain_path(ns, es);
                 set_status(&format!("{}: {} {} {}", tr("Chains"), tr("Chain"), idx + 1, tr("highlighted")));
                 sync_mode_toggles();
@@ -3510,7 +3510,7 @@ pub fn wire() {
     // ?tab=<name> — initial active editor tab (screenshots/tests/deep links)
     let qstr = web_sys::window().unwrap().location().search().unwrap_or_default();
     if let Some(tab_param) = web_sys::UrlSearchParams::new_with_str(&qstr).ok().and_then(|p| p.get("tab")) {
-        // F7: apply only known editor tabs; analyse/schema are separate pages (?page=)
+        // F7: apply only known editor tabs; analysis/schema are separate pages (?page=)
         if ["query", "params", "style"].contains(&tab_param.as_str()) {
             for pane in ["query", "params", "style"] {
                 if let Some(e) = el(&format!("pane-{pane}")) {

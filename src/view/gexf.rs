@@ -221,7 +221,7 @@ mod tests {
       <node id="2" label="a &amp; b"/>
     </nodes>
     <edges>
-      <edge id="7" source="0" target="1" label="kennt"/>
+      <edge id="7" source="0" target="1" label="knows"/>
       <edge id="8" source="1" target="2"/>
       <edge id="9" source="1" target="99"/>
     </edges>
@@ -246,7 +246,7 @@ mod tests {
         assert_eq!(g.nodes.iter().find(|n| n.id == 2).unwrap().label, "node");
         // entity resolved
         assert_eq!(g.nodes.iter().find(|n| n.id == 2).unwrap().key, "a & b");
-        assert_eq!(g.edges[0].label, "kennt");
+        assert_eq!(g.edges[0].label, "knows");
         assert_eq!(g.edges[1].label, "edge");
     }
 

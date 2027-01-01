@@ -222,7 +222,7 @@ pub const TOOLS: &[ToolSpec] = &[
     ToolSpec {
         name: "ui_page",
         desc: "Open a page of the application.",
-        params: &[p("page", Kind::Str, true, "query | schema | analyse | io | library | dbs | settings | appearance")],
+        params: &[p("page", Kind::Str, true, "query | schema | analysis | io | library | dbs | settings | appearance")],
         risk: Risk::UiMutation,
         surface: Surface::Ui,
     },

@@ -14,7 +14,7 @@ use std::time::Duration;
 
 /// The database the suite expects in the tree (import target, context-menu checks).
 pub const DB_KEY: &str = "default/ogui-smoke";
-/// Localhost origin for the F1 gate — same value `leerer_sidecar` probes with.
+/// Localhost origin for the F1 gate — same value `empty_sidecar` probes with.
 const ORIGIN: &str = "http://127.0.0.1:8090";
 
 pub struct Sidecar {
