@@ -1975,7 +1975,7 @@ mod imp {
         #[test]
         fn spaces_and_umlauts_in_names_remain_allowed() {
             assert!(sanitize_name("Test Group 1").is_ok());
-            assert!(sanitize_name("Übungen 2026").is_ok());
+            assert!(sanitize_name("Übungen 2026").is_ok()); // noqa:german -- umlaut name test data
             assert!(sanitize_name("a.b").is_ok());
             assert!(sanitize_name("  ").is_err());
             assert!(sanitize_name("..").is_err());
@@ -1986,7 +1986,7 @@ mod imp {
         #[test]
         fn header_key_is_percent_decoded() {
             assert_eq!(decode_key("Test%20Group%201/mydb"), "Test Group 1/mydb");
-            assert_eq!(decode_key("%C3%9Cbungen/db"), "Übungen/db");
+            assert_eq!(decode_key("%C3%9Cbungen/db"), "Übungen/db"); // noqa:german -- umlaut key test data
             assert_eq!(decode_key("plain/key"), "plain/key");
             // a single percent sign stays, instead of disappearing
             assert_eq!(decode_key("100%/db"), "100%/db");

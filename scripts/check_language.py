@@ -80,6 +80,23 @@ WORDS = [
     "klein", "neu", "gut", "schlecht", "richtig", "falsch", "klar", "fertig",
     "offen", "geschlossen", "aktiv", "inaktiv", "sichtbar", "unsichtbar",
     "verfügbar", "verwendet", "benutzt",
+    # modal forms / adverbs
+    "könnte", "könntest", "könnten", "würde", "würdest", "würden", "müsste",
+    "müsstest", "müssten", "dürfte", "dürftest", "wollte", "wolltest", "wollten",
+    "möchte", "möchtest", "möchten", "vielleicht", "eventuell", "wahrscheinlich",
+    "gern", "gerne", "bitte", "danke", "weiterhin", "zudem", "außerdem",
+    "inzwischen", "derzeit", "momentan", "zuletzt", "zuvor", "mittlerweile",
+    "tatsächlich", "eigentlich", "irgendwie", "irgendwo", "niemals", "niemand",
+    "manchmal", "oft",
+]
+
+# ALL-CAPS German tokens (matched case-sensitively in all-caps only, so spdx
+# expressions like "MIT OR Apache-2.0" never false-positive). Kept to
+# unambiguous words; common adjectives are deliberately left out.
+ALL_CAPS = [
+    "FEHLER", "ACHTUNG", "HINWEIS", "WARNUNG", "FEHLGESCHLAGEN", "FEHLT",
+    "GELÖSCHT", "GESPERRT", "DEAKTIVIERT", "STARTET", "STOPP", "LÄUFT",
+    "MÖGLICH", "UNMÖGLICH", "NOTWENDIG", "VERFÜGBAR", "UNSICHTBAR",
 ]
 
 # German verb/noun stems (matched as \bstem\w*, lowercase + Capitalized).
@@ -92,8 +109,10 @@ STEMS = [
     "verwend", "benutz", "funktionier", "funktion", "implementier",
 ]
 
-# Distinctly German typography (low quote, low single quote, sharp s).
-TYPOGRAPHY = ["„", "‚", "ß"]
+# Distinctly German typography and characters (low quote, low single quote,
+# sharp s, umlauts). Umlauts outside the i18n DE table are almost always German
+# prose; legitimate cases (e.g. umlaut test data) opt out via noqa:german.
+TYPOGRAPHY = ["„", "‚", "ß", "ä", "ö", "ü", "Ä", "Ö", "Ü"]
 
 
 def build_patterns():
@@ -109,6 +128,8 @@ def build_patterns():
         patterns.append((cap + "…", re.compile(r"\b" + re.escape(cap) + r"\w*")))
     for t in TYPOGRAPHY:
         patterns.append((repr(t), re.compile(re.escape(t))))
+    for w in ALL_CAPS:
+        patterns.append((w, re.compile(r"\b" + re.escape(w) + r"\b")))
     return patterns
 
 

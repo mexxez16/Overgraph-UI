@@ -392,7 +392,7 @@ mod tests {
         assert_eq!(gql_str("a'b\\c"), "'a\\'b\\\\c'");
         assert_eq!(sanitize_label("My Label!"), "My_Label_");
         assert_eq!(sanitize_label("9lives"), "_lives"); // engine: an ident must start with _/ASCII-alpha
-        assert_eq!(sanitize_label("Büro"), "B_ro");
+        assert_eq!(sanitize_label("Büro"), "B_ro"); // noqa:german -- umlaut sanitization test data
         assert!(is_valid_prop_key("name_2"));
         assert!(!is_valid_prop_key("my key"));
         assert!(!is_valid_prop_key("2x"));

@@ -73,8 +73,8 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Removed
 
-- All Mathua references from code, comments, test fixtures, library seeds,
-  `.gitignore` and documentation.
+- All references to the local-only test dataset removed from code, comments,
+  test fixtures, library seeds, `.gitignore` and documentation.
 
 ## [0.0.1] - 2026-12-21
 
