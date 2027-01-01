@@ -100,11 +100,11 @@ mod tests {
     #[test]
     fn same_address_does_not_open_a_second_tab() {
         let mut sm = SessionManager::new();
-        let (a, neu) = sm.open_or_activate(DbHandle::rw("db", "http://127.0.0.1:8091", "p/db1"));
-        assert_eq!((a, neu), (0, true));
+        let (a, created) = sm.open_or_activate(DbHandle::rw("db", "http://127.0.0.1:8091", "p/db1"));
+        assert_eq!((a, created), (0, true));
         // same address and same database, trailing slash and whitespace: activate the tab
-        let (b, neu) = sm.open_or_activate(DbHandle::rw("db", "  http://127.0.0.1:8091/ ", "p/db1"));
-        assert_eq!((b, neu), (0, false));
+        let (b, created) = sm.open_or_activate(DbHandle::rw("db", "  http://127.0.0.1:8091/ ", "p/db1"));
+        assert_eq!((b, created), (0, false));
         assert_eq!(sm.dbs.len(), 1);
         assert_eq!(sm.stats_cache.len(), 1);
         // different address: its own tab

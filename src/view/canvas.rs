@@ -1317,16 +1317,16 @@ fn install_node_menu_listeners() {
     let Some(menu) = doc.get_element_by_id("node-menu") else { return };
     let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
         let Some(t) = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) else { return };
-        let Some(was) = t.get_attribute("data-menu") else {
+        let Some(act) = t.get_attribute("data-menu") else {
             close_node_menu();
             return;
         };
         let id = t.get_attribute("data-id").and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
         close_node_menu();
         let tr = |s: &str| crate::i18n::t(s);
-        match was.as_str() {
+        match act.as_str() {
             "start" | "target" => {
-                let res = if was == "start" { set_path_start(Some(id)) } else { set_path_to(Some(id)) };
+                let res = if act == "start" { set_path_start(Some(id)) } else { set_path_to(Some(id)) };
                 let (a, b) = (path_from(), path_to());
                 let text = match (res, a, b) {
                     (Some((n, k)), _, _) => format!("{}: {n} {} · {k} {} (Node {} → {})", tr("Chain"), tr("nodes"), tr("edges"), a.unwrap_or(0), b.unwrap_or(0)),
@@ -1345,7 +1345,7 @@ fn install_node_menu_listeners() {
                 crate::ui::query_view::set_status_pub(&format!("{}: {}", tr("Chain"), if on { tr("highlighted") } else { tr("off") }));
             }
             "nb1" | "nb2" => {
-                let hops = if was == "nb1" { 1 } else { 2 };
+                let hops = if act == "nb1" { 1 } else { 2 };
                 let size = set_focus(id, hops);
                 crate::ui::query_view::set_status_pub(&format!("{}: {size} {} in {hops} Hop(s) {} Node {id}", tr("Focus"), tr("nodes"), tr("around")));
             }

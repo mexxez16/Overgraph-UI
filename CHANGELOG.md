@@ -8,9 +8,10 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Remaining German identifiers renamed to English: result-tab value `auswahl` → `selection`
-  (DOM id `results-auswahl` → `results-selection`, `data-rtab` value, smoke checks) and two
-  German test function names.
+- Remaining German identifiers renamed to English: result-tab value and DOM id now
+  `selection` / `results-selection` (`data-rtab` value, CSS selector, smoke checks);
+  further German variable names, JS result keys, assert messages and test strings
+  translated.
 - Hardcoded UI literals routed through `tr()` with German translations in `src/i18n.rs`
   (query view tabs/buttons/status line, schema table headers and index sections, settings
   labels, analysis options, stats bar, assistant/appearance headings, edit-view properties
@@ -20,14 +21,9 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- License files: dual MIT / Apache-2.0 for Overgraph UI (copyright Kenichi-Maximilian
-  Pestemer), with an explicit note that the OverGraph engine is a separate project
-  used as a Git dependency; License section in the README.
-- `CONTRIBUTING.md` (setup, build, test, pull-request rules) and `SECURITY.md`
-  (reporting, sidecar threat model).
-- Issue templates (bug report, feature request), pull-request template and
-  Dependabot for cargo and GitHub Actions.
-- Version display in the topbar (`v` + `CARGO_PKG_VERSION`).
+- Language linter `scripts/check_language.py`: fails on German words outside the
+  i18n DE translation table (lines with legitimate German test data can opt out via
+  a `noqa:german` marker); wired into `scripts/verify.sh` and GitHub Actions CI.
 
 ## [0.0.3] - 2027-01-01
 
@@ -102,3 +98,11 @@ Initial public version.
 - Verification: `scripts/verify.sh` (clippy wasm32/host, 175 unit tests,
   `trunk build --release`, 191 real-browser checks via `src/bin/ogsmoke`).
 - CI on GitHub Actions (clippy with warnings denied, tests, wasm check).
+- License files: dual MIT / Apache-2.0 for Overgraph UI (copyright Kenichi-Maximilian
+  Pestemer), with an explicit note that the OverGraph engine is a separate project
+  used as a Git dependency; License section in the README.
+- `CONTRIBUTING.md` (setup, build, test, pull-request rules) and `SECURITY.md`
+  (reporting, sidecar threat model).
+- Issue templates (bug report, feature request), pull-request template and
+  Dependabot for cargo and GitHub Actions.
+- Version display in the topbar (`v` + `CARGO_PKG_VERSION`).

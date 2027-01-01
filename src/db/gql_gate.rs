@@ -285,7 +285,7 @@ mod tests {
         assert!(!is_destructive_gql("MATCH (n:X) RETURN n"));
         // in strings and comments it does not count
         assert!(!is_destructive_gql("MATCH (n:X) WHERE n.key = 'DELETE' RETURN n"));
-        assert!(!is_destructive_gql("// DELETE alles\nMATCH (n) RETURN n"));
+        assert!(!is_destructive_gql("// DELETE all\nMATCH (n) RETURN n"));
         assert!(!is_destructive_gql("/* DROP */ MATCH (n) RETURN n"));
         // a mutation stays a mutation
         assert!(is_mutation_gql("MATCH (n:X) DELETE n"));

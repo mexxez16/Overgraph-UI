@@ -499,7 +499,7 @@ mod imp {
                 p.parent().map(|x| x.to_path_buf()).unwrap_or_else(|| PathBuf::from("./overgraph-data"))
             }
         };
-        std::fs::create_dir_all(&root).expect("root anlegen");
+        std::fs::create_dir_all(&root).expect("create root");
         let db_abs = std::fs::canonicalize(&db_path).unwrap_or_else(|_| PathBuf::from(&db_path));
         // No engine is opened at startup any more: the database comes with the request
         // (`X-OG-Db`). Opening `--db` here created an empty database as a side effect and

@@ -275,9 +275,9 @@ pub fn open_db_tab(base: &str, key: &str) {
     }
     let handle = DbHandle::rw(key.clone(), base, key.clone());
     // Round 32: the same database on the same address activates the existing tab.
-    let (idx, neu) = SESSION.with(|s| s.borrow_mut().open_or_activate(handle.clone()));
+    let (idx, created) = SESSION.with(|s| s.borrow_mut().open_or_activate(handle.clone()));
     if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
-        if neu {
+        if created {
             render_tab(&doc, idx, &handle);
         } else {
             mark_active_tab(&doc);

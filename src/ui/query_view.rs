@@ -1455,22 +1455,22 @@ fn wire_chain_list(doc: &web_sys::Document) {
     let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
         let Some(t) = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) else { return };
         // Step-Through: one hop back/forward or show the whole chain (Round 34)
-        if let Some(was) = t.get_attribute("data-chain-step") {
+        if let Some(step) = t.get_attribute("data-chain-step") {
             let n = crate::view::canvas::chain_len();
             let now = crate::view::canvas::chain_step();
             let visible = if now == 0 { n } else { now.min(n) };
-            let neu = match was.as_str() {
+            let new_step = match step.as_str() {
                 "prev" => visible.saturating_sub(1).max(1),
                 "next" => (visible + 1).min(n.max(1)),
                 _ => 0,
             };
-            crate::view::canvas::set_chain_step(neu);
+            crate::view::canvas::set_chain_step(new_step);
             render_chain_list();
             set_status(&format!(
                 "{}: {} {}/{}",
                 tr("Chain"),
                 tr("Step"),
-                if neu == 0 { n } else { neu },
+                if new_step == 0 { n } else { new_step },
                 n
             ));
             refresh_badges();

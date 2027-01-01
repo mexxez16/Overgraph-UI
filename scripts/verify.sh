@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full verification before every "done": compile gates + real browser check.
+# Full verification before every "done": language lint + compile gates + real browser check.
 #
 #   ./scripts/verify.sh            # everything
 #   ./scripts/verify.sh --fast     # compile gates only, no browser
@@ -15,6 +15,9 @@ FAST=0
 [[ "${1:-}" == "--fast" ]] && FAST=1
 
 step() { printf '\n=== %s ===\n' "$1"; }
+
+step "language check (English-only repo)"
+python3 scripts/check_language.py
 
 step "clippy wasm32"
 cargo clippy --target wasm32-unknown-unknown -- -D warnings

@@ -1457,7 +1457,7 @@ mod tests {
         // second result: known node 1 (with new key), new node 3, edge 1->3
         let add = Graph {
             nodes: vec![
-                GNode { id: 1, label: "A".into(), key: "neu".into(), props: Vec::new(), x: 0.0, y: 0.0, vx: 0.0, vy: 0.0, simulated: true },
+                GNode { id: 1, label: "A".into(), key: "new".into(), props: Vec::new(), x: 0.0, y: 0.0, vx: 0.0, vy: 0.0, simulated: true },
                 GNode { id: 3, label: "C".into(), key: "c".into(), props: Vec::new(), x: 0.0, y: 0.0, vx: 0.0, vy: 0.0, simulated: true },
             ],
             edges: vec![GEdge { id: 9, from: 1, to: 3, label: "E".into(), props: Vec::new() }],
@@ -1469,7 +1469,7 @@ mod tests {
         assert_eq!(base.nodes.len(), 3);
         // position of the known node stays, content is updated
         assert_eq!((base.nodes[0].x, base.nodes[0].y), (111.0, 222.0));
-        assert_eq!(base.nodes[0].key, "neu");
+        assert_eq!(base.nodes[0].key, "new");
         // new node sits near its neighbor and is simulated
         let fresh = base.nodes.iter().find(|n| n.id == 3).unwrap();
         assert!(fresh.simulated);

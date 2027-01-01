@@ -347,7 +347,7 @@ mod tests {
     #[test]
     fn prompt_is_english_and_structured() {
         let p = build(&ctx());
-        for bad in ["Du bist", "Verstoß", "Regeln:", "Antworte", "Datensätze", "Knoten"] {
+        for bad in ["Du bist", "Verstoß", "Regeln:", "Antworte", "Datensätze", "Knoten"] { // noqa:german -- denylist test data
             assert!(!p.contains(bad), "German remainder: {bad}");
         }
         for section in ["# Overgraph Assistant", "# Environment", "# Rules", "# Tools", "# Reference", "# Output"] {

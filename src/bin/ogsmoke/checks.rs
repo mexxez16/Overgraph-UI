@@ -1417,14 +1417,14 @@ fn empty_sidecar(h: &mut Harness, connect: &str) {
       const btn = document.getElementById('dbs-connect');
       if (btn) { btn.click(); }
       await wait(2500);
-      return { verbindung: document.getElementById('conn-status').textContent.trim() };
+      return { connection: document.getElementById('conn-status').textContent.trim() };
     })()"#
             .replace("__BASE__", connect),
     );
     h.check(
-        !s(&z, "verbindung").to_lowercase().contains("no database"),
+        !s(&z, "connection").to_lowercase().contains("no database"),
         "the suite ends on the original sidecar",
-        &s(&z, "verbindung"),
+        &s(&z, "connection"),
     );
 }
 
@@ -3669,7 +3669,7 @@ fn batch7(h: &mut Harness) {
         const input = document.getElementById('gexf-file');
         if (!input) return { ok: false, err: 'no #gexf-file' };
         const dt = new DataTransfer();
-        dt.items.add(new File([__TEXT__], 'smoke-beispiel.gexf', { type: 'application/xml' }));
+        dt.items.add(new File([__TEXT__], 'smoke-example.gexf', { type: 'application/xml' }));
         input.files = dt.files;
         input.dispatchEvent(new Event('change', { bubbles: true }));
         return { ok: true };
@@ -3854,9 +3854,9 @@ fn theme_toggle_cycle(h: &mut Harness) {
 }
 
 /// Increment 3.2: set contrast via the sidebar select (sb-contrast).
-fn set_contrast(h: &mut Harness, wert: &str) {
+fn set_contrast(h: &mut Harness, value: &str) {
     h.eval(&format!(
-        "(() => {{ const s = document.getElementById('sb-contrast'); if (!s) return false; s.value = {wert:?}; s.dispatchEvent(new Event('change', {{bubbles: true}})); return true; }})()"
+        "(() => {{ const s = document.getElementById('sb-contrast'); if (!s) return false; s.value = {value:?}; s.dispatchEvent(new Event('change', {{bubbles: true}})); return true; }})()"
     ));
     h.frames(2);
 }
@@ -3900,7 +3900,7 @@ fn toolbar_layout(h: &mut Harness) {
     let measurement = h.eval(r#"(() => {
       const groups = Array.from(document.querySelectorAll('#graph-toolbar .tb-group'));
       const visible = groups.filter(g => g.getClientRects().length);
-      if (visible.length < 2) return { ok: false, grund: 'too few visible groups: ' + visible.length };
+      if (visible.length < 2) return { ok: false, reason: 'too few visible groups: ' + visible.length };
       let stacked = true;
       for (let i = 1; i < visible.length; i++) {
         if (visible[i].getBoundingClientRect().top < visible[i-1].getBoundingClientRect().bottom - 1) stacked = false;
@@ -3933,7 +3933,7 @@ fn toolbar_groups_row(h: &mut Harness) {
     graph_to_foreground(h);
     let wide = h.eval(r#"(() => {
       const row = document.getElementById('tb-groups');
-      if (!row) return { ok: false, grund: 'tb-groups missing' };
+      if (!row) return { ok: false, reason: 'tb-groups missing' };
       const style = getComputedStyle(row);
       const rl = row.getBoundingClientRect();
       const label = row.querySelector('.tb-groups-label');
@@ -3965,7 +3965,7 @@ fn toolbar_groups_row(h: &mut Harness) {
     h.frames(3);
     let narrow = h.eval(r#"(() => {
       const row = document.getElementById('tb-groups');
-      if (!row) return { ok: false, grund: 'tb-groups missing' };
+      if (!row) return { ok: false, reason: 'tb-groups missing' };
       const label = row.querySelector('.tb-groups-label');
       const cs = getComputedStyle(label);
       const lr = label.getBoundingClientRect();

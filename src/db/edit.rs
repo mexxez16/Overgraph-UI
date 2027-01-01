@@ -456,12 +456,12 @@ mod tests {
         let r = exec(&engine, "MATCH (n:Person {elementKey:'ada'}) RETURN n.age AS a, n.city AS c, n.name AS nm");
         assert!(matches!(r.rows[0].values[0], overgraph::GqlValue::Int(37) | overgraph::GqlValue::UInt(37)), "age=37: {:?}", r.rows[0].values[0]);
         assert!(matches!(&r.rows[0].values[1], overgraph::GqlValue::String(v) if v == "Paris"));
-        assert!(matches!(r.rows[0].values[2], overgraph::GqlValue::Null), "name entfernt: {:?}", r.rows[0].values[2]);
+        assert!(matches!(r.rows[0].values[2], overgraph::GqlValue::Null), "name removed: {:?}", r.rows[0].values[2]);
         // Undo: name back, age=36, city removed
         for u in op.undo_statements() { exec(&engine, &u); }
         let r = exec(&engine, "MATCH (n:Person {elementKey:'ada'}) RETURN n.age AS a, n.city AS c, n.name AS nm");
         assert!(matches!(r.rows[0].values[0], overgraph::GqlValue::Int(36) | overgraph::GqlValue::UInt(36)));
-        assert!(matches!(r.rows[0].values[1], overgraph::GqlValue::Null), "city weg: {:?}", r.rows[0].values[1]);
+        assert!(matches!(r.rows[0].values[1], overgraph::GqlValue::Null), "city removed: {:?}", r.rows[0].values[1]);
         assert!(matches!(&r.rows[0].values[2], overgraph::GqlValue::String(v) if v == "Ada"));
         let _ = std::fs::remove_dir_all(&dir);
     }
