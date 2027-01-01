@@ -944,8 +944,9 @@ pub fn edge_info_table_for(
 /// Popup HTML from already built rows (borrow-free, Round 14).
 fn node_popup_html_rows(rows: &str, id: u64) -> String {
     let edit = crate::i18n::t("Edit");
+    let node = crate::i18n::t("Node");
     format!(
-        "<h4>Node</h4><table class=\"result-table\"><tbody>{rows}</tbody></table>\
+        "<h4>{node}</h4><table class=\"result-table\"><tbody>{rows}</tbody></table>\
          <div class=\"popup-actions\"><button class=\"btn\" data-popup-action=\"edit-node\" data-id=\"{id}\">{edit}</button></div>"
     )
 }

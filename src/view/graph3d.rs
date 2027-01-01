@@ -311,7 +311,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn punktgroesse_zaehlt_device_pixel() {
+    fn point_size_counts_device_pixels() {
         // gl_PointSize counts device pixels: on a 2x screen the same node needs
         // twice as many, otherwise it is only half as large as the stylesheet says.
         assert_eq!(point_scale(1.0, 1.0), 1.0);

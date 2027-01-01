@@ -47,9 +47,9 @@ pub fn render(panel: &web_sys::Element) {
                    </div>
                  </div>
                  <div class="tb-group" data-group="view" data-label="{t_g_view}" title="{t_g_view}">
-                   <button id="zoom-out-btn" data-tb="view" class="btn tb-all" title="Zoom out">−</button>
+                   <button id="zoom-out-btn" data-tb="view" class="btn tb-all" title="{t_zoom_out}">−</button>
                    <span id="zoom-label" data-tb="view" class="conn-status tb-all">100%</span>
-                   <button id="zoom-in-btn" data-tb="view" class="btn tb-all" title="Zoom in">+</button>
+                   <button id="zoom-in-btn" data-tb="view" class="btn tb-all" title="{t_zoom_in}">+</button>
                    <button id="zoom-reset-btn" data-tb="view" class="btn tb-all" title="{t_zoom_reset}">1:1</button>
                    <button id="fit-btn" data-tb="view" class="btn tb-all" title="{t_fit_title}">{t_fit}</button>
                    <select id="layout-select" data-tb="view" class="db-url tb-all" title="{t_layout_title}">
@@ -99,8 +99,8 @@ pub fn render(panel: &web_sys::Element) {
                    <button id="expand-btn" data-tb="analysis" class="btn tb-all" title="{t_expand_btn_title}">{t_expand_btn}</button>
                    <select id="algo-quick" data-tb="analysis" class="db-url tb-all" title="{t_algo_quick_title}">
                      <option value="ppr">PPR</option>
-                     <option value="components">Components</option>
-                     <option value="shortest">Shortest</option>
+                     <option value="components">{t_opt_components}</option>
+                     <option value="shortest">{t_opt_shortest}</option>
                      <option value="topk">Top-K</option>
                    </select>
                    <button id="algo-quick-run" data-tb="analysis" class="btn tb-all" title="{t_algo_quick_run_title}">{t_algo_quick_run}</button>
@@ -139,14 +139,14 @@ pub fn render(panel: &web_sys::Element) {
              </div>
              <div id="editor-area">
              <div class="editor-tabs">
-               <button class="tab active" data-tab="query">Query</button>
-               <button class="tab" data-tab="params">Parameters</button>
-               <button class="tab" data-tab="style">Style</button>
-               <button class="tab" data-tab="library" id="tab-library" title="{t_tab_lib}">Query Library</button>
+               <button class="tab active" data-tab="query">{t_tab_query}</button>
+               <button class="tab" data-tab="params">{t_tab_params}</button>
+               <button class="tab" data-tab="style">{t_tab_style}</button>
+               <button class="tab" data-tab="library" id="tab-library" title="{t_tab_lib}">{t_tab_library}</button>
                <span class="editor-db-row"><label for="query-db-select">DB:</label>
                  <select id="query-db-select" class="db-url" title="{t_db_select}"></select>
                </span>
-               <button class="tab tab-toggle" id="editor-collapse" aria-expanded="true" title="{t_collapse}">Editor ▾</button>
+               <button class="tab tab-toggle" id="editor-collapse" aria-expanded="true" title="{t_collapse}">{t_tab_editor}</button>
              </div>
              <div id="pane-query" class="pane">
                <div class="editor-wrap">
@@ -167,11 +167,11 @@ pub fn render(panel: &web_sys::Element) {
                <div id="lib-pane-content"></div>
              </div>
              <div class="editor-actions">
-               <button id="run-btn" class="btn btn-primary">Run query</button>
+               <button id="run-btn" class="btn btn-primary">{t_btn_run}</button>
                <button id="run-cancel" class="btn" title="{t_cancel_title}">{t_cancel}</button>
-               <button id="share-btn" class="btn">Share query</button>
+               <button id="share-btn" class="btn">{t_btn_share}</button>
                <input id="col-name" class="db-url" placeholder="{t_col_ph}" />
-               <button id="save-btn" class="btn">Save</button>
+               <button id="save-btn" class="btn">{t_btn_save}</button>
                <span id="run-status" class="conn-status"></span>
              </div>
              </div>
@@ -180,23 +180,23 @@ pub fn render(panel: &web_sys::Element) {
              <div id="result-area">
              <div class="result-head">
                <div class="result-tabs">
-                 <button class="tab active" data-rtab="data">Standard</button>
-                 <button class="tab" data-rtab="auswahl">{t_sel_tab}</button>
-                 <button class="tab" data-rtab="summary">Summary</button>
+                 <button class="tab active" data-rtab="data">{t_rtab_data}</button>
+                 <button class="tab" data-rtab="selection">{t_sel_tab}</button>
+                 <button class="tab" data-rtab="summary">{t_rtab_summary}</button>
                  <button class="tab" data-rtab="analysis" title="{t_analysis_title}">{t_g_analysis}</button>
                </div>
-               <button id="results-toggle" class="btn" title="{t_results_toggle}">Results ▸</button>
+               <button id="results-toggle" class="btn" title="{t_results_toggle}">{t_results_open}</button>
              </div>
              <div id="results-body" hidden>
              <div id="results" class="results"></div>
-             <div id="results-auswahl" class="results" hidden></div>
+             <div id="results-selection" class="results" hidden></div>
              <div id="summary" class="results" hidden></div>
              <div id="results-analysis" class="results" hidden></div>
              <div class="editor-actions">
-               <button id="copy-btn" class="btn">Copy all</button>
-               <button id="download-btn" class="btn">Download CSV</button>
-               <button id="pin-btn" class="btn">Pin result</button>
-               <button id="compare-btn" class="btn">Compare</button>
+               <button id="copy-btn" class="btn">{t_btn_copy}</button>
+               <button id="download-btn" class="btn">{t_btn_download}</button>
+               <button id="pin-btn" class="btn">{t_btn_pin}</button>
+               <button id="compare-btn" class="btn">{t_btn_compare}</button>
                <span id="pin-status" class="conn-status"></span>
              </div>
              <details class="builder">
@@ -204,7 +204,7 @@ pub fn render(panel: &web_sys::Element) {
                <input id="b-label" class="db-url" placeholder="{t_b_label}" />
                <input id="b-prop" class="db-url" placeholder="{t_b_prop}" />
                <input id="b-value" class="db-url" placeholder="{t_b_value}" />
-               <input id="b-limit" class="db-url" placeholder="Limit" value="100" />
+               <input id="b-limit" class="db-url" placeholder="{t_ph_limit}" value="100" />
                <button id="b-go" class="btn">{t_b_go}</button>
              </details>
              <details class="library">
@@ -336,6 +336,26 @@ pub fn render(panel: &web_sys::Element) {
         t_editor_ph = tr("MATCH (n:Person) RETURN n LIMIT 100 — or / for the Query Library"),
         t_cancel_title = tr("Discard the running query: the result will no longer be shown"),
         t_cancel = tr("Cancel"),
+        t_zoom_out = tr("Zoom out"),
+        t_zoom_in = tr("Zoom in"),
+        t_opt_components = tr("Components"),
+        t_opt_shortest = tr("Shortest"),
+        t_tab_query = tr("Query"),
+        t_tab_params = tr("Parameters"),
+        t_tab_style = tr("Style"),
+        t_tab_library = tr("Query Library"),
+        t_tab_editor = tr("Editor ▾"),
+        t_btn_run = tr("Run query"),
+        t_btn_share = tr("Share query"),
+        t_btn_save = tr("Save"),
+        t_rtab_data = tr("Standard"),
+        t_rtab_summary = tr("Summary"),
+        t_results_open = tr("Results ▸"),
+        t_btn_copy = tr("Copy all"),
+        t_btn_download = tr("Download CSV"),
+        t_btn_pin = tr("Pin result"),
+        t_btn_compare = tr("Compare"),
+        t_ph_limit = tr("Limit"),
         t_col_ph = tr("Collection name"),
         t_split = tr("Drag to split"),
         t_sel_tab = tr("Selection"),
@@ -603,12 +623,12 @@ fn show_rtab(name: &str) {
         if b.hidden() {
             b.set_hidden(false);
             if let Some(t) = el("results-toggle") {
-                t.set_text_content(Some("Results ▾"));
+                t.set_text_content(Some(crate::i18n::t("Results ▾").as_str()));
             }
         }
     }
     if let Some(e) = el("results") { e.set_hidden(name != "data"); }
-    if let Some(e) = el("results-auswahl") { e.set_hidden(name != "auswahl"); }
+    if let Some(e) = el("results-selection") { e.set_hidden(name != "selection"); }
     if let Some(e) = el("summary") { e.set_hidden(name != "summary"); }
     if let Some(e) = el("results-analysis") { e.set_hidden(name != "analysis"); }
     if name == "analysis" {
@@ -616,7 +636,7 @@ fn show_rtab(name: &str) {
     }
     // Round 31 (A18): re-render when opening the selection tab — the multi-selection may
     // have changed while the tab was hidden (then it was not rendered).
-    if name == "auswahl" {
+    if name == "selection" {
         render_selection_pub();
     }
 }
@@ -867,7 +887,7 @@ fn update_graph_counts() {
 /// "Selection" subtab (point 5.4b): selected Nodes/Edges/Triplets from the Graph Canvas — pub for canvas.rs.
 pub fn render_selection_pub() {
     let tr = |s: &str| crate::i18n::t(s);
-    let Some(box_el) = el("results-auswahl") else { return };
+    let Some(box_el) = el("results-selection") else { return };
     if box_el.hidden() {
         return; // only render when the tab is visible
     }
@@ -913,8 +933,9 @@ pub fn render_selection_pub() {
                 html_escape(key)
             )
         });
+        let t_node = crate::i18n::t("Node");
         html.push_str(&format!(
-            "<h4>Node</h4><table class=\"result-table\"><tbody>{rows}</tbody></table>\
+            "<h4>{t_node}</h4><table class=\"result-table\"><tbody>{rows}</tbody></table>\
              <div class=\"popup-actions\">\
                <button class=\"btn\" data-popup-action=\"edit-node\" data-id=\"{id}\">{t_edit}</button>\
                <button class=\"btn\" data-popup-action=\"focus-node\" data-id=\"{id}\" data-hops=\"1\" title=\"{t_nb1_t}\">{t_nb1}</button>\
@@ -980,7 +1001,7 @@ fn wire_selection_actions() {
     if SEL_WIRED.with(|w| w.replace(true)) {
         return;
     }
-    let Some(box_el) = el("results-auswahl") else { return };
+    let Some(box_el) = el("results-selection") else { return };
     let cb = Closure::wrap(Box::new(move |e: web_sys::Event| {
         let Some(t) = e.target() else { return };
         let Ok(b) = t.dyn_into::<web_sys::HtmlElement>() else { return };
@@ -1896,9 +1917,12 @@ fn render_results(r: &runner::RunResult) {
     results.set_inner_html(&html);
     wire_results_actions();
     summary.set_inner_html(&format!(
-        "<p><strong>Query successful</strong> · {:.1} ms · Rows {} · Columns {}</p>",
+        "<p><strong>{}</strong> · {:.1} ms · {} {} · {} {}</p>",
+        crate::i18n::t("Query successful"),
         r.ms,
+        crate::i18n::t("Rows"),
         r.rows_returned,
+        crate::i18n::t("Columns"),
         r.columns.len()
     ));
     render_analysis();
@@ -2622,9 +2646,11 @@ pub fn wire() {
             if let Some(rows) = d.get_element_by_id("param-rows") {
                 let row = d.create_element("div").unwrap();
                 row.set_class_name("param-row");
-                row.set_inner_html(
-                    "<input class=\"db-url\" placeholder=\"name\"><input class=\"db-url\" placeholder=\"value\">",
-                );
+                row.set_inner_html(&format!(
+                    "<input class=\"db-url\" placeholder=\"{}\"><input class=\"db-url\" placeholder=\"{}\">",
+                    crate::i18n::t("name"),
+                    crate::i18n::t("value")
+                ));
                 rows.append_child(&row).ok();
             }
         }) as Box<dyn FnMut(_)>);
@@ -2677,7 +2703,7 @@ pub fn wire() {
         let name = tab.get_attribute("data-rtab").unwrap_or_default();
         let cb = Closure::wrap(Box::new(move |_: web_sys::Event| {
             show_rtab(&name);
-            if name == "auswahl" {
+            if name == "selection" {
                 render_selection_pub();
             }
             set_active_rtab(&name);
@@ -2693,7 +2719,7 @@ pub fn wire() {
                 let now_hidden = !b.hidden();
                 b.set_hidden(now_hidden);
                 if let Some(t) = el("results-toggle") {
-                    t.set_text_content(Some(if now_hidden { "Results ▸" } else { "Results ▾" }));
+                    t.set_text_content(Some((if now_hidden { crate::i18n::t("Results ▸") } else { crate::i18n::t("Results ▾") }).as_str()));
                 }
             }
         }) as Box<dyn FnMut(_)>);
@@ -3469,7 +3495,8 @@ pub fn wire() {
                         let d = crate::view::diff::diff_rows(&r.rows, &prows);
                         let results = document().get_element_by_id("results").unwrap();
                         let mut html = format!(
-                            "<p><strong>Diff</strong> {} ({} {}): {}: {}, {}: {}, {}: {}</p>",
+                            "<p><strong>{}</strong> {} ({} {}): {}: {}, {}: {}, {}: {}</p>",
+                            crate::i18n::t("Diff"),
                             tr("vs. pinned result"),
                             pcols.len(),
                             tr("columns"),
@@ -3555,7 +3582,7 @@ pub fn wire() {
             b.set_hidden(false);
         }
         if let Some(t) = el("results-toggle") {
-            t.set_text_content(Some("Results ▾"));
+            t.set_text_content(Some(crate::i18n::t("Results ▾").as_str()));
         }
     }
 }

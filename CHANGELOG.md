@@ -6,6 +6,18 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Remaining German identifiers renamed to English: result-tab value `auswahl` → `selection`
+  (DOM id `results-auswahl` → `results-selection`, `data-rtab` value, smoke checks) and two
+  German test function names.
+- Hardcoded UI literals routed through `tr()` with German translations in `src/i18n.rs`
+  (query view tabs/buttons/status line, schema table headers and index sections, settings
+  labels, analysis options, stats bar, assistant/appearance headings, edit-view properties
+  headings, DB path schema). English texts stay byte-identical; the German UI is now fully
+  translated.
+- German quotation marks in the topbar welcome text replaced with straight quotes.
+
 ### Added
 
 - License files: dual MIT / Apache-2.0 for Overgraph UI (copyright Kenichi-Maximilian
@@ -26,8 +38,8 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   strings, assert messages, test function names) translated from German.
 - Identifiers renamed to English throughout: smoke-test JS keys and helper
   functions, DOM attribute values (`data-tb-group` view/show/chain/analysis/edit,
-  `data-menu` target/chain), page id `analyse` → `analysis`, toolbar flask icon
-  key `analyse` → `flask`, production variables.
+  `data-menu` target/chain), page id and toolbar flask icon key renamed to
+  English (`analysis`, `flask`), production variables.
 - Hardcoded German UI literals (path placeholders, edge table headers) now use
   `tr()` keys with German translations in `src/i18n.rs`; the UI remains fully
   German when the language is set to DE.

@@ -101,13 +101,13 @@ fn render_panel() {
              <div class="style-row">
                <select id="algo-kind" class="db-url">
                  <option value="ppr">{ppr_label}</option>
-                 <option value="components">Connected Components</option>
+                 <option value="components">{t_opt_cc}</option>
                  <option value="shortest">{shortest_label}</option>
                  <option value="topk">{topk_label}</option>
                </select>
                <input id="algo-k" class="db-url" placeholder="k" value="10">
                <input id="algo-to" class="db-url" placeholder="{target_id}">
-               <select id="algo-dir" class="db-url"><option>Outgoing</option><option>Incoming</option><option>Both</option></select>
+               <select id="algo-dir" class="db-url"><option>{t_dir_out}</option><option>{t_dir_in}</option><option>{t_dir_both}</option></select>
                <span></span><span></span>
              </div>
              <div class="style-add">
@@ -122,16 +122,16 @@ fn render_panel() {
                <select id="vec-mode" class="db-url"><option value="dense">dense (HNSW)</option><option value="sparse">sparse</option><option value="hybrid">hybrid</option></select>
                <input id="vec-k" class="db-url" placeholder="k" value="10">
                <input id="vec-labels" class="db-url" placeholder="{labels_comma}">
-               <input id="vec-scope" class="db-url" placeholder="Scope: startId:depth">
+               <input id="vec-scope" class="db-url" placeholder="{t_vec_scope}">
                <span></span><span></span>
              </div>
              <input id="vec-dense" class="db-url" placeholder="dense query: 0.1, 0.2, …">
              <input id="vec-sparse" class="db-url" placeholder="sparse query: 3:0.7, 12:0.2, …">
              <div class="style-add"><button id="vec-run" class="btn btn-primary">{search}</button></div>
              <div id="vec-results" class="analysis-results"></div>
-             <h3>Temporal</h3>
+             <h3>{t_temporal}</h3>
              <div class="style-row">
-               <input id="temp-label" class="db-url" placeholder="Label" value="concept">
+               <input id="temp-label" class="db-url" placeholder="{t_temp_label}" value="concept">
                <input id="temp-from" type="datetime-local" class="db-url">
                <input id="temp-to" type="datetime-local" class="db-url">
                <span></span><span></span><span></span>
@@ -143,6 +143,13 @@ fn render_panel() {
              <div id="explain-results" class="analysis-results"></div>
            </div>"#,
         algorithm = tr("Algorithm"),
+        t_opt_cc = tr("Connected Components"),
+        t_dir_out = tr("Outgoing"),
+        t_dir_in = tr("Incoming"),
+        t_dir_both = tr("Both"),
+        t_vec_scope = tr("Scope: startId:depth"),
+        t_temporal = tr("Temporal"),
+        t_temp_label = tr("Label"),
         ppr_label = tr("PageRank (seed = selection)"),
         shortest_label = tr("Shortest path (selection → target ID)"),
         topk_label = tr("Top-K by degree"),
@@ -451,7 +458,7 @@ fn render_explain() {
     let warn = if st.warnings.is_empty() {
         String::new()
     } else {
-        format!("<p><strong>Warnings:</strong> {}</p>", st.warnings.iter().map(|w| esc(w)).collect::<Vec<_>>().join("; "))
+        format!("<p><strong>{}:</strong> {}</p>", crate::i18n::t("Warnings"), st.warnings.iter().map(|w| esc(w)).collect::<Vec<_>>().join("; "))
     };
     root.set_inner_html(&format!(
         r#"<table class="result-table"><tbody>

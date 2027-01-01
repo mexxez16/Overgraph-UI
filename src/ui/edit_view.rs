@@ -604,7 +604,7 @@ fn render_node_dialog(id: u64, label: &str, snap: &NodeSnap) {
              <h3>{edit_node}</h3>
              <p class="conn-status">id {id} · elementKey {key}</p>
              <label>{labels_comma} <input id="edit-labels" class="db-url" value="{labels}"></label>
-             <h4>Properties</h4>
+             <h4>{props_hdr}</h4>
              <div id="edit-props">{props}</div>
              <button id="edit-prop-add" class="btn">{add_property}</button>
              <div class="editor-actions">
@@ -616,6 +616,7 @@ fn render_node_dialog(id: u64, label: &str, snap: &NodeSnap) {
         edit_node = crate::i18n::t("Edit Node"),
         labels_comma = crate::i18n::t("Labels (comma-separated)"),
         add_property = crate::i18n::t("+ Property"),
+        props_hdr = crate::i18n::t("Properties"),
         save = crate::i18n::t("Save"),
         delete = crate::i18n::t("Delete"),
         cancel = crate::i18n::t("Cancel"),
@@ -799,7 +800,7 @@ fn render_edge_dialog(id: u64, label: &str, from: u64, to: u64, props: &PropList
         r#"<div class="edit-card">
              <h3>{edit_edge}</h3>
              <p class="conn-status">id {id} · {type_label} {label} · {from} → {to}</p>
-             <h4>Properties</h4>
+             <h4>{props_hdr}</h4>
              {empty_hint}
              <div id="edit-props">{props_html}</div>
              <button id="edit-prop-add" class="btn">{add_property}</button>
@@ -812,6 +813,7 @@ fn render_edge_dialog(id: u64, label: &str, from: u64, to: u64, props: &PropList
         edit_edge = crate::i18n::t("Edit Edge"),
         type_label = crate::i18n::t("Type"),
         add_property = crate::i18n::t("+ Property"),
+        props_hdr = crate::i18n::t("Properties"),
         save = crate::i18n::t("Save"),
         delete_edge = crate::i18n::t("Delete Edge"),
         cancel = crate::i18n::t("Cancel"),

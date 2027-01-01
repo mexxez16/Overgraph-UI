@@ -2040,7 +2040,7 @@ mod imp {
         }
 
         #[test]
-        fn host_name_normalisiert_port_brackets_und_punkt() {
+        fn host_name_normalizes_port_brackets_and_dot() {
             assert_eq!(host_name("127.0.0.1:8091"), "127.0.0.1");
             assert_eq!(host_name("localhost:8090"), "localhost");
             // Absolute (FQDN) name — legitimately the same host

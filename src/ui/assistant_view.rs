@@ -134,7 +134,7 @@ pub fn render_dock() {
     dock.set_inner_html(&format!(
         r#"<div id="assistant-resize" class="assistant-resize" title="{drag_width}"></div>
            <div class="assistant-head-top">
-             <strong>Overgraph Assistant</strong>
+             <strong>{t_assistant_title}</strong>
              <button id="assistant-close" class="btn" title="{hide}" data-act="close">×</button>
            </div>
            <div id="assistant-head" class="assistant-head"></div>
@@ -146,6 +146,7 @@ pub fn render_dock() {
            </div>"#,
         drag_width = crate::i18n::t("Drag width"),
         hide = crate::i18n::t("Hide assistant"),
+        t_assistant_title = crate::i18n::t("Overgraph Assistant"),
         ask = crate::i18n::t("Ask a question …"),
         send = crate::i18n::t("Send"),
     ));

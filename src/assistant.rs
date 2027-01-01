@@ -489,7 +489,7 @@ pub mod tools {
         }
 
         #[test]
-        fn typisierte_werkzeuge_binden_werte() {
+        fn typed_tools_bind_values() {
             let _g = lock();
             let (e, dir) = engine();
             exec(&e, "CREATE (n:Person {elementKey: 'a', name: 'Ada'} ) RETURN id(n)");

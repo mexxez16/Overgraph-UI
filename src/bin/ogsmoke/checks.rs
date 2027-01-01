@@ -770,13 +770,13 @@ fn databases(h: &mut Harness) {
         // 2) A group with a space in its name — the case that used to be refused.
         const field = document.getElementById('dbs-new-group');
         const group = 'Check Group 1';
-        let groupInTree = false, gruppeStatus = '';
+        let groupInTree = false, groupStatus = '';
         if (field) {
           field.value = group;
           field.dispatchEvent(new Event('input', { bubbles: true }));
           document.getElementById('dbs-create-group').click();
           await wait(2000);
-          gruppeStatus = statusText();
+          groupStatus = statusText();
           groupInTree = groups().some((g) => g.getAttribute('data-key') === group);
         }
 
@@ -839,7 +839,7 @@ fn databases(h: &mut Harness) {
           groupNames: groups().map((x) => x.getAttribute('data-key')).join(','),
           hatAdresse: !!urlField, hasMode: !!mode,
           erklaerungLaenge: explanation.length, modeHint, connText, connOk,
-          group, groupInTree, gruppeStatus,
+          group, groupInTree, groupStatus,
           actionsCount: actions.length, actionsVisible: isVisible,
           createVisible, createName, createAttach, createTitle,
           attachVisible, attachField, attachCreate, browserRows, browserPath,
@@ -874,7 +874,7 @@ fn databases(h: &mut Harness) {
     h.check(
         flag(&r, "connOk"),
         "Check reports the sidecar as reachable",
-        &format!("Statuszeile \"{}\"", s(&r, "connText")),
+        &format!("Status line \"{}\"", s(&r, "connText")),
     );
     // The reported defect: "Check Group 1" failed the name check, and an empty
     // group did not appear in the tree at all.
@@ -882,7 +882,7 @@ fn databases(h: &mut Harness) {
     h.check(
         flag(&r, "groupInTree"),
         "a group with a space in its name is created and appears in the tree",
-        &format!("\"{group}\" in tree {}, status \"{}\", groups: {}", flag(&r, "groupInTree"), s(&r, "gruppeStatus"), s(&r, "groupNames")),
+        &format!("\"{group}\" in tree {}, status \"{}\", groups: {}", flag(&r, "groupInTree"), s(&r, "groupStatus"), s(&r, "groupNames")),
     );
     // The second defect: `btn btn-tiny db-group-add` partially lay outside the visible tree.
     h.check(
@@ -2096,13 +2096,13 @@ fn focus_and_path(h: &mut Harness) {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           const txt = (id) => { const e = document.getElementById(id); return e ? e.textContent.trim() : ''; };
           if (txt('dim-toggle') === '2D') { document.getElementById('dim-toggle').click(); await wait(400); }
-          const tab = document.querySelector('[data-rtab="auswahl"]');
+          const tab = document.querySelector('[data-rtab="selection"]');
           if (tab) { tab.click(); await wait(300); }
           document.getElementById('graph-search').value = 'smoke';
           document.getElementById('graph-search').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
           await wait(800);
           return {
-            tabOpen: !!tab && !document.getElementById('results-auswahl').hidden,
+            tabOpen: !!tab && !document.getElementById('results-selection').hidden,
             focusButton: !!document.querySelector('[data-popup-action="focus-node"][data-hops="2"]'),
             selBadge: txt('badge-sel'),
           };
@@ -2256,10 +2256,10 @@ fn batch5(h: &mut Harness) {
     let grp = h.eval(
         r#"(async () => {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-          const tab = document.querySelector('[data-rtab="auswahl"]');
+          const tab = document.querySelector('[data-rtab="selection"]');
           if (tab) tab.click();
           await wait(350);
-          const head = document.getElementById('results-auswahl').textContent;
+          const head = document.getElementById('results-selection').textContent;
           const btn = document.querySelector('[data-group-action="isolate"]');
           if (!btn) return { err: 'no isolate button', head: head.slice(0, 120) };
           btn.click();
@@ -2302,7 +2302,7 @@ fn batch5(h: &mut Harness) {
           await wait(400);
           return {
             focus: (document.getElementById('badge-focus') || {}).textContent.trim() || '',
-            head: document.getElementById('results-auswahl').textContent.trim().slice(0, 80),
+            head: document.getElementById('results-selection').textContent.trim().slice(0, 80),
           };
         })()"#,
     );
@@ -2361,7 +2361,7 @@ fn batch5(h: &mut Harness) {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           const pop = document.getElementById('node-popup');
           if (pop) pop.hidden = true;
-          const tab = document.querySelector('[data-rtab="auswahl"]');
+          const tab = document.querySelector('[data-rtab="selection"]');
           if (tab) tab.click();
           await wait(200);
           const btn = document.querySelector('[data-group-action="clear"]');
@@ -3157,7 +3157,7 @@ fn aggregation_and_export(h: &mut Harness) {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           const txt = (id) => { const e = document.getElementById(id); return e ? e.textContent.trim() : ''; };
           if (txt('dim-toggle') === '2D') { document.getElementById('dim-toggle').click(); await wait(400); }
-          const tab = document.querySelector('[data-rtab="auswahl"]');
+          const tab = document.querySelector('[data-rtab="selection"]');
           if (tab) { tab.click(); await wait(300); }
           document.getElementById('graph-search').value = 'smoke';
           document.getElementById('graph-search').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));

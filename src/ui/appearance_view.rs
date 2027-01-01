@@ -176,7 +176,7 @@ pub fn render_appearance() {
 
     page.set_inner_html(&format!(
         r#"<div class="card page-card">
-             <h2>Appearance / Themes</h2>
+             <h2>{t_app_title}</h2>
              <p class="hint">{predefined_hint} {custom_themes_hint}
              {active_theme} <strong id="theme-current">{cur}</strong></p>
              <h3>{predefined}</h3>
@@ -211,6 +211,7 @@ pub fn render_appearance() {
         custom_themes_hint = tr("exportable/importable as JSON."),
         active_theme = tr("Active Theme:"),
         predefined = tr("Predefined"),
+        t_app_title = tr("Appearance / Themes"),
         predefined_html = predefined,
         icon_style_title = tr("Icon style"),
         icon_style_btns = icon_style_btns,

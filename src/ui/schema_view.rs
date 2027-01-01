@@ -55,10 +55,10 @@ pub fn render_into(container: &web_sys::Element) {
         r#"<div class="schema-toolbar">
              <button id="schema-refresh" class="btn">{refresh_schema}</button>
              <select id="export-format" class="db-url">
-               <option value="json">Export: JSON</option>
-               <option value="csv">Export: CSV</option>
-               <option value="gexf">Export: GEXF</option>
-               <option value="graphml">Export: GraphML</option>
+               <option value="json">{t_exp_json}</option>
+               <option value="csv">{t_exp_csv}</option>
+               <option value="gexf">{t_exp_gexf}</option>
+               <option value="graphml">{t_exp_graphml}</option>
              </select>
              <button id="export-btn" class="btn">{export_graph}</button>
              <label class="btn" for="import-file">{import_graph}</label>
@@ -69,6 +69,10 @@ pub fn render_into(container: &web_sys::Element) {
            <div id="schema-content" class="schema-content"><p class="hint">{loading_schema}</p></div>"#,
         refresh_schema = tr("Refresh schema"),
         export_graph = tr("Export graph"),
+        t_exp_json = tr("Export: JSON"),
+        t_exp_csv = tr("Export: CSV"),
+        t_exp_gexf = tr("Export: GEXF"),
+        t_exp_graphml = tr("Export: GraphML"),
         import_graph = tr("Import graph (JSON/CSV)"),
         filter_placeholder = tr("Filter: label, Edge type, property, index …"),
         loading_schema = tr("loading schema …"),
@@ -119,9 +123,14 @@ fn props_cell(props: &[Json]) -> String {
 
 fn detail_table(items: Option<&[Json]>, with_props: bool, kind: &str) -> String {
     let Some(items) = items else { return "<p class=\"hint\">—</p>".into() };
-    let mut h = String::from("<table class=\"result-table\"><thead><tr><th>Label</th><th>ID</th><th>Count</th>");
+    let mut h = format!(
+        "<table class=\"result-table\"><thead><tr><th>{}</th><th>{}</th><th>{}</th>",
+        crate::i18n::t("Label"),
+        crate::i18n::t("ID"),
+        crate::i18n::t("Count")
+    );
     if with_props {
-        h.push_str("<th>Properties</th>");
+        h.push_str(&format!("<th>{}</th>", crate::i18n::t("Properties")));
     }
     h.push_str(&format!("<th>{}</th></tr></thead><tbody>", crate::i18n::t("Actions")));
     for it in items {
@@ -163,8 +172,13 @@ fn index_table(items: Option<&[Json]>) -> String {
     if items.is_empty() {
         return format!("<p class=\"hint\">{}</p>", crate::i18n::t("no secondary indexes"));
     }
-    let mut h = String::from(
-        "<table class=\"result-table\"><thead><tr><th>ID</th><th>Label</th><th>Fields</th><th>Kind</th><th>State</th><th>Compound</th></tr></thead><tbody>",
+    let mut h = format!(
+        "<table class=\"result-table\"><thead><tr><th>{}</th><th>{}</th><th>{}</th><th>{}</th><th>{}</th><th>Compound</th></tr></thead><tbody>",
+        crate::i18n::t("ID"),
+        crate::i18n::t("Label"),
+        crate::i18n::t("Fields"),
+        crate::i18n::t("Kind"),
+        crate::i18n::t("State")
     );
     for it in items {
         let g = |k: &str| it.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
@@ -218,8 +232,8 @@ fn schema_html(body: &str) -> String {
     format!(
         r#"<section class="schema-section"><h3>{node_labels}</h3>{}</section>
            <section class="schema-section"><h3>{edge_types}</h3>{}</section>
-           <section class="schema-section"><h3>Indexes (Node)</h3>{}</section>
-           <section class="schema-section"><h3>Indexes (Edge)</h3>{}</section>
+           <section class="schema-section"><h3>{t_idx_node}</h3>{}</section>
+           <section class="schema-section"><h3>{t_idx_edge}</h3>{}</section>
            <section class="schema-section"><h3>{vector_index}</h3><p>{}</p></section>"#,
         detail_table(nodes, true, "node"),
         detail_table(edges, true, "edge"),
@@ -228,7 +242,9 @@ fn schema_html(body: &str) -> String {
         vector.unwrap_or_else(|| crate::i18n::t("no dense vector index")),
         node_labels = crate::i18n::t("Node labels"),
         edge_types = crate::i18n::t("Edge types"),
-        vector_index = crate::i18n::t("Vector index")
+        vector_index = crate::i18n::t("Vector index"),
+        t_idx_node = crate::i18n::t("Indexes (Node)"),
+        t_idx_edge = crate::i18n::t("Indexes (Edge)")
     )
 }
 

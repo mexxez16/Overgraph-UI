@@ -1508,7 +1508,7 @@ mod tests {
 
 
     #[test]
-    fn match_chains_folgt_der_kantensequenz() {
+    fn match_chains_follows_edge_sequence() {
         // a -[X]-> b -[Y]-> c  plus  a -[X]-> d (without a matching follow-up edge)
         let mut g = Graph::default();
         g.nodes.push(node_at(1, "a", 0.0, 0.0, false));

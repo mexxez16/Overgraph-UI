@@ -129,7 +129,7 @@ pub fn render_library_page() {
     let tr = |s: &str| crate::i18n::t(s);
     page.set_inner_html(&format!(
         r#"<div class="card page-card">
-             <h2>Query Library</h2>
+             <h2>{t_lib_title}</h2>
              <p class="hint">{library_hint}</p>
              <div class="lib-toolbar">
                <input id="lib-page-search" class="db-url" placeholder="{search_placeholder}">
@@ -150,6 +150,7 @@ pub fn render_library_page() {
              <div id="lib-list-page" class="lib-list-page"></div>
            </div>"#,
         search_placeholder = tr("search (name, tag, GQL) …"),
+        t_lib_title = tr("Query Library"),
         tag_filter_title = tr("Filter by tag"),
         library_hint = tr("Enter <code>/</code> in the Query editor to search and insert Queries (e.g. <code>/label</code> or <code>/top</code>). Create/edit/delete here."),
         new_query = tr("+ New Query"),

@@ -53,6 +53,7 @@ pub fn render_shell(root: &web_sys::Element) {
         .and_then(|h| h.get_attribute("data-theme"))
         .unwrap_or_default();
     let theme_now = crate::appearance::theme_label(&cur_theme);
+    let stats_initial = format!("{} — · {} — · {} —", t("nodes:"), t("edges:"), t("segments:"));
     root.set_inner_html(&format!(
         r#"<header class="topbar">
              <h1>Overgraph UI <span class="app-version">v{version}</span></h1>
@@ -71,13 +72,13 @@ pub fn render_shell(root: &web_sys::Element) {
            <div id="app-body">
              <aside id="sidebar" class="sidebar"></aside>
              <div id="main-col">
-               <div id="stats-bar" class="stats-bar">nodes: — · edges: — · segments: —</div>
+               <div id="stats-bar" class="stats-bar">{stats_initial}</div>
                <div id="page-query" class="page">
                  <div id="query-panel-host" class="query-panel-host"></div>
                  <main>
                    <div class="card">
                      <h2>Overgraph UI</h2>
-                     <p>{db_facade_active} <code>overgraphd --db ./my-graph --port 8091</code> — {projects_dbs} <code>--root</code> {and_sidebar} „{databases}".</p>
+                     <p>{db_facade_active} <code>overgraphd --db ./my-graph --port 8091</code> — {projects_dbs} <code>--root</code> {and_sidebar} "{databases}".</p>
                    </div>
                  </main>
                </div>
@@ -203,12 +204,12 @@ fn start_connect(document: &web_sys::Document, url: &str) {
         let body = match crate::db::client::get_projects(&base).await {
             Ok(body) => body,
             Err(e) => {
-                melde_fehler(&format!("{}: {e}", crate::i18n::t("Error")));
+                report_error(&format!("{}: {e}", crate::i18n::t("Error")));
                 return;
             }
         };
         let Ok(j) = crate::query::json::parse(&body) else {
-            melde_fehler(&format!("{}: {}", crate::i18n::t("Error"), crate::i18n::t("response not parseable")));
+            report_error(&format!("{}: {}", crate::i18n::t("Error"), crate::i18n::t("response not parseable")));
             return;
         };
         let pending = PENDING_SELECT.with(|p| p.borrow_mut().take());
@@ -254,7 +255,7 @@ fn show_conn_action(document: &web_sys::Document, visible: bool) {
     }
 }
 
-fn melde_fehler(text: &str) {
+fn report_error(text: &str) {
     if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
         if let Some(status) = doc.get_element_by_id("conn-status") {
             set_status_state(&status, "err");
@@ -294,7 +295,7 @@ pub fn open_db_tab(base: &str, key: &str) {
         // An explicit open: the Sidecar answers with the counts or with the reason
         // (missing manifest, name rejected). The database is not created here.
         if let Err(e) = crate::db::client::post_db_open(&base, &key2).await {
-            melde_fehler(&format!("{}: {e}", crate::i18n::t("Error")));
+            report_error(&format!("{}: {e}", crate::i18n::t("Error")));
             return;
         }
         match handle.stats().await {
@@ -319,7 +320,7 @@ pub fn open_db_tab(base: &str, key: &str) {
                 // The graph belongs to the database: show its data on open.
                 crate::ui::query_view::show_active_db();
             }
-            Err(e) => melde_fehler(&format!("{}: {e}", crate::i18n::t("Error"))),
+            Err(e) => report_error(&format!("{}: {e}", crate::i18n::t("Error"))),
         }
     });
 }
@@ -405,7 +406,7 @@ pub fn restore_session_ui() {
         if !stats_cached.is_empty() {
             bar.set_text_content(Some(&format_stats(&stats_cached)));
         } else {
-            bar.set_text_content(Some("nodes: — · edges: — · segments: —"));
+            bar.set_text_content(Some(format!("{} — · {} — · {} —", crate::i18n::t("nodes:"), crate::i18n::t("edges:"), crate::i18n::t("segments:")).as_str()));
         }
     }
     sync_connect_button(&document);
@@ -527,9 +528,12 @@ fn format_stats(json: &str) -> String {
             .unwrap_or_else(|| "—".into())
     };
     format!(
-        "nodes: {} · edges: {} · segments: {}",
+        "{} {} · {} {} · {} {}",
+        crate::i18n::t("nodes:"),
         get("nodes"),
+        crate::i18n::t("edges:"),
         get("edges"),
+        crate::i18n::t("segments:"),
         get("segments")
     )
 }

@@ -34,9 +34,9 @@ pub fn render_io_page() {
     let default_fmt = crate::appearance::web::load().export_format;
     page.set_inner_html(&format!(
         r#"<div class="card page-card">
-             <h2>Import / Export</h2>
+             <h2>{t_io_title}</h2>
              <p class="hint">{export_hint}</p>
-             <h3>Export</h3>
+             <h3>{t_io_export}</h3>
              <div class="dbs-toolbar">
                <select id="io-export-format" class="db-url">
                  <option value="json"{s_json}>{json_label}</option>
@@ -47,7 +47,7 @@ pub fn render_io_page() {
                <button id="io-export-btn" class="btn btn-primary">{export_graph}</button>
                <span class="hint">{default_format_hint}</span>
              </div>
-             <h3>Import</h3>
+             <h3>{t_io_import}</h3>
              <div class="dbs-toolbar">
                <label class="btn" for="io-file">{choose_file}</label>
                <input id="io-file" type="file" accept=".json,.csv" hidden>
@@ -61,6 +61,9 @@ pub fn render_io_page() {
         json_label = crate::i18n::t("JSON (complete, roundtrip)"),
         csv_label = crate::i18n::t("CSV (one file, 13 columns)"),
         export_graph = crate::i18n::t("Export graph"),
+        t_io_title = crate::i18n::t("Import / Export"),
+        t_io_export = crate::i18n::t("Export"),
+        t_io_import = crate::i18n::t("Import"),
         default_format_hint = crate::i18n::t("Default format configurable in Settings."),
         choose_file = crate::i18n::t("Choose file (JSON/CSV)"),
         no_file = crate::i18n::t("no file"),

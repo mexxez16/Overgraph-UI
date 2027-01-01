@@ -264,7 +264,7 @@ pub fn render_settings() {
                  </div>
                </div>
                <div class="settings-group">
-                 <h3>Graph</h3>
+                 <h3>{t_graph}</h3>
                  <label class="row"><span>{layout_start}</span>
                    <select id="set-layout">
                      <option value="0"{l0}>{lay_spiral}</option>
@@ -299,13 +299,13 @@ pub fn render_settings() {
                </div>
                <div class="settings-group">
                  <h3>{display}</h3>
-                 <label class="row"><span>Theme</span>
+                 <label class="row"><span>{t_theme}</span>
                    <select id="set-theme">
                      {theme_opts}
                    </select></label>
                  <span class="hint">{own_themes_hint}</span>
                  <label class="row"><span>{contrast}</span>
-                   <select id="set-contrast"><option value="normal"{c0}>normal</option><option value="high"{c1}>{high}</option></select></label>
+                   <select id="set-contrast"><option value="normal"{c0}>{t_normal}</option><option value="high"{c1}>{high}</option></select></label>
                  <label class="row"><span>{zoom_ui}</span><input id="set-zoom" type="number" min="0.5" max="2.0" step="0.1" value="{zoom}"></label>
                  <label class="row"><span>{text_size}</span><input id="set-text-scale" type="number" min="0.85" max="1.35" step="0.05" value="{text_scale}"></label>
                  <span class="hint">{text_size_hint}</span>
@@ -316,11 +316,11 @@ pub fn render_settings() {
                  {icons_rows}
                </div>
                <div class="settings-group">
-                 <h3>Layout</h3>
+                 <h3>{t_layout}</h3>
                  <label class="row"><span>{sidebar_default_open}</span><input id="set-sidebar" type="checkbox"{sb}></label>
                  <label class="row"><span>{sidebar_width}</span><input id="set-sidebar-width" type="number" min="160" max="480" step="4" value="{sw}"></label>
-                 <label class="row"><span>Split</span>
-                   <select id="set-split"><option value="none"{s0}>{none}</option><option value="h"{s1}>horizontal</option><option value="v"{s2}>{vertical}</option></select></label>
+                 <label class="row"><span>{t_split_lbl}</span>
+                   <select id="set-split"><option value="none"{s0}>{none}</option><option value="h"{s1}>{t_horizontal}</option><option value="v"{s2}>{vertical}</option></select></label>
                  <label class="row"><span>{split_fraction}</span><input id="set-frac" type="number" min="10" max="90" step="5" value="{fr}"></label>
                </div>
              </div>
@@ -331,6 +331,12 @@ pub fn render_settings() {
              </div>
            </div>"#,
         title_settings = tr("Settings"),
+        t_graph = tr("Graph"),
+        t_theme = tr("Theme"),
+        t_normal = tr("normal"),
+        t_layout = tr("Layout"),
+        t_split_lbl = tr("Split"),
+        t_horizontal = tr("horizontal"),
         persist_hint = tr("All settings are stored locally in the browser (localStorage) and survive restarts."),
         assistant_col = tr("Assistant"),
         assistant_hint = tr("One profile per provider: model, address, key, thinking and approval are remembered per provider — switching keeps the other provider's settings."),
