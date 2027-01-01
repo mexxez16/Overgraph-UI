@@ -17,6 +17,21 @@ versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Dependabot for cargo and GitHub Actions.
 - Version display in the topbar (`v` + `CARGO_PKG_VERSION`).
 
+## [0.0.3] - 2027-01-01
+
+### Changed
+
+- Repository language is now consistently English: all user-readable texts
+  (comments, doc comments, markdown docs, script messages, smoke-test detail
+  strings, assert messages, test function names) translated from German.
+- Identifiers renamed to English throughout: smoke-test JS keys and helper
+  functions, DOM attribute values (`data-tb-group` view/show/chain/analysis/edit,
+  `data-menu` target/chain), page id `analyse` → `analysis`, toolbar flask icon
+  key `analyse` → `flask`, production variables.
+- Hardcoded German UI literals (path placeholders, edge table headers) now use
+  `tr()` keys with German translations in `src/i18n.rs`; the UI remains fully
+  German when the language is set to DE.
+
 ## [0.0.2] - 2027-01-01
 
 ### Added
